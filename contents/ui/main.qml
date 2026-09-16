@@ -5,8 +5,8 @@ import org.kde.kirigami as Kirigami
 PlasmoidItem {
     id: root
 
-    width: Kirigami.Units.gridUnit * 35
-    height: Kirigami.Units.gridUnit * 25
+    width: Kirigami.Units.gridUnit * 42
+    height: Kirigami.Units.gridUnit * 28
 
     // Bind to configuration to ensure reactivity
     readonly property string configLang: plasmoid.configuration.lang
@@ -18,6 +18,7 @@ PlasmoidItem {
     readonly property string configMonthSystem: plasmoid.configuration.monthSystem
     readonly property string configFestivalRule: plasmoid.configuration.festivalRule
     readonly property string configTithiMode: plasmoid.configuration.tithiMode
+    readonly property string configAyanamsa: plasmoid.configuration.ayanamsa
 
     onConfigLangChanged: reloadAll()
     onConfigLatitudeChanged: reloadAll()
@@ -28,6 +29,7 @@ PlasmoidItem {
     onConfigMonthSystemChanged: reloadAll()
     onConfigFestivalRuleChanged: reloadAll()
     onConfigTithiModeChanged: reloadAll()
+    onConfigAyanamsaChanged: reloadAll()
 
     toolTipMainText: currentPanchanga ? (currentPanchanga.paksha ? `${currentPanchanga.masa} • ${currentPanchanga.paksha} ${configLang === "devanagari" ? "पक्ष" : "Paksha"} • ${currentPanchanga.tithi}` : `${currentPanchanga.masa} • ${currentPanchanga.tithi}`) : i18n("Kālayantra")
     toolTipSubText: currentPanchanga ? (
@@ -57,15 +59,16 @@ PlasmoidItem {
     compactRepresentation: CompactRepresentation {}
     fullRepresentation: Kaladarshana {
         id: kaladarshanaView
+        showTools: false
     }
 
-    // Format helper to get YYYY-MM-DD
+    // Format helper to get DD-MM-YYYY
     function getTodayString() {
         var d = new Date();
         var y = d.getFullYear();
         var m = String(d.getMonth() + 1).padStart(2, '0');
         var day = String(d.getDate()).padStart(2, '0');
-        return `${y}-${m}-${day}`;
+        return `${day}-${m}-${y}`;
     }
 
     // Build query parameters string from plasmoid settings
@@ -79,7 +82,8 @@ PlasmoidItem {
             `calendar_system=${configCalendarSystem}`,
             `month_system=${configMonthSystem}`,
             `festival_rule=${configFestivalRule}`,
-            `tithi_mode=${configTithiMode}`
+            `tithi_mode=${configTithiMode}`,
+            `ayanamsa=${configAyanamsa}`
         ];
         if (extraParams) {
             params.push(extraParams);
@@ -198,9 +202,9 @@ PlasmoidItem {
         if (!dateStr) return "";
         var parts = dateStr.split('-');
         if (parts.length < 3) return dateStr;
-        var day = parseInt(parts[2]);
+        var day = parseInt(parts[0]);
         var monthIdx = parseInt(parts[1]);
-        var year = parts[0];
+        var year = parts[2];
         return `${day} ${getGregorianMonthName(monthIdx)} ${year}`;
     }
 
