@@ -737,7 +737,7 @@ Item {
         var mm = String(Number(params.minute) || 0).padStart(2, "0");
         var lat = Number(params.lat) || 0;
         var lon = Number(params.lon) || 0;
-        var ay = String(params.ayanamsa || "lahiri");
+        var ay = String(params.ayanamsa || "raman");
         return txt("profSummary").arg(date, hh, mm, lat.toFixed(2), lon.toFixed(2), ay);
     }
 
@@ -787,7 +787,7 @@ Item {
         lonField.text = String(Number(p.lon) || "");
         altField.text = String(Number(p.alt) || "0");
         tzField.text = String(Number(p.tz) || "5.5");
-        var ai = ayanamsaCombo.indexOfValue(String(p.ayanamsa || "lahiri"));
+        var ai = ayanamsaCombo.indexOfValue(String(p.ayanamsa || "raman"));
         ayanamsaCombo.currentIndex = ai >= 0 ? ai : ayanamsaCombo.currentIndex;
         statusMessage.type = Kirigami.MessageType.Positive;
         statusMessage.text = txt("loaded").arg(prof.name);
@@ -1412,7 +1412,7 @@ spacing: 4
                     { "text": "DeLuce", "value": "deluce" }
                 ]
                 Component.onCompleted: {
-                    var idx = indexOfValue(view.cfg("ayanamsa", "lahiri"));
+                    var idx = indexOfValue(view.cfg("ayanamsa", "raman"));
                     currentIndex = idx >= 0 ? idx : 0;
                 }
             }

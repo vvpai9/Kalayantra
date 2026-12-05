@@ -321,8 +321,6 @@ def test_languages():
         lang="iast", span_minutes=15, step=5)["stable_factors"][0])
 
 
-    test_track_a_multiwindow()
-    test_track_a_stability_score()
 def main():
     test_structure()
     test_golden_chart()
@@ -336,6 +334,8 @@ def main():
     print(f"\n= {PASS} passed, {FAIL} failed")
     return 1 if FAIL else 0
 
-    test_track_a_multiwindow()
-    test_track_a_stability_score()
+
+if __name__ == "__main__":
+    sys.exit(main())
+
 

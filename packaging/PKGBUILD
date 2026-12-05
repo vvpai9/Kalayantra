@@ -1,0 +1,31 @@
+# Maintainer: Varun Pai <vvpai9@users.noreply.github.com>
+pkgname=kalayantra
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Offline-first Vedic Panchanga, Dharmashastra Festivals, Agnikarya & Jyotisha Engine"
+arch=('any')
+url="https://github.com/vvpai9/Kalayantra"
+license=('Apache-2.0')
+depends=('python' 'python-pytz')
+optdepends=('libnotify: desktop festival notifications'
+            'kdeconnect: phone festival notifications')
+
+package() {
+  local root="$(cd "$startdir/.." && pwd)"
+  install -dm755 "$pkgdir/usr/bin"
+  install -dm755 "$pkgdir/usr/share/kalayantra/contents/scripts"
+  install -dm755 "$pkgdir/usr/share/kalayantra/web/dist"
+  install -dm755 "$pkgdir/usr/share/kalayantra/standalone"
+  install -dm755 "$pkgdir/usr/share/applications"
+  install -dm755 "$pkgdir/usr/share/icons/hicolor/scalable/apps"
+
+  cp "$root"/contents/scripts/*.py "$pkgdir/usr/share/kalayantra/contents/scripts/"
+  cp -r "$root/web/dist/"* "$pkgdir/usr/share/kalayantra/web/dist/"
+  cp "$root/standalone/kalayantra_launcher.py" "$pkgdir/usr/share/kalayantra/standalone/"
+  cp "$root/web/public/kalayantra-icon.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/kalayantra.svg"
+
+  printf '#!/usr/bin/env bash\nexec python3 /usr/share/kalayantra/standalone/kalayantra_launcher.py "$@"\n' > "$pkgdir/usr/bin/kalayantra"
+  printf '#!/usr/bin/env bash\nexec python3 /usr/share/kalayantra/contents/scripts/kalayantra-cli.py "$@"\n' > "$pkgdir/usr/bin/kalayantra-cli"
+  chmod 0755 "$pkgdir/usr/bin/kalayantra" "$pkgdir/usr/bin/kalayantra-cli"
+}
+

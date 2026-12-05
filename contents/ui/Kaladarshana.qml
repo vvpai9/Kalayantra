@@ -18,7 +18,7 @@ Item {
     property bool editingDate: false
     // Widget-mode renders Panchanga only; the standalone app enables all tools.
     property bool showTools: false
-    property var tabs: ["Panchanga", "Kundali", "Hora / Muhurta", "Ashtakoota", "Gochara", "KalaVidya", "Settings"]
+    property var tabs: ["Panchanga", "Kundali", "Hora / Muhurta", "Agnikarya / Homa", "Ashtakoota", "Gochara", "Festivals", "KalaVidya", "Settings"]
     
     function navigateToDate(y, m, d) {
         var dateStr = `${String(d).padStart(2, '0')}-${String(m).padStart(2, '0')}-${y}`;
@@ -30,29 +30,41 @@ Item {
         root.fetchThreeMonths(y, m);
     }
     
-    // Helper to format astronomical element with active highlights
-    function formatAstroElement(el1, el1_end, el2, el2_end, activeIdx, isKrishna, survives, mode) {
+    // Helper to format astronomical element with active highlights (supports 2 or 3 limbs, e.g. Kshaya tithi)
+    function formatAstroElement(el1, el1_end, el2, el2_end, activeIdx, isKrishna, survives, mode, el3, el3_end, kshayaTag) {
         if (!el1) return "--";
         var color = isKrishna ? "#3daee9" : "#ffb300";
-        
-        var part1 = (el1_end && el1_end !== "--") ? `${el1} <font color='${color}'>${el1_end}</font>` : el1;
-        var part2 = "";
-        if (el2 && el2 !== "--") {
-            part2 = (el2_end && el2_end !== "--") ? `${el2} <font color='${color}'>${el2_end}</font>` : el2;
+
+        function fmtPart(name, endStr, tag) {
+            if (!name || name === "--") return "";
+            var label = tag ? `${name} <font color='#e67e22'>(${tag})</font>` : name;
+            return (endStr && endStr !== "--") ? `${label} <font color='${color}'>${endStr}</font>` : label;
         }
 
-        // The active index (1 or 2) is resolved by the engine: for "today" it
+        var parts = [];
+        parts.push({ idx: 1, html: fmtPart(el1, el1_end, "") });
+        var p2 = fmtPart(el2, el2_end, kshayaTag || "");
+        if (p2) parts.push({ idx: 2, html: p2 });
+        var p3 = fmtPart(el3, el3_end, "");
+        if (p3) parts.push({ idx: 3, html: p3 });
+
+        // The active index (1, 2, or 3) is resolved by the engine: for "today" it
         // follows the clock (the limb actually running now), for other dates it
         // is the day-anchored limb for the configured tithi mode.
         var primary = activeIdx;
 
-        if (primary === 1) {
-            return `<b>👉 ${part1}</b>` + (part2 ? ` &nbsp;&nbsp;•&nbsp;&nbsp; <font color='#888888'>${part2}</font>` : "");
-        } else if (primary === 2) {
-            return `<font color='#888888'>${part1}</font>` + (part2 ? ` &nbsp;&nbsp;•&nbsp;&nbsp; <b>👉 ${part2}</b>` : "");
-        } else {
-            return part1 + (part2 ? ` &nbsp;&nbsp;•&nbsp;&nbsp; ${part2}` : "");
+        var rendered = [];
+        for (var i = 0; i < parts.length; i++) {
+            var item = parts[i];
+            if (primary === item.idx) {
+                rendered.push(`<b>👉 ${item.html}</b>`);
+            } else if (primary === 1 || primary === 2 || primary === 3) {
+                rendered.push(`<font color='#888888'>${item.html}</font>`);
+            } else {
+                rendered.push(item.html);
+            }
         }
+        return rendered.join(" &nbsp;&nbsp;•&nbsp;&nbsp; ");
     }
 
     function formatGregorianDateStr(dateStr) {
@@ -70,11 +82,14 @@ Item {
         
         var getPriority = function(color) {
             if (color === "#2ecc71") return 1; // Major Festival (Green)
-            if (color === "#3daee9") return 2; // Ekadashi (Blue)
+            if (color === "#3daee9" || color === "#3498db") return 2; // Ekadashi (Blue)
             if (color === "#e67e22" || color === "#ff6b00") return 3; // Sankranti (Orange)
-            if (color === "#9b59b6") return 4; // Sankashti Chaturthi (Purple)
-            if (color === "#e91e63" || color === "#ff4081") return 5; // Custom Observance / My Tithi (Pink)
-            return 6; // Other
+            if (color === "#f1c40f") return 4; // Amritasiddhi Yoga (Gold)
+            if (color === "#9b59b6") return 5; // Sankashti Chaturthi (Purple)
+            if (color === "#f59e0b" || color === "#14b8a6") return 6; // Math / Family
+            if (color === "#e91e63" || color === "#ff4081" || color === "#8e44ad") return 7; // Custom / Private
+            if (color === "#7f8c8d") return 9; // Anadhyayana (Subtle)
+            return 8; // Other
         };
         
         var list = [];
@@ -405,9 +420,9 @@ Item {
                         level: 3
                         text: {
                             if (root.configCalendarSystem === "saura") {
-                                return selectedMasaName + (plasmoid.configuration.lang === "devanagari" ? " · सौर" : " · Saura");
+                                return selectedMasaName + (root.configLang === "devanagari" ? " · सौर" : " · Saura");
                             }
-                            return selectedDayData ? (selectedDayData.paksha ? `${selectedMasaName} ${selectedDayData.paksha} ${plasmoid.configuration.lang === "devanagari" ? "पक्ष" : "Paksha"}` : selectedMasaName) : selectedMasaName;
+                            return selectedDayData ? (selectedDayData.paksha ? `${selectedMasaName} ${selectedDayData.paksha} ${root.configLang === "devanagari" ? "पक्ष" : "Paksha"}` : selectedMasaName) : selectedMasaName;
                         }
                         font.bold: true
                         Layout.fillWidth: true
@@ -483,10 +498,10 @@ Item {
                 }
 
                 Button {
-                    text: plasmoid.configuration.lang === "devanagari" ? "ऐप खोलें" : "Open App"
+                    text: root.configLang === "devanagari" ? "ऐप खोलें" : "Open App"
                     icon.name: "kalayantra"
                     visible: !kaladarshana.showTools
-                    ToolTip.text: plasmoid.configuration.lang === "devanagari" ? "पूर्ण ऐप खोलें" : "Open the full application"
+                    ToolTip.text: root.configLang === "devanagari" ? "पूर्ण ऐप खोलें" : "Open the full application"
                     ToolTip.visible: hovered
                     onClicked: {
                         var req = new XMLHttpRequest();
@@ -675,10 +690,35 @@ Item {
                     id: detailTabBar
                     Layout.fillWidth: true
                     visible: kaladarshana.showTools
+                    background: Rectangle {
+                        color: "#0f172a"
+                        radius: 8
+                        border.color: Qt.rgba(0.96, 0.62, 0.04, 0.25)
+                        border.width: 1
+                    }
 
                     Repeater {
                         model: kaladarshana.tabs
-                        TabButton { text: i18n(modelData) }
+                        TabButton {
+                            text: i18n(modelData)
+                            contentItem: Label {
+                                text: parent.text
+                                font.bold: parent.checked
+                                font.pixelSize: Kirigami.Units.gridUnit * 0.78
+                                color: parent.checked ? "#fde68a" : "#94a3b8"
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                elide: Text.ElideRight
+                            }
+                            background: Rectangle {
+                                radius: 7
+                                color: parent.checked
+                                    ? Qt.rgba(0.96, 0.62, 0.04, 0.22)
+                                    : (parent.hovered ? Qt.rgba(1, 1, 1, 0.05) : "transparent")
+                                border.color: parent.checked ? "#f59e0b" : "transparent"
+                                border.width: parent.checked ? 1 : 0
+                            }
+                        }
                     }
                 }
 
@@ -831,10 +871,7 @@ Item {
                                  if (root.configCalendarSystem === "saura") {
                                      return `${d.masa} · ${d.solar_day}`;
                                  }
-                                 if (root.configTithiMode === "traditional" && d.tithi_kshaya) {
-                                     return `${d.tithi}-${d.tithi_kshaya}`;
-                                 }
-                                 return d.tithi;
+                                 return root.tithiDisplay(d);
                              }
                              color: kaladarshana.selectedDayData && kaladarshana.selectedDayData.is_krishna_paksha ? "#7094b3" : "#ffcc00"
                              font.bold: true
@@ -900,9 +937,9 @@ Item {
                             text: {
                                 if (!kaladarshana.selectedDayData) return "--";
                                 var d = kaladarshana.selectedDayData;
-                                if (root.configTithiMode === "traditional" && d.tithi_kshaya) {
-                                    return `${d.tithi_1}-${d.tithi_kshaya}`;
-                                }
+                                var kshayaTag = d.tithi_kshaya
+                                    ? (root.configLang === "devanagari" ? "क्षय" : (root.configLang === "iast" ? "Kṣaya" : "Kshaya"))
+                                    : "";
                                 return kaladarshana.formatAstroElement(
                                     d.tithi_1,
                                     d.tithi_1_end,
@@ -911,7 +948,10 @@ Item {
                                     d.tithi_active_idx,
                                     d.is_krishna_paksha,
                                     d.tithi_survives,
-                                    root.configTithiMode
+                                    root.configTithiMode,
+                                    d.tithi_3,
+                                    d.tithi_3_end,
+                                    kshayaTag
                                 );
                             }
                             Layout.fillWidth: true
@@ -1099,6 +1139,26 @@ Item {
                             Label { text: "Abhijit Muhurta:" }
                             Label { text: kaladarshana.selectedDayData ? kaladarshana.selectedDayData.abhijit_muhurta : "--"; font.bold: true; color: "#2ecc71" }
 
+                            Label { text: "Vijaya Muhurta:" }
+                            Label { text: kaladarshana.selectedDayData && kaladarshana.selectedDayData.vijaya_muhurta ? kaladarshana.selectedDayData.vijaya_muhurta : "--"; font.bold: true; color: "#2ecc71" }
+
+                            Label { text: "Godhuli Muhurta:" }
+                            Label { text: kaladarshana.selectedDayData && kaladarshana.selectedDayData.godhuli_muhurta ? kaladarshana.selectedDayData.godhuli_muhurta : "--"; font.bold: true; color: "#2ecc71" }
+
+                            Label { text: "Nishita Kaal:" }
+                            Label { text: kaladarshana.selectedDayData && kaladarshana.selectedDayData.nishita_muhurta ? kaladarshana.selectedDayData.nishita_muhurta : "--"; font.bold: true; color: "#9b59b6" }
+
+                            Label { text: root.configLang === "devanagari" ? "अग्निवास:" : "Agnivasa:" }
+                            Label {
+                                text: kaladarshana.selectedDayData && kaladarshana.selectedDayData.agnivasa
+                                    ? kaladarshana.selectedDayData.agnivasa.location
+                                    : "--"
+                                font.bold: true
+                                color: kaladarshana.selectedDayData && kaladarshana.selectedDayData.agnivasa && kaladarshana.selectedDayData.agnivasa.auspicious
+                                    ? "#2ecc71"
+                                    : "#e74c3c"
+                            }
+
                             Label { text: "Rahu Kala:" }
                             Label { text: kaladarshana.selectedDayData ? kaladarshana.selectedDayData.rahu_kala : "--"; font.bold: true; color: "#e74c3c" }
 
@@ -1177,7 +1237,7 @@ Item {
                         visible: kaladarshana.selectedDayData && kaladarshana.selectedDayData.date === root.getTodayString()
                         
                         Label {
-                            text: (plasmoid.configuration.lang === "devanagari") ? "वर्तमान घडी:विपल काल:" : i18n("Current Ghadi:Vipal time:")
+                            text: (root.configLang === "devanagari") ? "वर्तमान घडी:विपल काल:" : i18n("Current Ghadi:Vipal time:")
                             font.bold: true
                         }
                         
@@ -1202,6 +1262,11 @@ Item {
                             Layout.fillHeight: true
                         }
 
+                        AgnikaryaView {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                        }
+
                         AshtakootaView {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
@@ -1210,6 +1275,15 @@ Item {
                         GocharaView {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
+                        }
+
+                        FestivalDirectoryView {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            onJumpToDate: function(y, m, d) {
+                                detailTabBar.currentIndex = 0;
+                                kaladarshana.navigateToDate(y, m, d);
+                            }
                         }
 
                         KalaVidyaView {

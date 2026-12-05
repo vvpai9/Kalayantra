@@ -45,11 +45,14 @@ _AYANAMSA_TABLE = {
     "lahiri":       swe.SIDM_LAHIRI,
     "raman":        swe.SIDM_RAMAN,
     "krishnamurti": swe.SIDM_KRISHNAMURTI,
+    "kp_old":       swe.SIDM_KRISHNAMURTI,
+    "kp_new":       getattr(swe, "SIDM_KRISHNAMURTI_VP291", swe.SIDM_KRISHNAMURTI),
     "true_citra":   swe.SIDM_TRUE_CITRA,
+    "true_revati":  getattr(swe, "SIDM_TRUE_REVATI", swe.SIDM_LAHIRI),
     "fagan_bradley": swe.SIDM_FAGAN_BRADLEY,
     "deluce":       swe.SIDM_DELUCE,
 }
-_AYANAMSA_MODE = "lahiri"
+_AYANAMSA_MODE = "raman"
 
 # Swiss Ephemeris planet mapping (0–7); Ketu is Rahu+180°; 9–11 are the
 # modern outer planets.  Maandi (12) is a time-derived upagraha (not in the
@@ -195,56 +198,76 @@ def find_transition(jd_start: float, get_index_func, max_days: float = 1.2,
     return None
 
 
-def find_previous_conjunction(jd_ut: float) -> float:
-    """Locate the preceding Sun-Moon conjunction (amavasya) JD."""
-    t = jd_ut
-    _, m_l = get_sidereal_longitudes(t)
-    diff = (m_l - get_sidereal_longitudes(t)[0]) % 360.0
+_CONJUNCTION_INTERVALS = []  # cached list of (prev_amavasya_jd, next_amavasya_jd)
 
+
+def _find_conjunction_pair(jd_ut: float) -> tuple:
+    """Return exact (prev_amavasya_jd, next_amavasya_jd) bracketing jd_ut, cached in memory."""
+    for lo_c, hi_c in _CONJUNCTION_INTERVALS:
+        if lo_c <= jd_ut < hi_c:
+            return lo_c, hi_c
+
+    def _diff(t):
+        s, m = get_sidereal_longitudes(t)
+        return (m - s) % 360.0
+
+    # Find previous conjunction
+    t = jd_ut
     prev_t = t
-    prev_diff = diff
+    prev_diff = _diff(t)
+    prev_conj = jd_ut - 29.53
     for _ in range(20):
         t -= 2.0
-        curr_diff = (get_sidereal_longitudes(t)[1] - get_sidereal_longitudes(t)[0]) % 360.0
+        curr_diff = _diff(t)
         if curr_diff > prev_diff:
             lo, hi = t, prev_t
             for _ in range(30):
-                mid = (lo + hi) / 2.0
-                d = (get_sidereal_longitudes(mid)[1] - get_sidereal_longitudes(mid)[0]) % 360.0
-                if d > 180.0:
+                mid = (lo + hi) * 0.5
+                if _diff(mid) > 180.0:
                     lo = mid
                 else:
                     hi = mid
-            return (lo + hi) / 2.0
+            prev_conj = (lo + hi) * 0.5
+            break
         prev_t = t
         prev_diff = curr_diff
-    return jd_ut - 29.53
+
+    # Find next conjunction
+    t = jd_ut
+    prev_t = t
+    prev_diff = _diff(t)
+    next_conj = jd_ut + 29.53
+    for _ in range(20):
+        t += 2.0
+        curr_diff = _diff(t)
+        if curr_diff < prev_diff:
+            lo, hi = prev_t, t
+            for _ in range(30):
+                mid = (lo + hi) * 0.5
+                if _diff(mid) > 180.0:
+                    lo = mid
+                else:
+                    hi = mid
+            next_conj = (lo + hi) * 0.5
+            break
+        prev_t = t
+        prev_diff = curr_diff
+
+    if prev_conj <= jd_ut < next_conj:
+        if len(_CONJUNCTION_INTERVALS) > 256:
+            _CONJUNCTION_INTERVALS.clear()
+        _CONJUNCTION_INTERVALS.append((prev_conj, next_conj))
+    return prev_conj, next_conj
+
+
+def find_previous_conjunction(jd_ut: float) -> float:
+    """Locate the preceding Sun-Moon conjunction (amavasya) JD."""
+    return _find_conjunction_pair(jd_ut)[0]
 
 
 def find_next_conjunction(jd_ut: float) -> float:
     """Locate the next Sun-Moon conjunction JD."""
-    t = jd_ut
-    _, m_l = get_sidereal_longitudes(t)
-    diff = (m_l - get_sidereal_longitudes(t)[0]) % 360.0
-
-    prev_t = t
-    prev_diff = diff
-    for _ in range(20):
-        t += 2.0
-        curr_diff = (get_sidereal_longitudes(t)[1] - get_sidereal_longitudes(t)[0]) % 360.0
-        if curr_diff < prev_diff:
-            lo, hi = prev_t, t
-            for _ in range(30):
-                mid = (lo + hi) / 2.0
-                d = (get_sidereal_longitudes(mid)[1] - get_sidereal_longitudes(mid)[0]) % 360.0
-                if d > 180.0:
-                    lo = mid
-                else:
-                    hi = mid
-            return (lo + hi) / 2.0
-        prev_t = t
-        prev_diff = curr_diff
-    return jd_ut + 29.53
+    return _find_conjunction_pair(jd_ut)[1]
 
 
 # ---------------------------------------------------------------------------
@@ -554,11 +577,25 @@ def calculate_panchanga(year: int, month: int, day: int, tz: float,
     yamaghanta = _part_str(yama_parts[vaara])
     gulika_str = _part_str(gulika_parts[vaara])
 
-    # --- Abhijit Muhurta ---
+    # --- Abhijit, Vijaya, Godhuli, Nishita Muhurtas ---
     muhurta_dur = day_duration / 15.0
     abhijit_start = sunrise_jd + 7 * muhurta_dur / 24.0
     abhijit_end = sunrise_jd + 8 * muhurta_dur / 24.0
     abhijit_str = f"{KalaVartika.format_time_hhmm(abhijit_start, tz, jd_ut_start)} - {KalaVartika.format_time_hhmm(abhijit_end, tz, jd_ut_start)}"
+
+    vijaya_start = sunrise_jd + 10 * muhurta_dur / 24.0
+    vijaya_end = sunrise_jd + 11 * muhurta_dur / 24.0
+    vijaya_str = f"{KalaVartika.format_time_hhmm(vijaya_start, tz, jd_ut_start)} - {KalaVartika.format_time_hhmm(vijaya_end, tz, jd_ut_start)}"
+
+    godhuli_start = sunset_jd - 12.0 / 1440.0
+    godhuli_end = sunset_jd + 12.0 / 1440.0
+    godhuli_str = f"{KalaVartika.format_time_hhmm(godhuli_start, tz, jd_ut_start)} - {KalaVartika.format_time_hhmm(godhuli_end, tz, jd_ut_start)}"
+
+    night_duration = (tomorrow_sunrise - sunset_jd) * 24.0 if tomorrow_sunrise else (24.0 - day_duration)
+    night_muhurta_dur = night_duration / 15.0
+    nishita_start = sunset_jd + 7 * night_muhurta_dur / 24.0
+    nishita_end = sunset_jd + 8 * night_muhurta_dur / 24.0
+    nishita_str = f"{KalaVartika.format_time_hhmm(nishita_start, tz, jd_ut_start)} - {KalaVartika.format_time_hhmm(nishita_end, tz, jd_ut_start)}"
 
     # --- Ghadi (live value for "today"; deterministic for any other date) ---
     now_jd = _now_jd_ut()
@@ -647,10 +684,14 @@ def calculate_panchanga(year: int, month: int, day: int, tz: float,
     nakshatra_active_idx = live_first(
         nak_end_jd, 1 if (tithi_mode == "traditional" or nakshatra_survives) else 2)
 
-    # second tithi at sunrise
+    # second (and optional third on Kshaya day) tithi at sunrise
     tithi_1 = KalaKosha.TITHIS[lang][get_tithi_idx(sunrise_jd)]
     tithi_2 = None
     tithi_2_idx = None
+    tithi_2_end_jd = None
+    tithi_3 = None
+    tithi_3_idx = None
+    tithi_3_end = None
     if tithi_end_jd is not None:
         tithi_2_idx = get_tithi_idx(tithi_end_jd + 0.001)
         tithi_2 = KalaKosha.TITHIS[lang][tithi_2_idx]
@@ -658,6 +699,12 @@ def calculate_panchanga(year: int, month: int, day: int, tz: float,
         tithi_2_end_jd = find_transition(tithi_end_jd + 0.001, get_tithi_idx)
         if tithi_2_end_jd is not None:
             tithi_2_end = KalaVartika.format_time_hhmm(tithi_2_end_jd, tz, jd_ut_start)
+            if tomorrow_sunrise and tithi_2_end_jd < tomorrow_sunrise:
+                tithi_3_idx = get_tithi_idx(tithi_2_end_jd + 0.001)
+                tithi_3 = KalaKosha.TITHIS[lang][tithi_3_idx]
+                tithi_3_end_jd = find_transition(tithi_2_end_jd + 0.001, get_tithi_idx)
+                if tithi_3_end_jd is not None:
+                    tithi_3_end = KalaVartika.format_time_hhmm(tithi_3_end_jd, tz, jd_ut_start)
 
     tithi_end_str = None
     if tithi_end_jd is not None:
@@ -675,6 +722,8 @@ def calculate_panchanga(year: int, month: int, day: int, tz: float,
     elif tithi_end_jd is not None:
         active_tithi = 2
     active_tithi = live_first(tithi_end_jd, active_tithi)
+    if is_today and tithi_3 is not None and tithi_2_end_jd is not None and now_jd >= tithi_2_end_jd:
+        active_tithi = 3
 
     is_tithi_2_kshaya = False
     if tithi_2 is not None:
@@ -806,6 +855,9 @@ def calculate_panchanga(year: int, month: int, day: int, tz: float,
         "tithi_1_end": tithi_end_str,
         "tithi_2": tithi_2,
         "tithi_2_end": tithi_2_end,
+        "tithi_3": tithi_3,
+        "tithi_3_idx": tithi_3_idx,
+        "tithi_3_end": tithi_3_end,
         "active_tithi": active_tithi,
         "tithi_active_idx": active_tithi,
         "tithi_survives": tithi_survives,
@@ -867,10 +919,16 @@ def calculate_panchanga(year: int, month: int, day: int, tz: float,
         "yamaghanta": yamaghanta,
         "gulika": gulika_str,
         "abhijit_muhurta": abhijit_str,
+        "vijaya_muhurta": vijaya_str,
+        "godhuli_muhurta": godhuli_str,
+        "nishita_muhurta": nishita_str,
         "ghadi": ghadi_str,
         "brahma_muhurta": brahma_str,
         "day_choghadiya": ch_day,
         "night_choghadiya": ch_night,
+        "vaara_idx": vaara,
+        "nakshatra_idx": nak_idx,
+        "agnivasa": calculate_agnivasa(get_tithi_idx(sunrise_jd), vaara, lang),
         "tithi_num": tithi_num,
         "tithi_idx": get_tithi_idx(sunrise_jd),
         "surya_nakshatra": surya_nak_name,
@@ -1491,10 +1549,10 @@ def calculate_shadbala(jd_ut: float, lat: float, lon: float, alt: float,
     # ---- Kala Bala ---------------------------------------------------
     nathonnata = [0.0] * 7
     t_diff = abs(local_hour - 12.0) * 5.0
-    for p in (0, 4, 5):
-        nathonnata[p] = round(t_diff, 2)
-    for p in (1, 2, 6):
+    for p in (0, 4, 5):  # Sun, Jupiter, Venus: strongest (60) at local Noon
         nathonnata[p] = round(60.0 - t_diff, 2)
+    for p in (1, 2, 6):  # Moon, Mars, Saturn: strongest (60) at local Midnight
+        nathonnata[p] = round(t_diff, 2)
     nathonnata[3] = 60.0
 
     paksha = [0.0] * 7
@@ -1889,7 +1947,7 @@ def calculate_vimshottari_tree(jd_ut: float, moon_lon: float, tz: float,
 def calculate_kundali(year: int, month: int, day: int,
                       hour: int, minute: int, tz: float,
                       lat: float, lon: float, alt: float,
-                      ayanamsa: str = "lahiri", lang: str = "en",
+                      ayanamsa: str = "raman", lang: str = "en",
                       dasha_depth: int = 3) -> dict:
     """Full natal chart: lagna, planets, vargas, houses, dashas.
 
@@ -2174,7 +2232,7 @@ def calculate_ghatak_chakra(moon_rashi: int, lang: str = "en") -> dict:
 # Ashtakoota (Guna Milan)
 # ---------------------------------------------------------------------------
 
-def _resolve_person(person: dict, ayanamsa: str = "lahiri") -> dict:
+def _resolve_person(person: dict, ayanamsa: str = "raman") -> dict:
     """Resolve a person dict to {rashi, nak, pada, deg_in_sign}."""
     if "rashi" in person:
         r = {"rashi": person["rashi"]}
@@ -2233,7 +2291,7 @@ def _mutual_friends(a: int, b: int) -> bool:
 
 
 def calculate_ashtakoota(bride: dict, groom: dict,
-                         ayanamsa: str = "lahiri",
+                         ayanamsa: str = "raman",
                          lang: str = "en") -> dict:
     """36-point Guna Milan compatibility."""
     bp = _resolve_person(bride, ayanamsa)
@@ -2403,7 +2461,7 @@ def generate_analysis(kundali: dict, lang: str = "en") -> dict:
 
 def calculate_detailed_panchanga(year: int, month: int, day: int, tz: float,
                                  lat: float, lon: float, alt: float,
-                                 ayanamsa: str = "lahiri",
+                                 ayanamsa: str = "raman",
                                  lang: str = "en") -> dict:
     """Full daily panchanga with sunrise planet positions, horas, muhurtas."""
     pc = calculate_panchanga(year, month, day, tz, lat, lon, alt, lang=lang)
@@ -2471,7 +2529,7 @@ def _transit_house_from_aspect(transit_rashi: int, aspected_offset: int) -> int:
 def calculate_gochara(birth_data: dict, year: int, month: int, day: int,
                       hour: float = 12.0, minute: float = 0.0,
                       tz: float = 5.5, lat: float = 23.1765, lon: float = 75.7885,
-                      lang: str = "en", ayanamsa: str = "lahiri") -> dict:
+                      lang: str = "en", ayanamsa: str = "raman") -> dict:
     """Compute the Gochara (planetary transit) chart for a birth chart.
 
     `birth_data` must be the output of `calculate_kundali` (with a valid
@@ -2540,6 +2598,24 @@ def calculate_gochara(birth_data: dict, year: int, month: int, day: int,
                     aspects.append(_transit_house_from_aspect(trashi, offset))
 
             natal_rashi = natal_rashi_by_idx.get(idx)
+            natal_moon_rashi = natal_rashi_by_idx.get(1)
+            house_from_moon = None
+            is_benefic_from_moon = None
+            if natal_moon_rashi is not None:
+                house_from_moon = ((trashi - natal_moon_rashi) % 12) + 1
+                _BENEFIC_GOCHARA = {
+                    0: {3, 6, 10, 11},
+                    1: {1, 3, 6, 7, 10, 11},
+                    2: {3, 6, 11},
+                    3: {2, 4, 6, 8, 10, 11},
+                    4: {2, 5, 7, 9, 11},
+                    5: {1, 2, 3, 4, 5, 8, 9, 11, 12},
+                    6: {3, 6, 11},
+                    7: {3, 6, 11},
+                    8: {3, 6, 11},
+                }
+                is_benefic_from_moon = house_from_moon in _BENEFIC_GOCHARA.get(idx, set())
+
             grahas.append({
                 "idx": idx,
                 "name": KalaKosha.GRAHAS[lang][idx],
@@ -2554,6 +2630,8 @@ def calculate_gochara(birth_data: dict, year: int, month: int, day: int,
                 "dignity": dignity_label,
                 "dignity_code": dignity_code,
                 "house": t_house,
+                "house_from_moon": house_from_moon,
+                "is_benefic_from_moon": is_benefic_from_moon,
                 "aspects_house": aspects,
             })
 
@@ -2587,9 +2665,15 @@ def calculate_gochara(birth_data: dict, year: int, month: int, day: int,
                     })
                 elif moon_to_saturn == 3:
                     yogas.append({
-                        "name": "Shani Dasama / Kanta Shani",
+                        "name": "Ardhashtama / Kantaka Shani",
+                        "severity": "medium",
+                        "description": f"Shani transiting the 4th from natal Chandra ({KalaKosha.RASIS[lang][transit_saturn_rashi]}) — Kantaka Shani (4th house).",
+                    })
+                elif moon_to_saturn == 9:
+                    yogas.append({
+                        "name": "Dashama / Kantaka Shani",
                         "severity": "low",
-                        "description": f"Shani transiting the 4th from natal Chandra ({KalaKosha.RASIS[lang][transit_saturn_rashi]}).",
+                        "description": f"Shani transiting the 10th from natal Chandra ({KalaKosha.RASIS[lang][transit_saturn_rashi]}) — Kantaka Shani (10th house).",
                     })
 
             if jupiter_rashi is not None:
@@ -2714,3 +2798,374 @@ def calculate_gochara(birth_data: dict, year: int, month: int, day: int,
 
 # Alias matching the classical spelling.
 calculate_gocara = calculate_gochara
+
+
+# ---------------------------------------------------------------------------
+#  Tarabala Chakra, Chandrabala, Agnivasa & Yagna/Homa/Agnikarya Muhurta
+# ---------------------------------------------------------------------------
+
+def calculate_tarabala(janma_nak_idx: int, transit_nak_idx: int, lang: str = "en") -> dict:
+    """Evaluate Tarabala of *transit_nak_idx* (0..26) from *janma_nak_idx* (0..26)."""
+    if lang not in KalaKosha.NAKSHATRAS:
+        lang = "en"
+    j_idx = int(janma_nak_idx) % 27
+    t_idx = int(transit_nak_idx) % 27
+    dist, tara_idx, paryaya = KalaVartika.tarabala_indices(j_idx, t_idx)
+    meta = KalaKosha.TARABALA_META[tara_idx]
+    return {
+        "janma_nakshatra_idx": j_idx,
+        "janma_nakshatra": KalaKosha.NAKSHATRAS[lang][j_idx],
+        "transit_nakshatra_idx": t_idx,
+        "transit_nakshatra": KalaKosha.NAKSHATRAS[lang][t_idx],
+        "distance": dist,
+        "tara_idx": tara_idx,
+        "tara_num": meta["num"],
+        "tara_code": meta["code"],
+        "tara_name": KalaKosha.TARABALA_NAMES[lang][tara_idx],
+        "paryaya": paryaya,
+        "paryaya_name": KalaKosha.TARABALA_PARYAYA_NAMES[lang][paryaya - 1],
+        "status": meta["status"],
+        "auspicious": meta["auspicious"],
+        "score": meta["score"],
+        "effect": meta["effect"],
+    }
+
+
+def build_tarabala_chakra(janma_nak_idx: int, lang: str = "en") -> dict:
+    """Build the complete 9-Tara × 3-Paryaya Tarabala Chakra lookup table
+    for a given *janma_nak_idx* (0..26)."""
+    if lang not in KalaKosha.NAKSHATRAS:
+        lang = "en"
+    j_idx = int(janma_nak_idx) % 27
+    rows = []
+    for tara_idx in range(9):
+        meta = KalaKosha.TARABALA_META[tara_idx]
+        paryayas = []
+        for p in range(3):
+            nak_idx = (j_idx + p * 9 + tara_idx) % 27
+            paryayas.append({
+                "paryaya": p + 1,
+                "nakshatra_idx": nak_idx,
+                "nakshatra": KalaKosha.NAKSHATRAS[lang][nak_idx],
+            })
+        rows.append({
+            "tara_idx": tara_idx,
+            "tara_num": meta["num"],
+            "tara_code": meta["code"],
+            "tara_name": KalaKosha.TARABALA_NAMES[lang][tara_idx],
+            "status": meta["status"],
+            "auspicious": meta["auspicious"],
+            "score": meta["score"],
+            "effect": meta["effect"],
+            "nakshatras": paryayas,
+        })
+    return {
+        "janma_nakshatra_idx": j_idx,
+        "janma_nakshatra": KalaKosha.NAKSHATRAS[lang][j_idx],
+        "paryaya_headers": KalaKosha.TARABALA_PARYAYA_NAMES[lang],
+        "rows": rows,
+    }
+
+
+def calculate_chandrabala(janma_rashi_idx: int, transit_rashi_idx: int, lang: str = "en") -> dict:
+    """Evaluate Chandrabala of *transit_rashi_idx* (0..11) from *janma_rashi_idx* (0..11)."""
+    if lang not in KalaKosha.RASIS:
+        lang = "en"
+    j_idx = int(janma_rashi_idx) % 12
+    t_idx = int(transit_rashi_idx) % 12
+    house = KalaVartika.chandrabala_house(j_idx, t_idx)
+
+    if house in KalaKosha.CHANDRABALA_AUSPICIOUS:
+        status = "auspicious"
+        auspicious = True
+        score = 3 if house in (1, 7, 11) else 2
+        effect = f"Transit Moon in {_ordinal(house)} house from Janma Rashi — Strong Chandrabala (auspicious for Yagna/Homa)."
+    elif house in KalaKosha.CHANDRABALA_NEUTRAL:
+        status = "neutral"
+        auspicious = True
+        score = 1
+        effect = f"Transit Moon in {_ordinal(house)} house from Janma Rashi — Moderate Chandrabala (acceptable if Tarabala & Agnivasa are strong)."
+    elif house in KalaKosha.CHANDRABALA_CHANDRASHTAMA:
+        status = "chandrashtama"
+        auspicious = False
+        score = 0
+        effect = "Transit Moon in 8th house from Janma Rashi — Chandrashtama (strictly avoid for Yagna, Homa, and major auspicious rites)."
+    else:
+        status = "inauspicious"
+        auspicious = False
+        score = 0
+        effect = f"Transit Moon in {_ordinal(house)} house from Janma Rashi — Weak Chandrabala (avoid for kamya homas and agnikaryas)."
+
+    return {
+        "janma_rashi_idx": j_idx,
+        "janma_rashi": KalaKosha.RASIS[lang][j_idx],
+        "transit_rashi_idx": t_idx,
+        "transit_rashi": KalaKosha.RASIS[lang][t_idx],
+        "house": house,
+        "status": status,
+        "auspicious": auspicious,
+        "score": score,
+        "effect": effect,
+    }
+
+
+def calculate_agnivasa(tithi_idx: int, vaara_idx: int, lang: str = "en") -> dict:
+    """Calculate Agnivasa (Abode of Agni) using the classical Muhurta Cintamani formula:
+        (Tithi_number_1_to_30 + Vaara_number_1_to_7 + 1) % 4
+    Remainder 0 or 3 -> Prithivi (Auspicious); 1 -> Akasha (Inauspicious); 2 -> Patala (Inauspicious).
+    """
+    if lang not in KalaKosha.TITHIS:
+        lang = "en"
+    t_idx = int(tithi_idx) % 30
+    v_idx = int(vaara_idx) % 7
+    tithi_num, vaara_num, total, rem, loc = KalaVartika.agnivasa_calc(t_idx, v_idx)
+    meta = KalaKosha.AGNIVASA_META[loc]
+    paksha_key = 0 if t_idx < 15 else 1
+    paksha_name = KalaKosha.PAKSHAS[lang][paksha_key]
+    fruit = meta["fruit_devanagari"] if lang == "devanagari" else meta["fruit"]
+
+    return {
+        "tithi_idx": t_idx,
+        "tithi_num_30": tithi_num,
+        "tithi_name": KalaKosha.TITHIS[lang][t_idx],
+        "paksha": paksha_name,
+        "vaara_idx": v_idx,
+        "vaara_num_7": vaara_num,
+        "vaara_name": KalaKosha.VAARAS[lang][v_idx],
+        "sum": total,
+        "remainder": rem,
+        "formula": f"({tithi_num} + {vaara_num} + 1) mod 4 = {total} mod 4 = {rem}",
+        "location_code": loc,
+        "location": KalaKosha.AGNIVASA_NAMES[lang][loc],
+        "auspicious": meta["auspicious"],
+        "status": meta["status"],
+        "fruit": fruit,
+    }
+
+
+def build_agnivasa_table(lang: str = "en") -> dict:
+    """Build the complete 30-Tithi × 7-Vaara Agnivasa lookup table (Sun=1 .. Sat=7)."""
+    if lang not in KalaKosha.TITHIS:
+        lang = "en"
+    # KalaKosha.VAARAS is Mon=0..Sun=6; order columns Sun=1 (idx 6), Mon=2 (0), ..., Sat=7 (5)
+    sun_first_order = [6, 0, 1, 2, 3, 4, 5]
+    vaaras = [
+        {"vaara_idx": v, "vaara_num": i + 1, "name": KalaKosha.VAARAS[lang][v]}
+        for i, v in enumerate(sun_first_order)
+    ]
+    rows = []
+    for t_idx in range(30):
+        paksha_name = KalaKosha.PAKSHAS[lang][0 if t_idx < 15 else 1]
+        cells = []
+        for v_idx in sun_first_order:
+            _, v_num, _, rem, loc = KalaVartika.agnivasa_calc(t_idx, v_idx)
+            cells.append({
+                "vaara_idx": v_idx,
+                "vaara_num": v_num,
+                "remainder": rem,
+                "location_code": loc,
+                "location": KalaKosha.AGNIVASA_NAMES[lang][loc],
+                "auspicious": loc == "prithivi",
+            })
+        rows.append({
+            "tithi_idx": t_idx,
+            "tithi_num_30": t_idx + 1,
+            "paksha": paksha_name,
+            "tithi_name": KalaKosha.TITHIS[lang][t_idx],
+            "cells": cells,
+        })
+    return {
+        "formula": "(Tithi_number [1..30] + Vaara_number [Sun=1..Sat=7] + 1) mod 4 -> 0,3: Prithivi (Auspicious) | 1: Akasha (Inauspicious) | 2: Patala (Inauspicious)",
+        "shloka": "तिथिं च वारं चैकं च संयोज्य चतुरो हरेत्। शून्यं वा यदि वा त्रिः स्याद् भूतलेऽग्निः शुभप्रदः॥",
+        "vaaras": vaaras,
+        "rows": rows,
+    }
+
+
+def _evaluate_agnikarya_day(panchanga: dict, janma_rashi: int, janma_nakshatra: int,
+                            lang: str = "en") -> dict:
+    """Evaluate a single panchanga day for Yagna, Homa, and Agnikarya suitability."""
+    t_idx = int(panchanga.get("tithi_idx", 0))
+    v_idx = int(panchanga.get("vaara_idx", 0))
+    nak_idx = int(panchanga.get("nakshatra_idx", 0))
+    moon_rashi_idx = int(panchanga.get("moon_rashi_idx", 0))
+
+    agni = calculate_agnivasa(t_idx, v_idx, lang)
+    tara = calculate_tarabala(janma_nakshatra, nak_idx, lang)
+    chandra = calculate_chandrabala(janma_rashi, moon_rashi_idx, lang)
+
+    # Secondary Agnivasa if tithi transitions during the day
+    agni_after = None
+    t2_idx = panchanga.get("tithi_2_idx")
+    if t2_idx is not None and panchanga.get("tithi_1_end"):
+        agni_after = calculate_agnivasa(int(t2_idx), v_idx, lang)
+        agni_after["starts_at"] = panchanga.get("tithi_1_end")
+
+    # Secondary cautions: Rikta tithis (4, 9, 14), Amavasya (30), Vishti/Bhadra karana
+    tithi_in_paksha = (t_idx % 15) + 1
+    cautions = []
+    if tithi_in_paksha in (4, 9, 14):
+        cautions.append(f"Rikta Tithi ({panchanga.get('tithi_1')}) — generally avoided for kamya homas.")
+    if t_idx == 29:
+        cautions.append("Amavasya — avoid kamya homas (suitable only for Pitru karya).")
+    karana_1 = (panchanga.get("karana_1") or "").lower()
+    if "vishti" in karana_1 or "viṣṭi" in karana_1 or "विष्टि" in karana_1 or "bhadra" in karana_1:
+        cautions.append(f"Bhadra (Vishti Karana) active until {panchanga.get('karana_1_end') or 'transition'} — avoid initiating homa during Bhadra.")
+
+    # Suitability verdict & score (0..100)
+    score = 0
+    if agni["auspicious"]:
+        score += 40
+    if tara["status"] == "excellent":
+        score += 30
+    elif tara["status"] == "auspicious":
+        score += 25
+    elif tara["status"] == "caution":
+        score += 10
+    if chandra["status"] == "auspicious":
+        score += 30
+    elif chandra["status"] == "neutral":
+        score += 18
+
+    if cautions:
+        score = max(0, score - 10 * len(cautions))
+
+    reasons = []
+    if not agni["auspicious"]:
+        reasons.append(f"Agnivasa in {agni['location']}")
+    if not tara["auspicious"]:
+        reasons.append(f"Tarabala is {tara['tara_name']} ({tara['status']})")
+    if not chandra["auspicious"]:
+        reasons.append(f"Chandrabala weak ({_ordinal(chandra['house'])} house — {chandra['status']})")
+
+    if agni["auspicious"] and tara["auspicious"] and chandra["status"] == "auspicious" and not cautions:
+        verdict = "uttama"
+        verdict_label = {
+            "en": "Uttama (Highly Suitable)",
+            "iast": "Uttama (Highly Suitable)",
+            "devanagari": "उत्तम (अत्यन्त शुभ)",
+        }.get(lang, "Uttama (Highly Suitable)")
+        suitable = True
+    elif agni["auspicious"] and tara["auspicious"] and chandra["auspicious"]:
+        verdict = "madhyama"
+        verdict_label = {
+            "en": "Madhyama (Suitable with Caution)" if cautions else "Madhyama (Suitable)",
+            "iast": "Madhyama (Suitable with Caution)" if cautions else "Madhyama (Suitable)",
+            "devanagari": "मध्यम (सावधानी सहित शुभ)" if cautions else "मध्यम (शुभ)",
+        }.get(lang, "Madhyama (Suitable)")
+        suitable = True
+    else:
+        verdict = "varjya"
+        verdict_label = {
+            "en": "Varjya (Avoid for Agnikarya)",
+            "iast": "Varjya (Avoid for Agnikārya)",
+            "devanagari": "वर्ज्य (अग्निकार्य हेतु अशुभ)",
+        }.get(lang, "Varjya (Avoid for Agnikarya)")
+        suitable = False
+
+    # Recommended auspicious windows for the day
+    windows = []
+    if panchanga.get("brahma_muhurta"):
+        windows.append({"name": "Brahma Muhurta", "time": panchanga["brahma_muhurta"], "kind": "muhurta"})
+    if panchanga.get("abhijit_muhurta") and v_idx != 2:
+        windows.append({"name": "Abhijit Muhurta", "time": panchanga["abhijit_muhurta"], "kind": "muhurta"})
+    if panchanga.get("vijaya_muhurta"):
+        windows.append({"name": "Vijaya Muhurta", "time": panchanga["vijaya_muhurta"], "kind": "muhurta"})
+    if panchanga.get("godhuli_muhurta"):
+        windows.append({"name": "Godhuli Muhurta", "time": panchanga["godhuli_muhurta"], "kind": "muhurta"})
+    for ch in (panchanga.get("day_choghadiya") or []):
+        if ch.get("nature") == "Auspicious":
+            windows.append({
+                "name": f"{ch.get('name')} Choghadiya",
+                "time": f"{ch.get('start')} - {ch.get('end')}",
+                "kind": "choghadiya",
+            })
+
+    return {
+        "date": panchanga.get("date"),
+        "vaara": panchanga.get("vaara"),
+        "masa": panchanga.get("masa"),
+        "paksha": panchanga.get("paksha"),
+        "tithi": panchanga.get("tithi_1"),
+        "tithi_end": panchanga.get("tithi_1_end"),
+        "tithi_kshaya": panchanga.get("tithi_kshaya"),
+        "nakshatra": panchanga.get("nakshatra_1"),
+        "nakshatra_end": panchanga.get("nakshatra_1_end"),
+        "moon_rashi": panchanga.get("moon_rashi"),
+        "sunrise": panchanga.get("sunrise"),
+        "sunset": panchanga.get("sunset"),
+        "rahu_kala": panchanga.get("rahu_kala"),
+        "yamaghanta": panchanga.get("yamaghanta"),
+        "gulika": panchanga.get("gulika"),
+        "agnivasa": agni,
+        "agnivasa_after_transition": agni_after,
+        "tarabala": tara,
+        "chandrabala": chandra,
+        "cautions": cautions,
+        "blocking_reasons": reasons,
+        "score": score,
+        "verdict": verdict,
+        "verdict_label": verdict_label,
+        "suitable": suitable,
+        "recommended_windows": windows if suitable else [],
+    }
+
+
+def calculate_agnikarya_muhurta(
+    year: int, month: int, day: int, tz: float, lat: float, lon: float, alt: float,
+    janma_rashi: int, janma_nakshatra: int,
+    days: int = 1, ayanamsa: str = "raman", lang: str = "en",
+    include_tables: bool = True,
+) -> dict:
+    """Select suitable Muhurtas for Yagnas, Homas, and Agnikaryas using
+    Tarabala Chakra, Chandrabala, and Agnivasa.
+
+    Scans *days* consecutive days (1..60) starting from (year, month, day).
+    """
+    if lang not in KalaKosha.NAKSHATRAS:
+        lang = "en"
+    days = max(1, min(60, int(days)))
+    j_rashi = int(janma_rashi) % 12
+    j_nak = int(janma_nakshatra) % 27
+
+    prev_mode = get_ayanamsa_mode()
+    if ayanamsa in _AYANAMSA_TABLE:
+        set_ayanamsa(ayanamsa)
+    try:
+        start_dt = _dt.date(year, month, day)
+        evaluated = []
+        for offset in range(days):
+            cur = start_dt + _dt.timedelta(days=offset)
+            p = calculate_panchanga(
+                cur.year, cur.month, cur.day, tz, lat, lon, alt,
+                tithi_mode="traditional", lang=lang,
+            )
+            evaluated.append(_evaluate_agnikarya_day(p, j_rashi, j_nak, lang))
+    finally:
+        set_ayanamsa(prev_mode)
+
+    suitable_days = [d for d in evaluated if d["suitable"]]
+    out = {
+        "query": {
+            "start_date": f"{day:02d}-{month:02d}-{year:04d}",
+            "days": days,
+            "janma_rashi_idx": j_rashi,
+            "janma_rashi": KalaKosha.RASIS[lang][j_rashi],
+            "janma_nakshatra_idx": j_nak,
+            "janma_nakshatra": KalaKosha.NAKSHATRAS[lang][j_nak],
+            "ayanamsa": ayanamsa,
+            "lang": lang,
+        },
+        "summary": {
+            "total_days": len(evaluated),
+            "suitable_count": len(suitable_days),
+            "uttama_count": sum(1 for d in evaluated if d["verdict"] == "uttama"),
+            "madhyama_count": sum(1 for d in evaluated if d["verdict"] == "madhyama"),
+        },
+        "days": evaluated,
+        "suitable_days": suitable_days,
+    }
+    if include_tables:
+        out["tarabala_chakra"] = build_tarabala_chakra(j_nak, lang)
+        out["agnivasa_table"] = build_agnivasa_table(lang)
+    return out

@@ -14,7 +14,6 @@ import uuid
 import threading
 import time
 import subprocess
-import unicodedata
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
@@ -22,10 +21,20 @@ import KalaChakra
 import KalaUtsavachakra
 import KalaKosha
 
-CONFIG_DIR = os.path.expanduser("~/.config/kalayantra")
+def get_config_dir():
+    """Return the platform-appropriate Kalayantra configuration directory."""
+    if sys.platform == "win32":
+        base = os.environ.get("APPDATA") or os.path.expanduser("~")
+        return os.path.join(base, "kalayantra")
+    if sys.platform == "darwin":
+        return os.path.expanduser(os.path.join("~", "Library", "Application Support", "kalayantra"))
+    xdg = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser(os.path.join("~", ".config"))
+    return os.path.join(xdg, "kalayantra")
+
+
+CONFIG_DIR = get_config_dir()
 CUSTOM_CITIES_PATH = os.path.join(CONFIG_DIR, "custom_cities.json")
 CUSTOM_OBSERVANCES_PATH = os.path.join(CONFIG_DIR, "custom_observances.json")
-MY_TITHIS_PATH = os.path.join(CONFIG_DIR, "my_tithis.json")
 REMINDERS_PATH = os.path.join(CONFIG_DIR, "reminders.json")
 NOTIFICATION_CACHE_PATH = os.path.join(CONFIG_DIR, "notification_cache.json")
 LAST_COORDS_PATH = os.path.join(CONFIG_DIR, "last_coordinates.json")
@@ -60,46 +69,6 @@ def parse_request_datetime(s, param="date"):
     except ValueError:
         raise KalaDateError('Invalid {0} "{1}" — expected a real date in DD-MM-YYYY format'.format(param, text))
 
-
-def _normalise_name(value):
-    """Make user-entered Sanskrit/English names comparable."""
-    decomposed = unicodedata.normalize("NFKD", str(value or "")).casefold()
-    return " ".join("".join(ch for ch in decomposed
-                             if unicodedata.category(ch) != "Mn").split())
-
-
-def parse_tithi_query(value):
-    """Return a zero-based tithi index from a name or 1-based numeric value."""
-    text = str(value or "").strip()
-    if not text:
-        raise KalaDateError('Missing required "tithi" parameter')
-    if text.isdigit():
-        number = int(text)
-        if 1 <= number <= 30:
-            return number - 1
-        raise KalaDateError('Invalid tithi number "{}" — expected 1-30'.format(text))
-
-    aliases = {
-        "shashthi": "shashthi", "sashti": "shashthi", "षष्ठी": "shashthi",
-        "pratipada": "pratipada", "pratipadha": "pratipada",
-        "dwitiya": "dwitiya", "dvitiya": "dwitiya",
-        "tritiya": "tritiya", "chaturthi": "chaturthi",
-        "panchami": "panchami", "saptami": "saptami", "ashtami": "ashtami",
-        "navami": "navami", "dashami": "dashami",
-        "ekadashi": "ekadashi", "ekadasi": "ekadashi",
-        "dwadashi": "dwadashi", "dvadasi": "dwadashi",
-        "trayodashi": "trayodashi", "trayodasi": "trayodashi",
-        "chaturdashi": "chaturdashi", "caturdasi": "chaturdashi",
-        "purnima": "purnima",
-        "amavasya": "amavasya", "amavas": "amavasya",
-    }
-    key = aliases.get(_normalise_name(text), _normalise_name(text))
-    for language_names in KalaKosha.TITHIS.values():
-        for idx, name in enumerate(language_names):
-            if _normalise_name(name) == key:
-                return idx
-    raise KalaDateError('Unknown tithi "{}"'.format(text))
-
 # Columns exported in CSV format (used by /range, /month and /day with format=csv)
 CSV_COLUMNS = [
     "date", "vaara", "tithi", "tithi_1", "tithi_2", "paksha", "masa", "masa_idx",
@@ -121,9 +90,15 @@ def json_rows_to_csv(rows):
         for col in CSV_COLUMNS:
             v = rdict.get(col, "")
             if col == "festivals":
-                v = " | ".join(f.get("name", "") for f in v) if isinstance(v, list) else ""
+                v = " | ".join(
+                    f.get("name", "") for f in v
+                    if not (f.get("private") or f.get("list_id") == "private")
+                ) if isinstance(v, list) else ""
             elif col == "festival_types":
-                v = " | ".join(str(f.get("type", "")) for f in v) if isinstance(v, list) else ""
+                v = " | ".join(
+                    str(f.get("type", "")) for f in v
+                    if not (f.get("private") or f.get("list_id") == "private")
+                ) if isinstance(v, list) else ""
             if isinstance(v, (dict, list)):
                 v = json.dumps(v, ensure_ascii=False)
             line.append("" if v is None else str(v))
@@ -157,7 +132,6 @@ class ConfigManager:
         for path, default in [
             (CUSTOM_CITIES_PATH, []),
             (CUSTOM_OBSERVANCES_PATH, []),
-            (MY_TITHIS_PATH, []),
             (REMINDERS_PATH, []),
             (NOTIFICATION_CACHE_PATH, {"date": "", "sent": []}),
             (LAST_COORDS_PATH, {"lat": 23.1765, "lon": 75.7885, "alt": 0.0, "tz": 5.5, "calendar_system": "shaka", "month_system": "amavasyanta", "lang": "en"}),
@@ -197,7 +171,6 @@ class ConfigManager:
         mtimes_changed = False
         files_to_check = {
             "custom_obs": CUSTOM_OBSERVANCES_PATH,
-            "my_tithis": MY_TITHIS_PATH,
             "private_obs": os.path.join(CONFIG_DIR, "private", "private_observances.json"),
             "private_tithis": os.path.join(CONFIG_DIR, "private", "private_tithis.json")
         }
@@ -245,116 +218,315 @@ class ConfigManager:
             except Exception as e:
                 logger.error(f"Error saving custom observances: {e}")
 
+    def load_festival_list(self, list_id):
+        list_id = str(list_id or "custom").strip().lower()
+        if list_id == "custom":
+            items = self.load_custom_observances()
+            for it in items:
+                it.setdefault("list_id", "custom")
+            return items
+        lists_dir = os.path.join(CONFIG_DIR, "festival_lists")
+        os.makedirs(lists_dir, exist_ok=True)
+        safe_id = "".join(c for c in list_id if c.isalnum() or c in ("_", "-")) or "custom"
+        path = os.path.join(lists_dir, f"{safe_id}.json")
+        if not os.path.exists(path):
+            return []
+        with self.lock:
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                if isinstance(data, list):
+                    for it in data:
+                        if isinstance(it, dict):
+                            it.setdefault("list_id", safe_id)
+                    return data
+            except Exception as e:
+                logger.error(f"Error loading festival list '{safe_id}': {e}")
+        return []
+
+    def save_festival_list(self, list_id, items):
+        list_id = str(list_id or "custom").strip().lower()
+        if list_id == "custom":
+            for it in items:
+                it["list_id"] = "custom"
+            self.save_custom_observances(items)
+            return
+        lists_dir = os.path.join(CONFIG_DIR, "festival_lists")
+        os.makedirs(lists_dir, exist_ok=True)
+        safe_id = "".join(c for c in list_id if c.isalnum() or c in ("_", "-")) or "custom"
+        path = os.path.join(lists_dir, f"{safe_id}.json")
+        with self.lock:
+            try:
+                for it in items:
+                    it["list_id"] = safe_id
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump(items, f, indent=2, ensure_ascii=False)
+                self._all_observances_cache = None
+                global CACHE
+                CACHE.clear()
+            except Exception as e:
+                logger.error(f"Error saving festival list '{safe_id}': {e}")
+
+    DEFAULT_COMMON_LISTS = ["common_festivals", "common_events", "common_vratas", "common_sankrantis", "common_yogas"]
+
+    def load_festival_list_prefs(self):
+        path = os.path.join(CONFIG_DIR, "festival_list_prefs.json")
+        default_enabled = list(self.DEFAULT_COMMON_LISTS)
+        if not os.path.exists(path):
+            return {"enabled_lists": default_enabled}
+        with self.lock:
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                raw = data.get("enabled_lists", default_enabled) if isinstance(data, dict) else default_enabled
+                if not isinstance(raw, list):
+                    raw = default_enabled
+                # Never allow 'private' to be stored or toggled independently; expand legacy 'common'
+                cleaned = []
+                for lid in raw:
+                    s = str(lid or "").strip().lower()
+                    if s == "common":
+                        for sub in self.DEFAULT_COMMON_LISTS:
+                            if sub not in cleaned:
+                                cleaned.append(sub)
+                    elif s and s != "private" and s not in cleaned:
+                        cleaned.append(s)
+                return {"enabled_lists": cleaned}
+            except Exception as e:
+                logger.error(f"Error loading festival_list_prefs: {e}")
+        return {"enabled_lists": default_enabled}
+
+    def save_festival_list_prefs(self, enabled_lists):
+        os.makedirs(CONFIG_DIR, exist_ok=True)
+        path = os.path.join(CONFIG_DIR, "festival_list_prefs.json")
+        cleaned = []
+        if isinstance(enabled_lists, str):
+            enabled_lists = [x.strip() for x in enabled_lists.split(",") if x.strip()]
+        if isinstance(enabled_lists, list):
+            for lid in enabled_lists:
+                s = str(lid or "").strip().lower()
+                if s == "common":
+                    for sub in self.DEFAULT_COMMON_LISTS:
+                        if sub not in cleaned:
+                            cleaned.append(sub)
+                elif s and s != "private" and s not in cleaned:
+                    cleaned.append(s)
+        payload = {"enabled_lists": cleaned}
+        with self.lock:
+            try:
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump(payload, f, indent=2, ensure_ascii=False)
+                global CACHE
+                CACHE.clear()
+            except Exception as e:
+                logger.error(f"Error saving festival_list_prefs: {e}")
+        return payload
+
+    @staticmethod
+    def resolve_effective_calendar_lists(enabled_lists):
+        """
+        Compute the effective set of festival list IDs to display in the Calendar View.
+        Private list has no independent toggle: it is coupled strictly to 'common_festivals'.
+        Disabling 'common_festivals' disables 'private' even if Vratas or Sankrantis remain enabled.
+        """
+        eff = set()
+        for x in (enabled_lists or []):
+            s = str(x or "").strip().lower()
+            if not s or s == "private":
+                continue
+            if s == "common":
+                eff.update(("common_festivals", "common_events", "common_vratas", "common_sankrantis", "common_yogas"))
+            else:
+                eff.add(s)
+        if "common_festivals" in eff:
+            eff.add("private")
+        return eff
+
+    def _load_festival_lists_meta(self):
+        lists_dir = os.path.join(CONFIG_DIR, "festival_lists")
+        meta_path = os.path.join(lists_dir, "_meta.json")
+        if not os.path.isfile(meta_path):
+            return {"hide_lists": [], "lists": {}}
+        try:
+            with open(meta_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                return {
+                    "hide_lists": [str(x).strip().lower() for x in (data.get("hide_lists") or [])],
+                    "lists": data.get("lists") if isinstance(data.get("lists"), dict) else {},
+                }
+        except Exception:
+            pass
+        return {"hide_lists": [], "lists": {}}
+
+    def list_festival_lists(self, lang="en", include_private=False):
+        lists_dir = os.path.join(CONFIG_DIR, "festival_lists")
+        os.makedirs(lists_dir, exist_ok=True)
+        local_meta = self._load_festival_lists_meta()
+        hidden = set(local_meta.get("hide_lists", []))
+        custom_meta_map = local_meta.get("lists", {})
+
+        # Ensure built-in list files exist as empty arrays so users can discover them
+        for builtin in ("partagali_math", "family", "private"):
+            if builtin in hidden:
+                continue
+            p = os.path.join(lists_dir, f"{builtin}.json")
+            if not os.path.exists(p):
+                try:
+                    with open(p, "w", encoding="utf-8") as f:
+                        json.dump([], f)
+                except Exception:
+                    pass
+
+        ordered_ids = [
+            lid for lid in (
+                "common_festivals",
+                "common_events",
+                "common_vratas",
+                "common_sankrantis",
+                "common_yogas",
+                "partagali_math",
+                "custom",
+                "family",
+            )
+            if lid not in hidden
+        ]
+        if include_private and "private" not in hidden:
+            ordered_ids.append("private")
+        try:
+            for fn in sorted(os.listdir(lists_dir)):
+                if fn.endswith(".json") and not fn.startswith("_"):
+                    slug = fn[:-5].lower()
+                    if slug in hidden:
+                        continue
+                    if slug == "private" and not include_private:
+                        continue
+                    if slug not in ordered_ids:
+                        ordered_ids.append(slug)
+        except Exception:
+            pass
+
+        result = []
+        for lid in ordered_ids:
+            override = custom_meta_map.get(lid) if isinstance(custom_meta_map.get(lid), dict) else {}
+            meta = KalaKosha.FESTIVAL_LIST_META.get(lid, {
+                "id": lid,
+                "en": override.get("name") or lid.replace("_", " ").title(),
+                "iast": override.get("name") or lid.replace("_", " ").title(),
+                "devanagari": override.get("name") or lid.replace("_", " ").title(),
+                "color": override.get("color", "#14b8a6"),
+                "description": override.get("description", f"User festival list ({lid})."),
+                "editable": override.get("editable", True),
+            })
+            if lid == "common_festivals":
+                count = sum(
+                    1 for m in KalaKosha.FESTIVAL_METADATA.values()
+                    if KalaUtsavachakra.classify_common_list_id(m.get("type", "")) == "common_festivals"
+                )
+            elif lid == "common_events":
+                count = sum(
+                    1 for m in KalaKosha.FESTIVAL_METADATA.values()
+                    if KalaUtsavachakra.classify_common_list_id(m.get("type", "")) == "common_events"
+                )
+            elif lid == "common_vratas":
+                count = sum(
+                    1 for m in KalaKosha.FESTIVAL_METADATA.values()
+                    if KalaUtsavachakra.classify_common_list_id(m.get("type", "")) == "common_vratas"
+                ) + len(KalaKosha.EKADASHI_NAMES)
+            elif lid == "common_sankrantis":
+                count = 12
+            elif lid == "common_yogas":
+                count = sum(
+                    1 for m in KalaKosha.FESTIVAL_METADATA.values()
+                    if KalaUtsavachakra.classify_common_list_id(m.get("type", "")) == "common_yogas"
+                )
+            else:
+                count = len(self.load_festival_list(lid))
+            result.append({
+                "id": lid,
+                "name": meta.get(lang, meta.get("en", lid)),
+                "color": meta.get("color", "#2ecc71"),
+                "description": meta.get("description", ""),
+                "editable": meta.get("editable", True),
+                "printable": meta.get("printable", True),
+                "count": count,
+            })
+        return result
+
     def load_all_observances(self):
         self._check_and_invalidate_caches()
         if self._all_observances_cache is not None:
             return json.loads(json.dumps(self._all_observances_cache))
         
         public_obs = self.load_custom_observances()
+        for o in public_obs:
+            o.setdefault("list_id", "custom")
+
+        # Also merge separate festival lists (math, family, and any user-created lists)
+        lists_dir = os.path.join(CONFIG_DIR, "festival_lists")
+        if os.path.isdir(lists_dir):
+            for fn in sorted(os.listdir(lists_dir)):
+                if fn.endswith(".json") and not fn.startswith("_"):
+                    lid = fn[:-5].lower()
+                    for item in self.load_festival_list(lid):
+                        if isinstance(item, dict):
+                            item.setdefault("list_id", lid)
+                            public_obs.append(item)
         private_list = []
         private_dir = os.path.join(CONFIG_DIR, "private")
         
-        paths = [
-            MY_TITHIS_PATH,
-            os.path.join(private_dir, "private_observances.json"),
-            os.path.join(private_dir, "private_tithis.json"),
-            os.path.join(private_dir, "my_tithis.json"),
-        ]
-        for p_path in paths:
+        for fn in ["private_observances.json", "private_tithis.json"]:
+            p_path = os.path.join(private_dir, fn)
             if os.path.exists(p_path):
                 try:
                     with open(p_path, "r", encoding="utf-8") as f:
                         data = json.load(f)
                         if isinstance(data, list):
                             private_list.extend(data)
-                        elif isinstance(data, dict):
-                            entries = data.get("tithis") or data.get("observances") or data.get("items")
-                            if isinstance(entries, list):
-                                private_list.extend(entries)
                 except Exception as e:
-                    logger.warning(f"Failed to load custom tithi file {p_path}: {e}")
-                    
+                    logger.warning(f"Failed to load private file {fn}: {e}")
+
+        _MASA_ALIAS = {"ashvina": "ashwina", "ashwin": "ashwina", "vaishakh": "vaishakha", "bhadrapad": "bhadrapada", "margashirsh": "margashirsha", "pausha": "pushya", "pousha": "pushya", "pushya": "pushya"}
+        _TITHI_ALIAS = {"shashti": "shashthi", "shasti": "shashthi", "poornima": "purnima"}
+
+        def _norm_key(o):
+            m = str(o.get("month") or o.get("masa") or "").strip().lower()
+            m = _MASA_ALIAS.get(m, m)
+            p = str(o.get("paksha") or "").strip().lower()
+            t = str(o.get("tithi") or "").strip().lower()
+            t = _TITHI_ALIAS.get(t, t)
+            y = str(o.get("gregorian_year") or "")
+            return (m, p, t, y)
+
         if not private_list:
             self._all_observances_cache = public_obs
             return json.loads(json.dumps(self._all_observances_cache))
-            
+
         with self.lock:
-            public_keys = set()
+            existing_keys = set()
+            existing_names = set()
             for o in public_obs:
                 name = str(o.get("name") or o.get("title", "")).strip().lower()
-                month = str(o.get("month") or o.get("masa", "")).strip()
-                paksha = str(o.get("paksha", "")).strip()
-                tithi = str(o.get("tithi", "")).strip()
-                system = str(o.get("system", "amavasyanta")).strip().lower()
-                public_keys.add((name, month, paksha, tithi, system))
-                
+                existing_names.add(name)
+                existing_keys.add(_norm_key(o))
+
             merged = list(public_obs)
-            
-            valid_months = {"Chaitra", "Vaishakha", "Jyeshtha", "Ashadha", "Shravana", "Bhadrapada", "Ashvina", "Kartika", "Margashirsha", "Pausha", "Magha", "Phalguna"}
-            valid_pakshas = {"Shukla", "Krishna"}
-            valid_tithis = {"Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashti", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi", "Purnima", "Amavasya"}
-            valid_systems = {"amavasyanta", "purnimanta"}
-            
-            for idx, item in enumerate(private_list):
+            for item in private_list:
                 if not isinstance(item, dict):
-                    logger.warning(f"Private tithi entry at index {idx} is not a dictionary; skipping.")
                     continue
-                    
-                name = str(item.get("title") or item.get("name", "")).strip()
-                month = str(item.get("masa") or item.get("month", "")).strip()
-                paksha = str(item.get("paksha", "")).strip()
-                tithi = str(item.get("tithi", "")).strip()
-                system = str(item.get("system", "amavasyanta")).strip().lower()
-                
+                name = str(item.get("name") or item.get("title", "")).strip().lower()
                 if not name:
-                    logger.warning(f"Private tithi entry at index {idx} has an empty name; skipping.")
                     continue
-                if month not in valid_months:
-                    logger.warning(f"Private tithi entry at index {idx} has invalid month/masa '{month}'; skipping.")
+                if name in existing_names or _norm_key(item) in existing_keys:
                     continue
-                if paksha not in valid_pakshas:
-                    logger.warning(f"Private tithi entry at index {idx} has invalid paksha '{paksha}'; skipping.")
-                    continue
-                if tithi not in valid_tithis:
-                    logger.warning(f"Private tithi entry at index {idx} has invalid tithi '{tithi}'; skipping.")
-                    continue
-                if system not in valid_systems:
-                    logger.warning(f"Private tithi entry at index {idx} has invalid system '{system}'; skipping.")
-                    continue
-                    
-                greg_year = item.get("gregorian_year")
-                if greg_year is not None and greg_year != "":
-                    try:
-                        greg_year = int(greg_year)
-                    except ValueError:
-                        logger.warning(f"Private tithi entry at index {idx} has invalid gregorian_year '{greg_year}'; skipping.")
-                        continue
-                else:
-                    greg_year = None
-                    
-                item_id = item.get("id")
-                if not item_id:
-                    import uuid
-                    item_id = "private_" + str(uuid.uuid4())[:8]
-                    
-                key = (name.lower(), month, paksha, tithi, system)
-                if key in public_keys:
-                    logger.warning(f"Private tithi entry '{name}' matches a public entry; skipping.")
-                    continue
-                    
-                clean_item = {
-                    "id": item_id,
-                    "name": name,
-                    "title": name,
-                    "month": month,
-                    "masa": month,
-                    "paksha": paksha,
-                    "tithi": tithi,
-                    "system": system,
-                    "gregorian_year": greg_year
-                }
-                merged.append(clean_item)
-                
+                entry = dict(item)
+                entry["list_id"] = "private"
+                entry["private"] = True
+                entry.setdefault("name", entry.get("title", ""))
+                entry.setdefault("month", entry.get("masa", ""))
+                merged.append(entry)
+                existing_names.add(name)
+                existing_keys.add(_norm_key(entry))
             self._all_observances_cache = merged
             return json.loads(json.dumps(self._all_observances_cache))
 
@@ -514,10 +686,116 @@ def send_desktop_notification(title, body):
     except Exception as e:
         print("Failed to send notification via dbus:", e)
         try:
-            import subprocess
-            subprocess.run(["notify-send", str(title), str(body), "--icon=office-calendar"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if sys.platform == "darwin":
+                script = f'display notification "{str(body).replace(chr(34), "")}" with title "{str(title).replace(chr(34), "")}"'
+                subprocess.run(["osascript", "-e", script], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            elif sys.platform == "win32":
+                ps = (
+                    f"[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] > $null;"
+                    f"$t = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent(0);"
+                    f"$t.GetElementsByTagName('text')[0].AppendChild($t.CreateTextNode('{str(title).replace(chr(39), '')}: {str(body).replace(chr(39), '')}')) > $null;"
+                    f"[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('Kalayantra').Show($t)"
+                )
+                subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            else:
+                subprocess.run(["notify-send", str(title), str(body), "--icon=kalayantra"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except Exception as e2:
             print("Failed to send notification fallback:", e2)
+
+
+NOTIFICATION_SETTINGS_PATH = os.path.join(CONFIG_DIR, "notification_settings.json")
+DEFAULT_NOTIFICATION_SETTINGS = {
+    "enabled": True,
+    "daily_festival_push": True,
+    "desktop_enabled": True,
+    "kdeconnect_enabled": True,
+    "ntfy_url": "",
+    "push_hour": 6,
+    "push_minute": 30,
+}
+
+
+def load_notification_settings():
+    settings = dict(DEFAULT_NOTIFICATION_SETTINGS)
+    if os.path.exists(NOTIFICATION_SETTINGS_PATH):
+        try:
+            with open(NOTIFICATION_SETTINGS_PATH, "r", encoding="utf-8") as f:
+                saved = json.load(f)
+            if isinstance(saved, dict):
+                settings.update(saved)
+        except Exception as e:
+            logger.warning(f"Failed to load notification settings: {e}")
+    return settings
+
+
+def save_notification_settings(settings):
+    os.makedirs(CONFIG_DIR, exist_ok=True)
+    merged = dict(DEFAULT_NOTIFICATION_SETTINGS)
+    merged.update(settings or {})
+    with open(NOTIFICATION_SETTINGS_PATH, "w", encoding="utf-8") as f:
+        json.dump(merged, f, indent=2, ensure_ascii=False)
+    return merged
+
+
+def list_kdeconnect_devices():
+    """Return list of reachable paired KDE Connect device IDs."""
+    try:
+        import subprocess
+        out = subprocess.check_output(
+            ["kdeconnect-cli", "--list-available", "--id-only"],
+            stderr=subprocess.DEVNULL, timeout=5, text=True,
+        )
+        return [line.strip() for line in out.splitlines() if line.strip()]
+    except Exception:
+        return []
+
+
+def send_phone_notification(title, body, settings=None):
+    """Push a notification to paired phone(s) via KDE Connect and/or ntfy/webhook."""
+    cfg = settings if settings is not None else load_notification_settings()
+    report = {"kdeconnect": [], "ntfy": False}
+
+    if cfg.get("kdeconnect_enabled", True):
+        import subprocess
+        for dev_id in list_kdeconnect_devices():
+            try:
+                subprocess.run(
+                    ["kdeconnect-cli", "-d", dev_id, "--ping-msg", f"{title}: {body}"],
+                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=8,
+                )
+                report["kdeconnect"].append(dev_id)
+            except Exception as e:
+                logger.warning(f"KDE Connect push failed for {dev_id}: {e}")
+
+    ntfy_url = (cfg.get("ntfy_url") or "").strip()
+    if ntfy_url:
+        try:
+            import urllib.request
+            req = urllib.request.Request(
+                ntfy_url,
+                data=str(body).encode("utf-8"),
+                headers={"Title": str(title), "Tags": "calendar,sparkles"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=8) as _r:
+                report["ntfy"] = True
+        except Exception as e:
+            logger.warning(f"ntfy phone push failed: {e}")
+
+    return report
+
+
+def send_push_notification(title, body, settings=None):
+    """Dispatch notification to BOTH laptop desktop and paired phone(s)."""
+    cfg = settings if settings is not None else load_notification_settings()
+    if not cfg.get("enabled", True):
+        return {"skipped": True}
+    res = {"desktop": False, "phone": {}}
+    if cfg.get("desktop_enabled", True):
+        send_desktop_notification(title, body)
+        res["desktop"] = True
+    res["phone"] = send_phone_notification(title, body, cfg)
+    return res
 
 
 def compute_trigger_time(reminder, astro_data):
@@ -614,7 +892,31 @@ def reminder_daemon_loop():
             pending_triggers = []
             sent_list = cache.get("sent", [])
             triggered_any = False
-            
+
+            # Daily morning festival digest push (Laptop + Phone)
+            notif_cfg = load_notification_settings()
+            if notif_cfg.get("enabled", True) and notif_cfg.get("daily_festival_push", True):
+                digest_id = f"daily_festivals_{today_str}"
+                push_dt = datetime.datetime.combine(
+                    today,
+                    datetime.time(int(notif_cfg.get("push_hour", 6)), int(notif_cfg.get("push_minute", 30))),
+                )
+                if digest_id not in sent_list and now_local >= push_dt:
+                    notable = [
+                        f for f in festivals
+                        if f.get("type") not in ("Anadhyayana",)
+                    ]
+                    if notable:
+                        names = ", ".join(f.get("name", "") for f in notable[:6])
+                        if len(notable) > 6:
+                            names += f" (+{len(notable) - 6} more)"
+                        tithi_label = astro.get("tithi_1", "")
+                        body = f"{astro.get('masa', '')} {astro.get('paksha', '')} {tithi_label} — {names}"
+                        send_push_notification(f"Kālayantra · Today's Festivals ({today_str})", body, notif_cfg)
+                    sent_list.append(digest_id)
+                    cache["sent"] = sent_list
+                    save_notification_cache(cache)
+
             for r in today_candidates:
                 r_id = r.get("id")
                 if r_id in sent_list:
@@ -622,7 +924,7 @@ def reminder_daemon_loop():
                     
                 trigger_dt = compute_trigger_time(r, astro)
                 if trigger_dt <= now_local:
-                    send_desktop_notification(r.get("title", "Kālayantra Reminder"), r.get("description", ""))
+                    send_push_notification(r.get("title", "Kālayantra Reminder"), r.get("description", ""), notif_cfg)
                     sent_list.append(r_id)
                     cache["sent"] = sent_list
                     save_notification_cache(cache)
@@ -688,11 +990,10 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
     def dispatch(self, path, query):
         endpoints = {
             '/day': self.handle_day,
-            '/tithi': self.handle_tithi,
-            '/api/v1/tithi': self.handle_tithi,
             '/month': self.handle_month,
             '/range': self.handle_range,
             '/config': self.handle_config,
+            '/save_config': self.handle_save_config,
             '/search_city': self.handle_search_city,
             '/save_custom_city': self.handle_save_city,
             '/get_custom_observances': self.handle_get_observances,
@@ -711,6 +1012,20 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             '/kundali': self.handle_kundali,
             '/hora': self.handle_hora,
             '/muhurta': self.handle_muhurta,
+            '/agnikarya': self.handle_agnikarya,
+            '/api/v1/agnikarya': self.handle_agnikarya,
+            '/tarabala': self.handle_tarabala,
+            '/agnivasa': self.handle_agnivasa,
+            '/festivals': self.handle_festivals,
+            '/festival_lists': self.handle_festival_lists,
+            '/festival_list_prefs': self.handle_festival_list_prefs,
+            '/save_festival_list_prefs': self.handle_save_festival_list_prefs,
+            '/festival_list_items': self.handle_festival_list_items,
+            '/save_festival_list_item': self.handle_save_festival_list_item,
+            '/delete_festival_list_item': self.handle_delete_festival_list_item,
+            '/notification_settings': self.handle_notification_settings,
+            '/save_notification_settings': self.handle_save_notification_settings,
+            '/test_notification': self.handle_test_notification,
             '/ashtakoota': self.handle_ashtakoota,
             '/analysis': self.handle_analysis,
             '/gochara': self.handle_gochara,
@@ -736,11 +1051,73 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                 handler(query)
             except KalaDateError as e:
                 self.send_json_response(400, {"error": str(e), "message": str(e), "success": False})
-            except ValueError as e:
-                self.send_json_response(400, {"error": str(e), "message": str(e), "success": False})
+        elif self._try_serve_web_ui(path):
+            return
         else:
             self.send_response(404)
             self.end_headers()
+
+    def _find_web_dist_dir(self):
+        candidates = []
+        meipass = getattr(sys, "_MEIPASS", None)
+        if meipass:
+            candidates.append(os.path.join(meipass, "web", "dist"))
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+        candidates.extend([
+            os.path.abspath(os.path.join(script_dir, "..", "..", "web", "dist")),
+            os.path.expanduser(os.path.join("~", ".local", "share", "kalayantra", "web", "dist")),
+            "/usr/share/kalayantra/web/dist",
+        ])
+        for cand in candidates:
+            if os.path.isdir(cand) and os.path.isfile(os.path.join(cand, "index.html")):
+                return cand
+        return None
+
+    def _try_serve_web_ui(self, path):
+        """Serve the integrated vedic-kalayantra React UI from web/dist at / and /app."""
+        import mimetypes
+        dist_dir = self._find_web_dist_dir()
+        if not dist_dir:
+            return False
+        rel = path.lstrip("/")
+        if rel in ("", "app", "index.html"):
+            rel = "index.html"
+        base_dir = os.path.realpath(dist_dir)
+        full_path = os.path.normpath(os.path.join(base_dir, rel))
+        if not full_path.startswith(base_dir + os.sep):
+            return False
+        if not os.path.isfile(full_path):
+            return False
+        ext = os.path.splitext(full_path)[1].lower()
+        _STATIC_MIME = {
+            ".html": "text/html; charset=utf-8",
+            ".htm": "text/html; charset=utf-8",
+            ".js": "application/javascript; charset=utf-8",
+            ".mjs": "application/javascript; charset=utf-8",
+            ".css": "text/css; charset=utf-8",
+            ".json": "application/json; charset=utf-8",
+            ".svg": "image/svg+xml",
+            ".png": "image/png",
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+            ".webp": "image/webp",
+            ".ico": "image/x-icon",
+            ".woff": "font/woff",
+            ".woff2": "font/woff2",
+            ".ttf": "font/ttf",
+            ".txt": "text/plain; charset=utf-8",
+            ".webmanifest": "application/manifest+json; charset=utf-8",
+        }
+        ctype = _STATIC_MIME.get(ext, "application/octet-stream")
+        with open(full_path, "rb") as f:
+            data = f.read()
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+        self.wfile.write(data)
+        return True
 
     def handle_system_info(self, query=None):
         import platform
@@ -770,9 +1147,22 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
     def handle_config(self, query=None):
         try:
             coords = load_last_coordinates() or {}
+            lat = float(coords.get("lat", 23.1765))
+            lon = float(coords.get("lon", 75.7885))
+            city_name = str(coords.get("city", "") or "").strip()
+            if not city_name:
+                best_dist = 0.25
+                for c in (load_custom_cities() + KalaKosha.BUILTIN_CITIES):
+                    try:
+                        d = abs(float(c["lat"]) - lat) + abs(float(c["lon"]) - lon)
+                        if d < best_dist:
+                            best_dist = d
+                            city_name = c["name"]
+                    except Exception:
+                        continue
             config = {
-                "lat": coords.get("lat", 23.1765),
-                "lon": coords.get("lon", 75.7885),
+                "lat": lat,
+                "lon": lon,
                 "alt": coords.get("alt", 0.0),
                 "tz": coords.get("tz", 5.5),
                 "lang": coords.get("lang", "en"),
@@ -780,10 +1170,24 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                 "month_system": coords.get("month_system", "amavasyanta"),
                 "festival_rule": coords.get("festival_rule", "vaishnava"),
                 "tithi_mode": coords.get("tithi_mode", "traditional"),
-                "ayanamsa": coords.get("ayanamsa", "lahiri"),
-                "city": coords.get("city", ""),
+                "ayanamsa": coords.get("ayanamsa", "raman"),
+                "city": city_name,
             }
             self.send_json_response(200, config)
+        except Exception as e:
+            self.send_json_response(500, {"error": str(e)})
+
+    def handle_save_config(self, query):
+        try:
+            coords = load_last_coordinates() or {}
+            for key in ("lat", "lon", "alt", "tz"):
+                if key in query and query[key]:
+                    coords[key] = float(query[key][0])
+            for key in ("city", "lang", "calendar_system", "month_system", "festival_rule", "tithi_mode", "ayanamsa"):
+                if key in query and query[key]:
+                    coords[key] = str(query[key][0]).strip()
+            save_last_coordinates(coords)
+            self.send_json_response(200, {"success": True, "config": coords})
         except Exception as e:
             self.send_json_response(500, {"error": str(e)})
 
@@ -806,20 +1210,23 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             month_system = query.get('month_system', ['amavasyanta'])[0]
             festival_rule = query.get('festival_rule', ['vaishnava'])[0]
             lang = query.get('lang', ['en'])[0]
-            ayanamsa = query.get('ayanamsa', ['lahiri'])[0]
+            saved_coords = load_last_coordinates() or {}
+            ayanamsa = query.get('ayanamsa', [saved_coords.get('ayanamsa', 'raman')])[0]
+            KalaChakra.set_ayanamsa(ayanamsa)
             detail = query.get('detail', ['false'])[0].lower() in ('true', '1')
 
-            # Save last used coordinates for background reminders thread
-            coords = {
-                "lat": lat,
-                "lon": lon,
-                "alt": alt,
-                "tz": tz,
-                "calendar_system": calendar_system,
-                "month_system": month_system,
-                "lang": lang
-            }
-            save_last_coordinates(coords)
+            # Only initialize last_coordinates.json on first run; explicit config changes go through /save_config
+            if not saved_coords:
+                save_last_coordinates({
+                    "lat": lat,
+                    "lon": lon,
+                    "alt": alt,
+                    "tz": tz,
+                    "calendar_system": calendar_system,
+                    "month_system": month_system,
+                    "lang": lang,
+                    "ayanamsa": ayanamsa,
+                })
 
             # Cache key check (Only cache if it is NOT today!)
             today_str = datetime.datetime.now().strftime(DATE_FORMAT)
@@ -839,6 +1246,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                     ayanamsa=ayanamsa, lang=lang,
                 )
             else:
+                KalaChakra.set_ayanamsa(ayanamsa)
                 astro_data = KalaChakra.calculate_panchanga(
                     dt.year, dt.month, dt.day, tz, lat, lon, alt,
                     tithi_mode, calendar_system, month_system, lang
@@ -851,6 +1259,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             festivals = KalaUtsavachakra.calculate_festivals(
                 astro_data, tz, custom_obs, festival_rule, lang
             )
+            festivals = self._filter_calendar_festivals(festivals, query)
             
             # Merge festivals list into final JSON payload
             astro_data["festivals"] = festivals
@@ -869,150 +1278,6 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             raise
         except Exception as e:
             self.send_json_response(500, {"error": str(e)})
-
-    def handle_tithi(self, query):
-        """Return a day's tithi or find Gregorian dates matching a tithi.
-
-        ``GET /tithi?date=DD-MM-YYYY`` is a stable machine-facing alias for
-        the tithi fields in ``/day``.  ``GET /tithi?tithi=Ekadashi`` searches
-        an inclusive Gregorian range (up to 372 days), optionally filtered by
-        paksha and masa.
-        """
-        lat = float(query.get('lat', [23.1765])[0])
-        lon = float(query.get('lon', [75.7885])[0])
-        alt = float(query.get('alt', [0.0])[0])
-        tz = float(query.get('tz', [5.5])[0])
-        if not -90 <= lat <= 90 or not -180 <= lon <= 180:
-            raise KalaDateError("lat must be between -90 and 90 and lon between -180 and 180")
-        if not -14 <= tz <= 14:
-            raise KalaDateError("tz must be between -14 and 14 hours")
-
-        options = {
-            "tithi_mode": query.get('tithi_mode', ['traditional'])[0],
-            "calendar_system": query.get('calendar_system', ['shaka'])[0],
-            "month_system": query.get('month_system', ['amavasyanta'])[0],
-            "lang": query.get('lang', ['en'])[0],
-        }
-        if options["lang"] not in KalaKosha.TITHIS:
-            raise KalaDateError('Unsupported lang "{}"'.format(options["lang"]))
-
-        date_value = query.get('date', [None])[0]
-        tithi_value = query.get('tithi', [None])[0]
-        if date_value:
-            dt = parse_request_datetime(date_value, "date")
-            astro = KalaChakra.calculate_panchanga(
-                dt.year, dt.month, dt.day, tz, lat, lon, alt,
-                options["tithi_mode"], options["calendar_system"],
-                options["month_system"], options["lang"],
-            )
-            result = {
-                "date": astro["date"],
-                "tithi": astro["tithi"],
-                "tithi_1": astro["tithi_1"],
-                "tithi_1_end": astro["tithi_1_end"],
-                "tithi_2": astro["tithi_2"],
-                "tithi_2_end": astro["tithi_2_end"],
-                "active_tithi": astro["active_tithi"],
-                "tithi_idx": astro["tithi_idx"],
-                "tithi_num": astro["tithi_num"],
-                "paksha": astro["paksha"],
-                "is_krishna_paksha": astro["is_krishna_paksha"],
-                "masa": astro["masa"],
-                "calendar_system": options["calendar_system"],
-                "month_system": options["month_system"],
-                "location": {"lat": lat, "lon": lon, "alt": alt, "tz": tz},
-            }
-            self.send_json_response(200, result)
-            return
-
-        if not tithi_value:
-            raise KalaDateError('Provide either "date" or "tithi"')
-        requested_idx = parse_tithi_query(tithi_value)
-        requested_paksha = _normalise_name(query.get('paksha', [''])[0])
-        paksha_aliases = {
-            "shukla": "shukla", "sukla": "shukla", "śukla": "shukla",
-            "krishna": "krishna", "krsna": "krishna", "kṛṣṇa": "krishna",
-        }
-        requested_paksha = paksha_aliases.get(requested_paksha, requested_paksha)
-        if requested_paksha and requested_paksha not in ("shukla", "krishna"):
-            raise KalaDateError('paksha must be "Shukla" or "Krishna"')
-        # A named tithi without paksha means either fortnight; numeric 1-30
-        # remains an exact index so automation can address every tithi.
-        named_tithi = not str(tithi_value).strip().isdigit()
-        if named_tithi and requested_idx < 15:
-            requested_indices = [requested_idx] if requested_paksha == "shukla" else [requested_idx + 15] if requested_paksha == "krishna" else [requested_idx, requested_idx + 15]
-        else:
-            requested_indices = [requested_idx]
-        requested_name = KalaKosha.TITHIS[options["lang"]][requested_idx]
-        requested_masa = _normalise_name(query.get('masa', [''])[0])
-
-        year_value = query.get('year', [None])[0]
-        if year_value:
-            try:
-                year = int(year_value)
-                start_dt = datetime.datetime(year, 1, 1)
-                end_dt = datetime.datetime(year, 12, 31)
-            except (TypeError, ValueError):
-                raise KalaDateError('Invalid year "{}"'.format(year_value))
-        else:
-            start_value = query.get('start', [None])[0]
-            start_dt = parse_request_datetime(start_value, "start") if start_value else datetime.datetime.now()
-            end_value = query.get('end', [None])[0]
-            if end_value:
-                end_dt = parse_request_datetime(end_value, "end")
-            else:
-                try:
-                    count = int(query.get('days', ['372'])[0])
-                except ValueError:
-                    raise KalaDateError('"days" must be an integer')
-                if count < 1:
-                    raise KalaDateError('"days" must be at least 1')
-                end_dt = start_dt + datetime.timedelta(days=count - 1)
-
-        if end_dt < start_dt:
-            raise KalaDateError("end must be on or after start")
-        total_days = (end_dt - start_dt).days + 1
-        if total_days > 372:
-            raise KalaDateError("tithi search limited to 372 days at a time")
-
-        matches = []
-        day = start_dt
-        while day <= end_dt:
-            astro = KalaChakra.calculate_panchanga(
-                day.year, day.month, day.day, tz, lat, lon, alt,
-                options["tithi_mode"], options["calendar_system"],
-                options["month_system"], options["lang"],
-            )
-            astro_paksha = "krishna" if astro["is_krishna_paksha"] else "shukla"
-            astro_masa = _normalise_name(astro["masa"])
-            masa_matches = not requested_masa or astro_masa == requested_masa or astro_masa.endswith(" " + requested_masa)
-            if astro["tithi_idx"] in requested_indices and (
-                    not requested_paksha or astro_paksha == requested_paksha) and masa_matches:
-                matches.append({
-                    "date": astro["date"],
-                    "tithi": astro["tithi"],
-                    "tithi_idx": astro["tithi_idx"],
-                    "tithi_num": astro["tithi_num"],
-                    "paksha": astro["paksha"],
-                    "masa": astro["masa"],
-                    "tithi_1_end": astro["tithi_1_end"],
-                    "tithi_2": astro["tithi_2"],
-                    "tithi_2_end": astro["tithi_2_end"],
-                })
-            day += datetime.timedelta(days=1)
-
-        self.send_json_response(200, {
-            "query": {
-                "tithi": requested_name,
-                "tithi_idx": requested_idx,
-                "paksha": query.get('paksha', [''])[0] or None,
-                "masa": query.get('masa', [''])[0] or None,
-                "start": start_dt.strftime(DATE_FORMAT),
-                "end": end_dt.strftime(DATE_FORMAT),
-            },
-            "count": len(matches),
-            "matches": matches,
-        })
 
     def handle_month(self, query):
         clean_query = {k: v for k, v in query.items() if k not in ('_t', '_')}
@@ -1038,6 +1303,8 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             month_system = query.get('month_system', ['amavasyanta'])[0]
             festival_rule = query.get('festival_rule', ['vaishnava'])[0]
             lang = query.get('lang', ['en'])[0]
+            ayanamsa = query.get('ayanamsa', [(load_last_coordinates() or {}).get('ayanamsa', 'raman')])[0]
+            KalaChakra.set_ayanamsa(ayanamsa)
             
             if month == 12:
                 next_month_start = datetime.date(year + 1, 1, 1)
@@ -1056,6 +1323,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                 festivals = KalaUtsavachakra.calculate_festivals(
                     astro_data, tz, custom_obs, festival_rule, lang
                 )
+                festivals = self._filter_calendar_festivals(festivals, query)
                 astro_data["festivals"] = festivals
                 days_data.append(astro_data)
                 
@@ -1114,6 +1382,8 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                 month_system = query.get('month_system', ['amavasyanta'])[0]
                 festival_rule = query.get('festival_rule', ['vaishnava'])[0]
                 lang = query.get('lang', ['en'])[0]
+                ayanamsa = query.get('ayanamsa', [(load_last_coordinates() or {}).get('ayanamsa', 'raman')])[0]
+                KalaChakra.set_ayanamsa(ayanamsa)
 
                 custom_obs = load_all_observances()
                 
@@ -1127,6 +1397,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                     festivals = KalaUtsavachakra.calculate_festivals(
                         astro_data, tz, custom_obs, festival_rule, lang
                     )
+                    festivals = self._filter_calendar_festivals(festivals, query)
                     astro_data["festivals"] = festivals
                     days_data.append(astro_data)
                     day += datetime.timedelta(days=1)
@@ -1661,7 +1932,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                 dt = datetime.datetime.now()
             hour = float(query.get('hour', [12.0])[0])
             minute = float(query.get('minute', [0])[0])
-            ayanamsa = query.get('ayanamsa', ['lahiri'])[0]
+            ayanamsa = query.get('ayanamsa', ['raman'])[0]
             lang = query.get('lang', ['en'])[0]
             dasha_depth = int(query.get('dasha_depth', ['3'])[0])
 
@@ -1696,7 +1967,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                 "lon": float(query.get('lon', [75.7885])[0]),
                 "alt": float(query.get('alt', [0.0])[0]),
                 "tz": float(query.get('tz', [5.5])[0]),
-                "ayanamsa": query.get('ayanamsa', ['lahiri'])[0],
+                "ayanamsa": query.get('ayanamsa', ['raman'])[0],
                 "lang": query.get('lang', ['en'])[0],
             }
         except (TypeError, ValueError) as e:
@@ -1721,9 +1992,11 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                 return
             existing.update({"name": name, "params": params,
                              "updated": datetime.datetime.now().isoformat(timespec="seconds")})
+            saved_id = profile_id
         else:
+            saved_id = uuid.uuid4().hex[:12]
             profiles.append({
-                "id": uuid.uuid4().hex[:12],
+                "id": saved_id,
                 "name": name,
                 "params": params,
                 "created": datetime.datetime.now().isoformat(timespec="seconds"),
@@ -1731,7 +2004,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
         profiles = profiles[-100:]
         save_saved_kundalis(profiles)
         self.send_json_response(200, {"success": True,
-                                      "id": profiles[-1]["id"], "count": len(profiles)})
+                                      "id": saved_id, "count": len(profiles)})
 
     def handle_list_kundalis(self, query):
         profiles = load_saved_kundalis()
@@ -1774,7 +2047,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                 dt = datetime.datetime.now()
             hour = float(query.get('hour', [12.0])[0])
             minute = float(query.get('minute', [0])[0])
-            ayanamsa = query.get('ayanamsa', ['lahiri'])[0]
+            ayanamsa = query.get('ayanamsa', ['raman'])[0]
             lang = query.get('lang', ['en'])[0]
 
             dasha_depth = int(query.get('dasha_depth', ['3'])[0])
@@ -1807,7 +2080,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                 dt = datetime.datetime.now()
             hour = float(query.get('hour', [12.0])[0])
             minute = float(query.get('minute', [0])[0])
-            ayanamsa = query.get('ayanamsa', ['lahiri'])[0]
+            ayanamsa = query.get('ayanamsa', ['raman'])[0]
             lang = query.get('lang', ['en'])[0]
             dasha_depth = int(query.get('dasha_depth', ['3'])[0])
             sensitivity = query.get('sensitivity', ['false'])[0].lower() in ('true', '1')
@@ -1848,7 +2121,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                 dt = datetime.datetime.now()
             hour = float(query.get('hour', [12.0])[0])
             minute = float(query.get('minute', [0])[0])
-            ayanamsa = query.get('ayanamsa', ['lahiri'])[0]
+            ayanamsa = query.get('ayanamsa', ['raman'])[0]
             lang = query.get('lang', ['en'])[0]
             dasha_depth = int(query.get('dasha_depth', ['3'])[0])
             question = query.get('question', [None])[0]
@@ -1937,7 +2210,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                 dt = datetime.datetime.now()
             hour = float(query.get('hour', [12.0])[0])
             minute = float(query.get('minute', [0])[0])
-            ayanamsa = query.get('ayanamsa', ['lahiri'])[0]
+            ayanamsa = query.get('ayanamsa', ['raman'])[0]
             lang = query.get('lang', ['en'])[0]
             dasha_depth = int(query.get('dasha_depth', ['3'])[0])
 
@@ -2005,9 +2278,456 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
         except Exception as e:
             self.send_json_response(500, {"error": str(e)})
 
+    def handle_agnikarya(self, query):
+        """Select suitable Yagna/Homa/Agnikarya muhurtas using Tarabala, Chandrabala, and Agnivasa."""
+        try:
+            date_str = query.get('date', [None])[0]
+            lat = float(query.get('lat', [23.1765])[0])
+            lon = float(query.get('lon', [75.7885])[0])
+            alt = float(query.get('alt', [0.0])[0])
+            tz = float(query.get('tz', [5.5])[0])
+            ayanamsa = query.get('ayanamsa', ['raman'])[0]
+            lang = query.get('lang', ['en'])[0]
+            days = int(query.get('days', [15])[0])
+            janma_rashi = int(query.get('janma_rashi', [0])[0])
+            janma_nakshatra = int(query.get('janma_nakshatra', [0])[0])
+            include_tables = str(query.get('include_tables', ['true'])[0]).lower() not in ('0', 'false', 'no')
+            if not date_str:
+                dt = datetime.datetime.now() + datetime.timedelta(hours=tz)
+            else:
+                dt = parse_request_datetime(date_str, "date")
+            data = KalaChakra.calculate_agnikarya_muhurta(
+                dt.year, dt.month, dt.day, tz, lat, lon, alt,
+                janma_rashi=janma_rashi,
+                janma_nakshatra=janma_nakshatra,
+                days=days,
+                ayanamsa=ayanamsa,
+                lang=lang,
+                include_tables=include_tables,
+            )
+            self.send_json_response(200, data)
+        except KalaDateError:
+            raise
+        except (ValueError, TypeError) as e:
+            self.send_json_response(400, {"error": f"invalid parameter: {e}"})
+        except Exception as e:
+            self.send_json_response(500, {"error": str(e)})
+
+    def handle_tarabala(self, query):
+        """Return the 9x3 Tarabala Chakra for a Janma Nakshatra (and optional transit evaluation)."""
+        try:
+            janma_nak = int(query.get('janma_nakshatra', [0])[0])
+            transit_nak = query.get('transit_nakshatra', [None])[0]
+            lang = query.get('lang', ['en'])[0]
+            data = {
+                "chakra": KalaChakra.build_tarabala_chakra(janma_nak, lang=lang),
+            }
+            if transit_nak is not None and str(transit_nak) != "":
+                data["evaluation"] = KalaChakra.calculate_tarabala(janma_nak, int(transit_nak), lang=lang)
+            self.send_json_response(200, data)
+        except (ValueError, TypeError) as e:
+            self.send_json_response(400, {"error": f"invalid parameter: {e}"})
+        except Exception as e:
+            self.send_json_response(500, {"error": str(e)})
+
+    def handle_agnivasa(self, query):
+        """Return Agnivasa calculation (by tithi_idx+vaara_idx or date) and the 30x7 lookup table."""
+        try:
+            lang = query.get('lang', ['en'])[0]
+            tithi_q = query.get('tithi_idx', [None])[0]
+            vaara_q = query.get('vaara_idx', [None])[0]
+            date_str = query.get('date', [None])[0]
+            result = None
+            if tithi_q is not None and vaara_q is not None:
+                result = KalaChakra.calculate_agnivasa(int(tithi_q), int(vaara_q), lang=lang)
+            elif date_str:
+                lat = float(query.get('lat', [23.1765])[0])
+                lon = float(query.get('lon', [75.7885])[0])
+                alt = float(query.get('alt', [0.0])[0])
+                tz = float(query.get('tz', [5.5])[0])
+                dt = parse_request_datetime(date_str, "date")
+                p = KalaChakra.calculate_panchanga(dt.year, dt.month, dt.day, tz, lat, lon, alt, lang=lang)
+                result = p.get("agnivasa")
+            data = {
+                "evaluation": result,
+                "table": KalaChakra.build_agnivasa_table(lang=lang),
+            }
+            self.send_json_response(200, data)
+        except KalaDateError:
+            raise
+        except (ValueError, TypeError) as e:
+            self.send_json_response(400, {"error": f"invalid parameter: {e}"})
+        except Exception as e:
+            self.send_json_response(500, {"error": str(e)})
+
+    def handle_festivals(self, query):
+        """Annual searchable/filterable Festival & Vrata directory (integrated from vedic-kalayantra)."""
+        try:
+            year = int(query.get('year', [datetime.datetime.now().year])[0])
+            lat = float(query.get('lat', [23.1765])[0])
+            lon = float(query.get('lon', [75.7885])[0])
+            alt = float(query.get('alt', [0.0])[0])
+            tz = float(query.get('tz', [5.5])[0])
+            month_system = query.get('month_system', ['amavasyanta'])[0]
+            festival_rule = query.get('festival_rule', ['vaishnava'])[0]
+            lang = query.get('lang', ['en'])[0]
+            q_filter = (query.get('q', [''])[0] or '').strip().lower()
+            type_filter = (query.get('type', [''])[0] or '').strip().lower()
+            list_filter = (query.get('list_id', ['all'])[0] or 'all').strip().lower()
+            include_private = str(query.get('include_private', ['false'])[0]).lower() in ('1', 'true', 'yes') or list_filter == 'private'
+
+            ayanamsa = query.get('ayanamsa', [(load_last_coordinates() or {}).get('ayanamsa', 'raman')])[0]
+            KalaChakra.set_ayanamsa(ayanamsa)
+            # Compute observance mtime signature so cache invalidates when user edits lists
+            obs_mtime = 0
+            try:
+                lists_dir = os.path.join(CONFIG_DIR, "festival_lists")
+                if os.path.isdir(lists_dir):
+                    for fn in os.listdir(lists_dir):
+                        obs_mtime = max(obs_mtime, int(os.path.getmtime(os.path.join(lists_dir, fn))))
+                cust_p = os.path.join(CONFIG_DIR, "custom_observances.json")
+                if os.path.exists(cust_p):
+                    obs_mtime = max(obs_mtime, int(os.path.getmtime(cust_p)))
+            except Exception:
+                pass
+
+            cache_key = ("festivals_dir", year, round(lat, 2), round(lon, 2), tz, month_system, festival_rule, ayanamsa, lang, obs_mtime)
+            entries = CACHE.get(cache_key)
+            if entries is None:
+                # Check disk cache for instant cold-start response
+                cache_dir = os.path.join(CONFIG_DIR, "cache")
+                os.makedirs(cache_dir, exist_ok=True)
+                disk_name = f"fest_{year}_{round(lat,2)}_{round(lon,2)}_{tz}_{month_system}_{festival_rule}_{ayanamsa}_{lang}_{obs_mtime}.json"
+                disk_path = os.path.join(cache_dir, disk_name)
+                if os.path.isfile(disk_path):
+                    try:
+                        with open(disk_path, "r", encoding="utf-8") as cf:
+                            entries = json.load(cf)
+                        CACHE[cache_key] = entries
+                    except Exception:
+                        entries = None
+            if entries is None:
+                obs = load_all_observances()
+                entries = []
+                cur = datetime.date(year, 1, 1)
+                end = datetime.date(year, 12, 31)
+                while cur <= end:
+                    p = KalaChakra.calculate_panchanga(
+                        cur.year, cur.month, cur.day, tz, lat, lon, alt,
+                        tithi_mode="traditional", month_system=month_system, lang=lang,
+                    )
+                    fests = KalaUtsavachakra.calculate_festivals(
+                        p, tz=tz, custom_observances=obs, festival_rule=festival_rule, lang=lang
+                    )
+                    for f in fests:
+                        entries.append({
+                            "date": p["date"],
+                            "vaara": p["vaara"],
+                            "masa": p["masa"],
+                            "paksha": p["paksha"],
+                            "tithi": p["tithi_1"],
+                            "samvatsara": p.get("samvatsara", ""),
+                            "era_year": p.get("era_year", ""),
+                            "name": f.get("name", ""),
+                            "type": f.get("type", "Festival"),
+                            "list_id": f.get("list_id", "common_festivals"),
+                            "list_name": f.get("list_name", "Festivals"),
+                            "color": f.get("color", "#2ecc71"),
+                            "priority": f.get("priority", 5),
+                            "description": f.get("description", ""),
+                        })
+                    cur += datetime.timedelta(days=1)
+                CACHE[cache_key] = entries
+                try:
+                    cache_dir = os.path.join(CONFIG_DIR, "cache")
+                    os.makedirs(cache_dir, exist_ok=True)
+                    disk_name = f"fest_{year}_{round(lat,2)}_{round(lon,2)}_{tz}_{month_system}_{festival_rule}_{ayanamsa}_{lang}_{obs_mtime}.json"
+                    with open(os.path.join(cache_dir, disk_name), "w", encoding="utf-8") as cf:
+                        json.dump(entries, cf, ensure_ascii=False)
+                except Exception:
+                    pass
+
+            types = sorted({e["type"] for e in entries if e.get("type")})
+            list_filter_set = None
+            if list_filter and list_filter != "all":
+                list_filter_set = set()
+                for tok in list_filter.split(","):
+                    t = tok.strip().lower()
+                    if not t:
+                        continue
+                    if t == "common":
+                        list_filter_set.update(("common", "common_festivals", "common_events", "common_vratas", "common_sankrantis"))
+                    else:
+                        list_filter_set.add(t)
+
+            filtered = []
+            for e in entries:
+                is_priv = (e.get("list_id") == "private") or bool(e.get("private", False))
+                if is_priv and not include_private:
+                    continue
+                if list_filter_set is not None:
+                    entry_lid = str(e.get("list_id", "common_festivals")).lower()
+                    if entry_lid not in list_filter_set:
+                        continue
+                if type_filter and type_filter != "all" and e["type"].lower() != type_filter:
+                    continue
+                if q_filter:
+                    hay = f"{e['name']} {e['type']} {e.get('list_name','')} {e['masa']} {e['tithi']} {e['date']} {e['description']}".lower()
+                    if q_filter not in hay:
+                        continue
+                filtered.append(e)
+
+            self.send_json_response(200, {
+                "year": year,
+                "list_id": list_filter,
+                "count": len(filtered),
+                "types": types,
+                "lists": config_manager.list_festival_lists(lang),
+                "festivals": filtered,
+            })
+        except (ValueError, TypeError) as e:
+            self.send_json_response(400, {"error": f"invalid parameter: {e}"})
+        except Exception as e:
+            self.send_json_response(500, {"error": str(e)})
+
+    @staticmethod
+    def _canonical_event_key(name):
+        """Normalize festival/observance names so equivalent events across lists deduplicate in calendar view."""
+        import re
+        s = re.sub(r"[^a-z0-9]+", "", str(name or "").lower())
+        aliases = {
+            "ugadi": "ugadi",
+            "yugadi": "ugadi",
+            "chandramanayugadi": "ugadi",
+            "gudipadwa": "ugadi",
+            "ramanavami": "ramanavami",
+            "shriramanavami": "ramanavami",
+            "sriramanavami": "ramanavami",
+            "akshayatritiya": "akshayatritiya",
+            "akshaytritiya": "akshayatritiya",
+            "nagarapanchami": "nagapanchami",
+            "nagapanchami": "nagapanchami",
+            "nagpanchami": "nagapanchami",
+            "noolhunnimerigupakarma": "rigupakarma",
+            "rigvedaupakarma": "rigupakarma",
+            "rigupakarma": "rigupakarma",
+            "krishnajanmashtami": "janmashtami",
+            "janmashtami": "janmashtami",
+            "gokulashtami": "janmashtami",
+            "gauripooja": "swarnagauri",
+            "swarnagauri": "swarnagauri",
+            "swarnagaurivrata": "swarnagauri",
+            "ganeshchaturthi": "ganeshchaturthi",
+            "ganeshachaturthi": "ganeshchaturthi",
+            "vinayakachaturthi": "ganeshchaturthi",
+            "anantavrata": "anantachaturdashi",
+            "anantchaturdashi": "anantachaturdashi",
+            "anantachaturdashi": "anantachaturdashi",
+            "mahalaya": "mahalaya",
+            "mahalayaamavasya": "mahalaya",
+            "navaratriarambha": "navaratriarambha",
+            "ghatasthapana": "navaratriarambha",
+            "sharadapooja": "saraswatiavahana",
+            "saraswatiavahana": "saraswatiavahana",
+            "vijayadashami": "vijayadashami",
+            "dussehra": "vijayadashami",
+            "dasara": "vijayadashami",
+            "narakachaturdashi": "narakachaturdashi",
+            "narakchaturdashi": "narakachaturdashi",
+            "deepavali": "deepavali",
+            "diwali": "deepavali",
+            "gopooja": "gopooja",
+            "gowpooja": "gopooja",
+            "gopuja": "gopooja",
+            "tulasivivaha": "tulasivivaha",
+            "tulsivivah": "tulasivivaha",
+            "utthanadwadashi": "tulasivivaha",
+            "vaikunthachaturdashi": "vaikunthachaturdashi",
+            "rathasaptami": "rathasaptami",
+            "mahashivaratri": "mahashivaratri",
+            "holikadahan": "holikadahan",
+        }
+        if s in aliases:
+            return aliases[s]
+        for k, v in aliases.items():
+            if len(k) >= 6 and (k in s or s in k):
+                return v
+        return s
+
+    def _filter_calendar_festivals(self, festivals, query):
+        """Filter day festivals according to enabled_lists prefs and deduplicate equivalent events (common list wins)."""
+        if str(query.get('all_lists', ['false'])[0]).lower() in ('1', 'true', 'yes'):
+            return festivals
+        lists_param = query.get('lists', [None])[0]
+        if lists_param is not None:
+            requested = [x.strip().lower() for x in str(lists_param).split(',') if x.strip()]
+        else:
+            requested = config_manager.load_festival_list_prefs().get(
+                "enabled_lists", list(config_manager.DEFAULT_COMMON_LISTS)
+            )
+        effective = config_manager.resolve_effective_calendar_lists(requested)
+        enabled_items = [
+            f for f in festivals
+            if str(f.get("list_id") or KalaUtsavachakra.classify_common_list_id(f.get("type", ""))).strip().lower() in effective
+        ]
+        # Order common lists first so already-added common events take precedence over duplicates in user/family lists
+        common_ids = {"common", "common_festivals", "common_events", "common_vratas", "common_sankrantis", "common_yogas"}
+        enabled_items.sort(key=lambda f: (
+            0 if str(f.get("list_id", "")).strip().lower() in common_ids else 1,
+            -int(f.get("priority", 5)),
+        ))
+        seen_keys = set()
+        deduped = []
+        for f in enabled_items:
+            ck = self._canonical_event_key(f.get("name", ""))
+            if ck and ck in seen_keys:
+                continue
+            if ck:
+                seen_keys.add(ck)
+            deduped.append(f)
+        return deduped
+
+    def handle_festival_lists(self, query):
+        lang = query.get('lang', ['en'])[0]
+        self.send_json_response(200, {"lists": config_manager.list_festival_lists(lang, include_private=False)})
+
+    def handle_festival_list_prefs(self, query):
+        lang = query.get('lang', ['en'])[0]
+        prefs = config_manager.load_festival_list_prefs()
+        self.send_json_response(200, {
+            "enabled_lists": prefs.get("enabled_lists", ["common"]),
+            "available_lists": config_manager.list_festival_lists(lang, include_private=False),
+        })
+
+    def handle_save_festival_list_prefs(self, query):
+        lang = query.get('lang', ['en'])[0]
+        raw_vals = query.get('enabled_lists', [])
+        if len(raw_vals) == 1 and isinstance(raw_vals[0], str):
+            s = raw_vals[0].strip()
+            if s.startswith('['):
+                try:
+                    raw = json.loads(s)
+                except Exception:
+                    raw = [x.strip() for x in s.split(',') if x.strip()]
+            elif s:
+                raw = [x.strip() for x in s.split(',') if x.strip()]
+            else:
+                raw = []
+        else:
+            raw = list(raw_vals)
+        prefs = config_manager.save_festival_list_prefs(raw)
+        self.send_json_response(200, {
+            "success": True,
+            "enabled_lists": prefs["enabled_lists"],
+            "available_lists": config_manager.list_festival_lists(lang, include_private=False),
+        })
+
+    def handle_festival_list_items(self, query):
+        list_id = (query.get('list_id', ['custom'])[0] or 'custom').strip().lower()
+        if list_id == "private":
+            self.send_json_response(403, {"error": "Private list can only be managed via CLI (kalayantra-cli private-list)"})
+            return
+        items = config_manager.load_festival_list(list_id)
+        self.send_json_response(200, {"list_id": list_id, "items": items})
+
+    def handle_save_festival_list_item(self, query):
+        list_id = (query.get('list_id', ['custom'])[0] or 'custom').strip().lower()
+        if list_id in ("common", "common_festivals", "common_vratas", "common_sankrantis", "common_yogas"):
+            self.send_json_response(400, {"error": "Cannot modify built-in common festival list"})
+            return
+        if list_id == "private":
+            self.send_json_response(403, {"error": "Private list can only be modified via CLI (kalayantra-cli private-list)"})
+            return
+        name = (query.get('name', [''])[0] or '').strip()
+        month = (query.get('month', [''])[0] or '').strip()
+        paksha = (query.get('paksha', ['Shukla'])[0] or 'Shukla').strip()
+        tithi = (query.get('tithi', [''])[0] or '').strip()
+        system = (query.get('system', ['amavasyanta'])[0] or 'amavasyanta').strip().lower()
+        gregorian_year = query.get('gregorian_year', [None])[0]
+        notes = (query.get('notes', [''])[0] or '').strip()
+        obs_id = query.get('id', [None])[0]
+
+        if not name or not month or not tithi:
+            self.send_json_response(400, {"error": "name, month, and tithi are required"})
+            return
+
+        items = config_manager.load_festival_list(list_id)
+        entry = {
+            "id": obs_id or uuid.uuid4().hex[:12],
+            "list_id": list_id,
+            "name": name,
+            "month": month,
+            "paksha": paksha,
+            "tithi": tithi,
+            "system": system,
+            "gregorian_year": gregorian_year if gregorian_year not in (None, "") else None,
+            "notes": notes,
+        }
+        updated = False
+        if obs_id:
+            for i, existing in enumerate(items):
+                if existing.get("id") == obs_id:
+                    items[i] = entry
+                    updated = True
+                    break
+        if not updated:
+            items.append(entry)
+        config_manager.save_festival_list(list_id, items)
+        self.send_json_response(200, {"success": True, "item": entry, "count": len(items)})
+
+    def handle_delete_festival_list_item(self, query):
+        list_id = (query.get('list_id', ['custom'])[0] or 'custom').strip().lower()
+        if list_id == "private":
+            self.send_json_response(403, {"error": "Private list can only be modified via CLI (kalayantra-cli private-list)"})
+            return
+        obs_id = query.get('id', [None])[0]
+        if not obs_id:
+            self.send_json_response(400, {"error": "id is required"})
+            return
+        items = config_manager.load_festival_list(list_id)
+        remaining = [it for it in items if it.get("id") != obs_id]
+        if len(remaining) == len(items):
+            self.send_json_response(404, {"error": "item not found"})
+            return
+        config_manager.save_festival_list(list_id, remaining)
+        self.send_json_response(200, {"success": True, "count": len(remaining)})
+
+    def handle_notification_settings(self, query):
+        cfg = load_notification_settings()
+        self.send_json_response(200, {
+            "settings": cfg,
+            "kdeconnect_devices": list_kdeconnect_devices(),
+        })
+
+    def handle_save_notification_settings(self, query):
+        def _bool(k, cur):
+            if k not in query:
+                return cur
+            return str(query[k][0]).lower() in ("1", "true", "yes")
+        cur = load_notification_settings()
+        updated = {
+            "enabled": _bool("enabled", cur["enabled"]),
+            "daily_festival_push": _bool("daily_festival_push", cur["daily_festival_push"]),
+            "desktop_enabled": _bool("desktop_enabled", cur["desktop_enabled"]),
+            "kdeconnect_enabled": _bool("kdeconnect_enabled", cur["kdeconnect_enabled"]),
+            "ntfy_url": (query.get("ntfy_url", [cur["ntfy_url"]])[0] or "").strip(),
+            "push_hour": int(query.get("push_hour", [cur["push_hour"]])[0]),
+            "push_minute": int(query.get("push_minute", [cur["push_minute"]])[0]),
+        }
+        saved = save_notification_settings(updated)
+        reminder_wakeup_event.set()
+        self.send_json_response(200, {"success": True, "settings": saved})
+
+    def handle_test_notification(self, query):
+        title = (query.get("title", ["Kālayantra · Festival Push Test"])[0] or "Kālayantra · Festival Push Test")
+        body = (query.get("body", ["Laptop & Phone push notifications are active for daily festivals!"])[0]
+                or "Laptop & Phone push notifications are active for daily festivals!")
+        result = send_push_notification(title, body)
+        self.send_json_response(200, {"success": True, "delivery": result})
+
     def handle_ashtakoota(self, query):
         try:
-            ayanamsa = query.get('ayanamsa', ['lahiri'])[0]
+            ayanamsa = query.get('ayanamsa', ['raman'])[0]
             lang = query.get('lang', ['en'])[0]
             bride = self.person_from_query(query, "bride")
             groom = self.person_from_query(query, "groom")
@@ -2066,12 +2786,6 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             ("lang", "en | iast | devanagari"),
             ("format", "json | csv"),
         ]
-        tithi_params = common_params + [
-            ("tithi", "Tithi name (e.g. Ekadashi) or exact number 1-30; required for lookup"),
-            ("paksha", "Shukla | Krishna; optional for named tithi lookup"),
-            ("masa", "Optional lunar month name filter"),
-            ("year", "Gregorian year shortcut for a full-year lookup"),
-        ]
         kundali_params = [
             ("date", "Birth date DD-MM-YYYY"),
             ("hour", "Birth hour (0-23)"),
@@ -2125,8 +2839,6 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
         paths = {}
         for path, summary, params, desc, allow_post in [
             ("/day", "Panchanga and festivals for one day", common_params, "Full panchanga JSON/CSV for a single date; requires date. Add detail=true and ayanamsa=... for the Detailed Panchang report (rising graha positions, dina horas and muhurtas).", True),
-            ("/tithi", "Tithi lookup by date or Gregorian range", tithi_params, "With date, returns the tithi for one Gregorian day. With tithi, returns all matching Gregorian dates in start/end, year, or days (maximum 372 days). Named tithis match both pakshas unless paksha is supplied.", True),
-            ("/api/v1/tithi", "Versioned tithi lookup", tithi_params, "Versioned alias of /tithi.", True),
             ("/month", "Panchanga and festivals for a month", common_params, "List of daily panchanga records for year+month.", True),
             ("/range", "Panchanga and festivals for a date range", common_params, "Bulk range endpoint ideal for spreadsheets; use start & end or date & days. Cap 372 days.", True),
             ("/search_city", "Search built-in and custom cities", [("q", "City name fragment")], "Returns city list with lat/lon/tz/alt.", False),
@@ -2135,6 +2847,11 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             ("/kundali", "Natal chart (D1/D3/D9 + other vargas, Vimshottari dashas)", kundali_params, "Birth-chart engine: all-nine-graha positions, dignity, combustion, whole-sign houses, vargas and mahadasha sequence.", True),
             ("/hora", "Dina hora (24 Chaldean hours)", common_params, "The 12 day horas from sunrise and 12 night horas from sunset with their lords.", True),
             ("/muhurta", "Day/night muhurtas with status", common_params, "15 day and 15 night muhurtas classified as Abhijit/Auspicious/Neutral/Inauspicious (Rahu, Yama, Gulika overlap).", True),
+            ("/agnikarya", "Yagna/Homa/Agnikarya Muhurta Selector (Tarabala, Chandrabala, Agnivasa)", common_params + [("janma_rashi", "Janma Rashi index 0-11 (Mesha=0..Meena=11)"), ("janma_nakshatra", "Janma Nakshatra index 0-26 (Ashwini=0..Revati=26)"), ("days", "Days to scan (1-60, default 15)"), ("include_tables", "true to include Tarabala Chakra and 30x7 Agnivasa lookup table")], "Evaluates days using Tarabala Chakra, Chandrabala, and Agnivasa to select suitable muhurtas for Yagnas, Homas, and Agnikaryas.", True),
+            ("/api/v1/agnikarya", "Yagna/Homa/Agnikarya Muhurta Selector (versioned alias)", common_params + [("janma_rashi", "Janma Rashi index 0-11"), ("janma_nakshatra", "Janma Nakshatra index 0-26"), ("days", "Days to scan (1-60)")], "Versioned alias of /agnikarya.", True),
+            ("/tarabala", "Tarabala Chakra (9 Taras x 3 Paryayas)", [("janma_nakshatra", "Janma Nakshatra index 0-26"), ("transit_nakshatra", "Optional transit Nakshatra index 0-26"), ("lang", "en | iast | devanagari")], "Full 9x3 Tarabala Chakra lookup table for a Janma Nakshatra and optional transit evaluation.", False),
+            ("/agnivasa", "Agnivasa calculator and 30x7 lookup table", [("tithi_idx", "Optional tithi index 0-29"), ("vaara_idx", "Optional weekday index 0-6 (Sun=0)"), ("date", "Optional DD-MM-YYYY"), ("lang", "en | iast | devanagari")], "Classical (Tithi + Vaara + 1) mod 4 Agnivasa formula and complete 30x7 lookup table.", False),
+            ("/festivals", "Annual Festival & Vrata directory", [("year", "Gregorian year"), ("q", "Search query"), ("type", "Filter by festival type"), ("lat", "Latitude"), ("lon", "Longitude"), ("tz", "UTC offset"), ("lang", "en | iast | devanagari")], "Searchable and filterable annual directory of festivals and vratas with exact Gregorian dates.", False),
             ("/ashtakoota", "Ashtakoota (Guna Milan) compatibility", ashtakoota_params, "Eight-fold compatibility of bride and groom from their Moon rashi/nakshatra/pada or birth data, with Nadi and Bhakoot dosha cancellations.", True),
             ("/analysis", "Offline rule-based chart analysis", kundali_params, "Kundali plus heuristic analysis: lagna-lord strength, dignity, combustion/retrograde, Mangal Dosha, Navamsa checks. Runs fully offline.", True),
             ("/gochara", "Planetary transits against a natal chart (Gochara)", kundali_params + [("transit_date", "DD-MM-YYYY moment to evaluate (defaults to natal date)"), ("transit_hour", "Hour for the transit moment"), ("transit_minute", "Minute for the transit moment")], "Transit positions of all nine grahas with house/aspect mapping from the natal lagna, special transit yogas (Sade Sati, Ashtama Shani, Guru Gochara), upcoming sign changes and tight conjunctions with natal planets.", True),
@@ -2218,12 +2935,15 @@ Excel, LibreOffice Calc, Google Sheets (Power Query / API connector), Word mail-
 <table>
 <tr><th>Endpoint</th><th>Description</th></tr>
 <tr><td><span class="badge get">GET</span> <span class="badge post">POST</span> <code>/day</code></td><td>One day: pass <code>date=DD-MM-YYYY</code>. Add <code>detail=true</code> for the Detailed Panchang report (graha positions, horas, muhurtas)</td></tr>
-<tr><td><span class="badge get">GET</span> <span class="badge post">POST</span> <code>/tithi</code></td><td>Pass <code>date=DD-MM-YYYY</code> for that day's tithi, or <code>tithi=Ekadashi&amp;year=2026</code> to find Gregorian dates; add <code>paksha=Shukla|Krishna</code> to disambiguate</td></tr>
 <tr><td><span class="badge get">GET</span> <span class="badge post">POST</span> <code>/month</code></td><td>One month: pass <code>year</code> &amp; <code>month</code></td></tr>
 <tr><td><span class="badge get">GET</span> <span class="badge post">POST</span> <code>/range</code></td><td>Date range (≤372 days): <code>start</code>/<code>end</code> or <code>date</code>/<code>days</code></td></tr>
 <tr><td><span class="badge get">GET</span> <span class="badge post">POST</span> <code>/kundali</code></td><td>Natal chart: <code>date</code>, <code>hour</code>, <code>minute</code>, <code>ayanamsa</code>, <code>lat</code>, <code>lon</code>, <code>tz</code></td></tr>
 <tr><td><span class="badge get">GET</span> <span class="badge post">POST</span> <code>/hora</code></td><td>24 dina horas (Chaldean hourly lords)</td></tr>
 <tr><td><span class="badge get">GET</span> <span class="badge post">POST</span> <code>/muhurta</code></td><td>30 day/night muhurtas with Abhijit and dosha status</td></tr>
+<tr><td><span class="badge get">GET</span> <span class="badge post">POST</span> <code>/agnikarya</code></td><td>Yagna, Homa &amp; Agnikarya Muhurta selector using Tarabala Chakra, Chandrabala, and Agnivasa (<code>janma_rashi</code>, <code>janma_nakshatra</code>, <code>days</code>)</td></tr>
+<tr><td><span class="badge get">GET</span> <code>/tarabala</code></td><td>9×3 Tarabala Chakra lookup table for a Janma Nakshatra</td></tr>
+<tr><td><span class="badge get">GET</span> <code>/agnivasa</code></td><td>Agnivasa formula evaluator and complete 30×7 Tithi × Vaara lookup table</td></tr>
+<tr><td><span class="badge get">GET</span> <code>/festivals</code></td><td>Annual searchable Festival &amp; Vrata directory for a Gregorian year</td></tr>
 <tr><td><span class="badge get">GET</span> <span class="badge post">POST</span> <code>/ashtakoota</code></td><td>36-guna compatibility from <code>bride</code>/<code>groom</code> birth objects</td></tr>
 <tr><td><span class="badge get">GET</span> <span class="badge post">POST</span> <code>/analysis</code></td><td>Offline rule-based chart analysis (kundali + highlights)</td></tr>
 <tr><td><span class="badge get">GET</span> <span class="badge post">POST</span> <code>/gochara</code></td><td>Planetary transits (Gochara) against a natal chart: Sade Sati, Ashtama Shani, Guru Gochara, sign changes, tight transits</td></tr>
@@ -2269,7 +2989,7 @@ Excel, LibreOffice Calc, Google Sheets (Power Query / API connector), Word mail-
 <tr><td><code>festival_rule</code></td><td>vaishnava</td><td>vaishnava or smarta Ekadashi handling</td></tr>
 <tr><td><code>lang</code></td><td>en</td><td>en, iast, devanagari</td></tr>
 <tr><td><code>format</code></td><td>json</td><td><code>json</code> or <code>csv</code> (spreadsheet-friendly, UTF-8 BOM)</td></tr>
-<tr><td><code>ayanamsa</code></td><td>lahiri</td><td>lahiri, raman, krishnamurti, true_citra, fagan_bradley, deluce, or <code>sayana</code> (tropical)</td></tr>
+<tr><td><code>ayanamsa</code></td><td>raman</td><td>lahiri, raman, krishnamurti, true_citra, fagan_bradley, deluce, or <code>sayana</code> (tropical)</td></tr>
 <tr><td><code>detail</code></td><td>false</td><td><code>true</code> on <code>/day</code> for the Detailed Panchang report</td></tr>
 </table>
 

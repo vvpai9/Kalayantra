@@ -33,7 +33,7 @@ Item {
             // Gold for Shukla (waxing), Slate-blue for Krishna (waning)
             color: {
                 if (!root.currentPanchanga) return "grey";
-                return root.currentPanchanga.is_krishna_paksha ? "#4f5b66" : "#ffd700";
+                return root.currentPanchanga.is_krishna_paksha ? "#7094b3" : "#ffd700";
             }
             
             // Border to make it pop
@@ -61,11 +61,11 @@ Item {
                 level: 5
                 text: {
                     if (!root.currentPanchanga) return "Loading...";
-                    if (plasmoid.configuration.calendarSystem === "saura") {
-                        return `${root.currentPanchanga.masa} ${root.currentPanchanga.solar_day} • ${root.currentPanchanga.vaara} • ${(plasmoid.configuration.lang === "devanagari") ? "घ" : "Gh"}: ${root.liveGhadiTime}`;
+                    if (root.configCalendarSystem === "saura") {
+                        return `${root.currentPanchanga.masa} ${root.currentPanchanga.solar_day} • ${root.currentPanchanga.vaara} • ${(root.configLang === "devanagari") ? "घ" : "Gh"}: ${root.liveGhadiTime}`;
                     }
-                    var displayTithi = root.currentPanchanga.tithi;
-                    return `${displayTithi} • ${root.currentPanchanga.vaara} • ${(plasmoid.configuration.lang === "devanagari") ? "घ" : "Gh"}: ${root.liveGhadiTime}`;
+                    var displayTithi = root.tithiDisplay(root.currentPanchanga);
+                    return `${displayTithi} • ${root.currentPanchanga.vaara} • ${(root.configLang === "devanagari") ? "घ" : "Gh"}: ${root.liveGhadiTime}`;
                 }
                 font.bold: true
                 elide: Text.ElideRight
@@ -76,8 +76,8 @@ Item {
                 level: 6
                 text: {
                     if (!root.currentPanchanga) return "";
-                    if (plasmoid.configuration.calendarSystem === "saura") {
-                        return `${root.currentPanchanga.masa} Solar Day ${root.currentPanchanga.solar_day} • ${root.currentPanchanga.samvatsara} ${root.currentPanchanga.era_year}`;
+                    if (root.configCalendarSystem === "saura") {
+                        return `${root.currentPanchanga.masa} ${(root.configLang === "devanagari" ? "सौर दिन" : "Solar Day")} ${root.currentPanchanga.solar_day} • ${root.currentPanchanga.samvatsara} ${root.currentPanchanga.era_year}`;
                     }
                     return `${root.currentPanchanga.masa} ${root.currentPanchanga.paksha} • ${root.currentPanchanga.samvatsara} ${root.currentPanchanga.era_year}`;
                 }

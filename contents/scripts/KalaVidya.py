@@ -1236,6 +1236,70 @@ _CONCEPTS = [
         "keywords": ["sensitivity", "birth time", "uncertainty", "stable", "span", "lagna stability"],
         "see_also": ["lagna", "evidence_graph"],
     },
+    # -------------------------------------------------------------- agnikarya / muhurta additions
+    {
+        "id": "tarabala",
+        "category": "muhurta",
+        "title": {"en": "Tarabala Chakra (ninefold nakshatra strength)",
+                  "iast": "Tārābala Cakra",
+                  "devanagari": "ताराबल चक्र"},
+        "summary": {"en": "Ninefold auspiciousness of a day's nakshatra counted from the native's Janma Nakshatra.",
+                    "iast": "Ninefold auspiciousness of a day's nakṣatra counted from the native's Janma Nakṣatra.",
+                    "devanagari": "जन्म नक्षत्र से गोचर नक्षत्र की ९-तारा शुभता"},
+        "detail": ("Counting inclusively from the native's Janma Nakshatra to the day's "
+                   "Chandra Nakshatra (1..27) and dividing by 9 assigns one of nine Taras: "
+                   "1 Janma, 2 Sampat, 3 Vipat, 4 Kshema, 5 Pratyak, 6 Sadhaka, 7 Vadha, "
+                   "8 Mitra, and 9 Parama Mitra across three paryayas (cycles of 9). "
+                   "Sampat (2), Kshema (4), Sadhaka (6), Mitra (8), and Parama Mitra (9) "
+                   "are auspicious for yagnas, homas, and agnikaryas; Vipat (3), Pratyak (5), "
+                   "and Vadha (7) are avoided."),
+        "formula": "dist = ((transit_nak - janma_nak) mod 27) + 1; tara = ((dist - 1) mod 9) + 1; paryaya = ((dist - 1) // 9) + 1",
+        "example": "Janma Ashwini (0), transit Ardra (5): dist = 6 -> Sadhaka Tara (1st Paryaya), supremely auspicious for homa.",
+        "source": "Muhūrta Cintāmaṇi; Bṛhat Saṃhitā.",
+        "keywords": ["tarabala", "tara", "chakra", "sadhaka", "sampat", "vipat", "vadha", "mitra", "homa", "yagna"],
+        "see_also": ["nakshatra", "chandrabala", "agnivasa"],
+    },
+    {
+        "id": "chandrabala",
+        "category": "muhurta",
+        "title": {"en": "Chandrabala (lunar transit strength)",
+                  "iast": "Candrabala",
+                  "devanagari": "चन्द्रबल"},
+        "summary": {"en": "Strength of the day's transit Moon sign counted from the native's Janma Rashi.",
+                    "iast": "Strength of the day's transit Moon rāśi counted from the native's Janma Rāśi.",
+                    "devanagari": "जन्म राशि से गोचर चन्द्रमा का बल"},
+        "detail": ("Counted from the native's Janma Rashi (1..12), transit Moon in houses "
+                   "1, 3, 6, 7, 10, or 11 grants strong Chandrabala. Houses 2, 5, and 9 are "
+                   "moderate; houses 4 and 12 are weak; and the 8th house is Chandrashtama, "
+                   "which is strictly avoided when selecting a muhurta for yagnas, homas, "
+                   "and major auspicious rites."),
+        "formula": "house = ((transit_moon_rashi - janma_rashi) mod 12) + 1; auspicious = {1, 3, 6, 7, 10, 11}; avoid = {4, 8, 12}",
+        "example": "Janma Rashi Mesha (0), transit Moon in Kanya (5): house = 6 -> Strong Chandrabala.",
+        "source": "Muhūrta Cintāmaṇi; Phaladīpikā.",
+        "keywords": ["chandrabala", "chandrashtama", "moon strength", "janma rashi", "muhurta", "homa"],
+        "see_also": ["tarabala", "agnivasa", "panchanga"],
+    },
+    {
+        "id": "agnivasa",
+        "category": "muhurta",
+        "title": {"en": "Agnivasa (abode of Agni for Homa & Yagna)",
+                  "iast": "Agnivāsa",
+                  "devanagari": "अग्निवास"},
+        "summary": {"en": "Determines whether sacred Agni resides on Prithivi (auspicious), Akasha, or Patala.",
+                    "iast": "Determines whether sacred Agni resides on Pṛthivī (auspicious), Ākāśa, or Pātāla.",
+                    "devanagari": "हवन व यज्ञ हेतु अग्नि का पृथ्वी, आकाश या पाताल वास"},
+        "detail": ("Before performing any kamya homa, yagna, or agnikarya, classical "
+                   "Dharmashastra requires verifying Agnivasa — the realm where Agni "
+                   "resides on that day. When the remainder is 0 or 3, Agni resides on "
+                   "Prithivi (Earth) and the homa bestows prosperity and fruition. "
+                   "Remainder 1 places Agni in Akasha (Prana-nasha) and remainder 2 in "
+                   "Patala (Dhana-nasha), both avoided for kamya homas."),
+        "formula": "(Tithi_number [Shukla 1..15, Krishna 16..30] + Vaara_number [Sun=1..Sat=7] + 1) mod 4 -> 0,3: Prithivi (Shubha) | 1: Akasha | 2: Patala",
+        "example": "Shukla Pratipada (1) on Sunday (1): (1 + 1 + 1) mod 4 = 3 -> Prithivi (Auspicious for Homa).",
+        "source": "Muhūrta Cintāmaṇi; Nirṇayasindhu (तिथिं च वारं चैकं च संयोज्य चतुरो हरेत्).",
+        "keywords": ["agnivasa", "agni", "homa", "yagna", "agnikarya", "prithivi", "akasha", "patala", "havan"],
+        "see_also": ["tarabala", "chandrabala", "tithi"],
+    },
 ]
 
 

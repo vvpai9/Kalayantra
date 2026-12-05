@@ -30,19 +30,45 @@ def get_masa_at_jd(jd: float, month_system: str = "amavasyanta") -> int:
     return masa_idx
 
 
-def resolve_festival_details(key: str, metadata_key: str, lang: str) -> dict:
+def classify_common_list_id(festival_type: str) -> str:
+    """Partition common observances: Festivals, Events, Vratas, Sankrantis, and Yogas/Anadhyayana."""
+    t = str(festival_type or "").strip().lower()
+    if t == "sankranti":
+        return "common_sankrantis"
+    if t in ("vrata", "ekadashi", "chaturmasya"):
+        return "common_vratas"
+    if t in ("yoga", "anadhyayana"):
+        return "common_yogas"
+    if t in ("ritual", "event"):
+        return "common_events"
+    return "common_festivals"
+
+
+def resolve_festival_details(key: str, metadata_key: str, lang: str, list_id: str = "common") -> dict:
     """Build a festival dict from KalaKosha.FESTIVAL_METADATA."""
     meta = KalaKosha.FESTIVAL_METADATA.get(metadata_key, {})
     name = meta.get(lang, meta.get("en", metadata_key))
+    fest_type = meta.get("type", "Vrata")
+    if not list_id or list_id == "common":
+        list_id = classify_common_list_id(fest_type)
+    list_meta = KalaKosha.FESTIVAL_LIST_META.get(list_id, KalaKosha.FESTIVAL_LIST_META["common_festivals"])
     return {
         "name": name,
-        "type": meta.get("type", "Vrata"),
+        "type": fest_type,
         "color": meta.get("color", "#2ecc71"),
         "priority": meta.get("priority", 5),
         "description": meta.get("description", ""),
         "rule": meta.get("rule", "Tithi prevailing at Sunrise"),
         "notify": meta.get("notify", "normal"),
+        "list_id": list_id,
+        "list_name": list_meta.get(lang, list_meta.get("en", list_id)),
     }
+
+
+def get_nakshatra_at_jd(jd: float) -> int:
+    """Nakshatra index (0..26) prevailing at a given Julian Day."""
+    _, moon_l = KalaChakra.get_sidereal_longitudes(jd)
+    return int(moon_l / (360.0 / 27.0)) % 27
 
 
 def datetime_to_vaara_idx(date_str: str) -> int:
@@ -103,12 +129,15 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
     masa_noon = get_masa_at_jd(jd_noon)
     masa_pradosha = get_masa_at_jd(jd_pradosha)
     masa_nishitha = get_masa_at_jd(jd_nishitha)
+    nak_sunrise = get_nakshatra_at_jd(sunrise_jd)
+    nak_noon = get_nakshatra_at_jd(jd_noon)
 
     # --- 1. Authentic Dharmaśāstra festival solvers ---
 
-    # Ugadi / Gudi Padwa: Chaitra Shukla Pratipada (Udaya-vyapini)
+    # Ugadi / Gudi Padwa / Chandramana Yugadi / Kali Yugadi: Chaitra Shukla Pratipada (Udaya-vyapini)
     if masa_idx == 0 and not is_krishna and t_sunrise == 0:
         festivals.append(resolve_festival_details("gudi_padwa", "gudi_padwa", lang))
+        festivals.append(resolve_festival_details("chandramana_yugadi", "chandramana_yugadi", lang))
 
     # Rama Navami: Chaitra Shukla Navami at Madhyahna (Noon)
     if masa_noon == 0 and t_noon == 8:
@@ -146,9 +175,19 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
     if masa_idx == 4 and not is_krishna and t_sunrise == 4:
         festivals.append(resolve_festival_details("nag_panchami", "nag_panchami", lang))
 
-    # Raksha Bandhan / Upakarma: Shravana Purnima at Aparahna (Noon)
+    # Raksha Bandhan & Yajurveda / Atharvaveda Upakarma: Shravana Purnima at Aparahna (Noon)
     if masa_noon == 4 and t_noon == 14:
         festivals.append(resolve_festival_details("raksha_bandhan", "raksha_bandhan", lang))
+        festivals.append(resolve_festival_details("yajurveda_upakarma", "yajurveda_upakarma", lang))
+        festivals.append(resolve_festival_details("atharvaveda_upakarma", "atharvaveda_upakarma", lang))
+
+    # Rigveda Upakarma: Shravana Nakshatra (21) in Shravana Shukla Paksha
+    if masa_idx == 4 and not is_krishna and (nak_sunrise == 21 or nak_noon == 21):
+        festivals.append(resolve_festival_details("rigveda_upakarma", "rigveda_upakarma", lang))
+
+    # Samaveda Upakarma: Hasta Nakshatra (12) in Bhadrapada Shukla Paksha
+    if masa_idx == 5 and not is_krishna and (nak_sunrise == 12 or nak_noon == 12):
+        festivals.append(resolve_festival_details("samaveda_upakarma", "samaveda_upakarma", lang))
 
     # Varamahalakshmi Vrata: Friday preceding Shravana Purnima
     if vaara_idx == 4 and masa_idx == 4 and not is_krishna:
@@ -183,41 +222,84 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
     if masa_pradosha == 5 and t_pradosha == 29:
         festivals.append(resolve_festival_details("mahalaya_amavasya", "mahalaya_amavasya", lang))
 
-    # Mahanavami: Ashvina Shukla Navami at Madhyahna/Pradosha
+    # Navaratri Ghatasthapana: Ashvina Shukla Pratipada (Udaya-vyapini)
+    if masa_idx == 6 and not is_krishna and t_sunrise == 0:
+        festivals.append(resolve_festival_details("navaratri_ghatasthapana", "navaratri_ghatasthapana", lang))
+
+    # Saraswati Avahana (Navaratri): Mula Nakshatra (18) in Ashvina Shukla Paksha
+    if masa_idx == 6 and not is_krishna and (nak_sunrise == 18 or nak_noon == 18):
+        festivals.append(resolve_festival_details("saraswati_avahana", "saraswati_avahana", lang))
+
+    # Mahanavami & Ayudha Pooja: Ashvina Shukla Navami at Madhyahna/Pradosha
     if masa_noon == 6 and t_noon == 8:
         festivals.append(resolve_festival_details("mahanavami", "mahanavami", lang))
+        festivals.append(resolve_festival_details("ayudha_pooja", "ayudha_pooja", lang))
 
-    # Vijayadashami: Ashvina Shukla Dashami at Aparahna (Noon)
+    # Saraswati Visarjana: Shravana Nakshatra (21) in Ashvina Shukla Paksha
+    if masa_idx == 6 and not is_krishna and (nak_sunrise == 21 or nak_noon == 21):
+        festivals.append(resolve_festival_details("saraswati_visarjana", "saraswati_visarjana", lang))
+
+    # Vijayadashami, Shami Pooja & Madhwacharya Jayanti: Ashvina Shukla Dashami at Aparahna (Noon)
     if masa_noon == 6 and t_noon == 9:
         festivals.append(resolve_festival_details("vijayadashami", "vijayadashami", lang))
+        festivals.append(resolve_festival_details("shami_pooja", "shami_pooja", lang))
+        festivals.append(resolve_festival_details("madhwacharya_jayanti", "madhwacharya_jayanti", lang))
 
     # Kojagari Purnima: Ashvina Purnima at Nishitha (Midnight)
     if masa_nishitha == 6 and t_nishitha == 14:
         festivals.append(resolve_festival_details("kojagari_purnima", "kojagari_purnima", lang))
 
-    # Naraka Chaturdashi: Ashvina Krishna Chaturdashi at Arunodaya (Pre-dawn)
+    # Dhanatrayodashi & Evening Jalapoorana: Ashvina Krishna Trayodashi at Pradosha
+    if masa_pradosha == 6 and t_pradosha == 27:
+        festivals.append(resolve_festival_details("dhanatrayodashi", "dhanatrayodashi", lang))
+        festivals.append(resolve_festival_details("jalapoorana", "jalapoorana", lang))
+
+    # Naraka Chaturdashi & Tailabhyanga Snana: Ashvina Krishna Chaturdashi at Arunodaya (Pre-dawn)
     if masa_idx == 6 and is_krishna and t_arunodaya == 28:
         festivals.append(resolve_festival_details("naraka_chaturdashi", "naraka_chaturdashi", lang))
+        festivals.append(resolve_festival_details("tailabhyanga_snana", "tailabhyanga_snana", lang))
 
-    # Deepavali / Laxmi Puja: Ashvina Amavasya at Pradosha (Evening)
+    # Deepavali & Dhanalakshmi Pooja: Ashvina Amavasya at Pradosha (Evening)
     if masa_pradosha == 6 and t_pradosha == 29:
         festivals.append(resolve_festival_details("deepavali", "deepavali", lang))
+        festivals.append(resolve_festival_details("dhanalakshmi_pooja", "dhanalakshmi_pooja", lang))
+
+    # Gowpooja: Ashvina Amavasya (Udaya-vyapini)
+    if masa_idx == 6 and is_krishna and t_sunrise == 29:
+        festivals.append(resolve_festival_details("gowpooja", "gowpooja", lang))
 
     # Bali Pratipada: Kartika Shukla Pratipada (Udaya-vyapini)
     if masa_idx == 7 and not is_krishna and t_sunrise == 0:
         festivals.append(resolve_festival_details("bali_pratipada", "bali_pratipada", lang))
 
-    # Tulsi Vivah: Kartika Shukla Dwadashi at Pradosha
+    # Utthana Dwadashi & Tulsi Vivah: Kartika Shukla Dwadashi at Pradosha
     if masa_pradosha == 7 and t_pradosha == 11:
         festivals.append(resolve_festival_details("tulsi_vivah", "tulsi_vivah", lang))
+        festivals.append(resolve_festival_details("utthana_dwadashi", "utthana_dwadashi", lang))
+
+    # Vaikuntha Chaturdashi: Kartika Shukla Chaturdashi at Nishitha (or Pradosha if Chaturdashi ends before Nishitha)
+    if (masa_nishitha == 7 and t_nishitha == 13) or (masa_idx == 7 and not is_krishna and t_sunrise == 13 and t_nishitha != 13):
+        festivals.append(resolve_festival_details("vaikuntha_chaturdashi", "vaikuntha_chaturdashi", lang))
+
+    # Kartika Purnima / Vanabhojana: Kartika Shukla Purnima (Udaya-vyapini)
+    if masa_idx == 7 and not is_krishna and t_sunrise == 14:
+        festivals.append(resolve_festival_details("kartika_purnima", "kartika_purnima", lang))
 
     # Champa Shashthi: Margashirsha Shukla Shashti (Udaya-vyapini)
     if masa_idx == 8 and not is_krishna and t_sunrise == 5:
         festivals.append(resolve_festival_details("champa_shashthi", "champa_shashthi", lang))
 
+    # Chandramukkoti: Margashirsha Shukla Dwadashi
+    if masa_idx == 8 and not is_krishna and t_sunrise == 11:
+        festivals.append(resolve_festival_details("chandramukkoti", "chandramukkoti", lang))
+
     # Datta Jayanti: Margashirsha Purnima at Pradosha
     if masa_pradosha == 8 and t_pradosha == 14:
         festivals.append(resolve_festival_details("datta_jayanti", "datta_jayanti", lang))
+
+    # Ayodhya Shree Ramalalla Pratishtha Vardhanti: Pausha Shukla Dwadashi (Pratishtha Dwadashi)
+    if masa_idx == 9 and not is_krishna and t_sunrise == 11:
+        festivals.append(resolve_festival_details("ayodhya_ramlalla_vardhanti", "ayodhya_ramlalla_vardhanti", lang))
 
     # Ratha Saptami: Magha Shukla Saptami at Arunodaya (Pre-dawn)
     if masa_idx == 10 and not is_krishna and t_arunodaya == 6:
@@ -235,9 +317,53 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
     if masa_nishitha == 10 and t_nishitha == 28:
         festivals.append(resolve_festival_details("mahashivaratri", "mahashivaratri", lang))
 
-    # Holi: Phalguna Purnima at Pradosha (Evening)
+    # Holi / Holika Dahan: Phalguna Purnima at Pradosha (Evening)
     if masa_pradosha == 11 and t_pradosha == 14:
         festivals.append(resolve_festival_details("holi", "holi", lang))
+
+    # Ranga Panchami: Phalguna Krishna Panchami (Amavasyanta) / Chaitra Krishna Panchami (Purnimanta)
+    if masa_idx == 11 and is_krishna and t_sunrise == 19:
+        festivals.append(resolve_festival_details("ranga_panchami", "ranga_panchami", lang))
+
+    # --- Chaturmasya Vrata (Four Phases: Dashami to Dwadashi) ---
+    # 1. Shakavrata:  Ashadha Shukla Dashami -> Shravana Shukla Dwadashi
+    # 2. Dadhivrata:  Shravana Shukla Dashami -> Bhadrapada Shukla Dwadashi
+    # 3. Kshiravrata: Bhadrapada Shukla Dashami -> Ashvina Shukla Dwadashi
+    # 4. Dwidalavrata: Ashvina Shukla Dashami -> Kartika Shukla Dwadashi
+    if not is_krishna:
+        if masa_idx == 3 and t_sunrise == 9:
+            festivals.append(resolve_festival_details("chaturmasya_shaka_begin", "chaturmasya_shaka_begin", lang))
+        elif masa_idx == 4 and t_sunrise == 11:
+            festivals.append(resolve_festival_details("chaturmasya_shaka_end", "chaturmasya_shaka_end", lang))
+        elif masa_idx == 4 and t_sunrise == 9:
+            festivals.append(resolve_festival_details("chaturmasya_dadhi_begin", "chaturmasya_dadhi_begin", lang))
+        elif masa_idx == 5 and t_sunrise == 11:
+            festivals.append(resolve_festival_details("chaturmasya_dadhi_end", "chaturmasya_dadhi_end", lang))
+        elif masa_idx == 5 and t_sunrise == 9:
+            festivals.append(resolve_festival_details("chaturmasya_kshira_begin", "chaturmasya_kshira_begin", lang))
+        elif masa_idx == 6 and t_sunrise == 11:
+            festivals.append(resolve_festival_details("chaturmasya_kshira_end", "chaturmasya_kshira_end", lang))
+        elif masa_idx == 6 and t_sunrise == 9:
+            festivals.append(resolve_festival_details("chaturmasya_dvidala_begin", "chaturmasya_dvidala_begin", lang))
+    if (masa_idx == 7 and not is_krishna and t_sunrise == 11) or (masa_pradosha == 7 and t_pradosha == 11):
+        festivals.append(resolve_festival_details("chaturmasya_dvidala_end", "chaturmasya_dvidala_end", lang))
+
+    # Taptamudradharana (Ashadha Shukla Ekadashi) & Shree Vishnu Pavitraropana (Shravana Shukla Dwadashi)
+    if not is_krishna and masa_idx == 3 and t_sunrise == 10:
+        festivals.append(resolve_festival_details("taptamudradharana", "taptamudradharana", lang))
+    if not is_krishna and masa_idx == 4 and t_sunrise == 11:
+        festivals.append(resolve_festival_details("vishnu_pavitraropana", "vishnu_pavitraropana", lang))
+
+    # --- Amritasiddhi Yoga (Vaara + Nakshatra Siddha Yoga) ---
+    vaara_sun0 = (vaara_idx + 1) % 7  # Python weekday (Mon=0..Sun=6) -> Sun=0..Sat=6
+    amrita_nak = KalaKosha.AMRITASIDDHI_PAIRS.get(vaara_sun0)
+    if amrita_nak is not None and (nak_sunrise == amrita_nak or nak_noon == amrita_nak):
+        festivals.append(resolve_festival_details("amritasiddhi_yoga", "amritasiddhi_yoga", lang))
+
+    # --- Anadhyayana Days (Pratipada, Ashtami, Chaturdashi, Purnima, Amavasya) ---
+    tithi_in_paksha = (t_sunrise % 15) + 1
+    if tithi_in_paksha in KalaKosha.ANADHYAYANA_TITHIS:
+        festivals.append(resolve_festival_details("anadhyayana", "anadhyayana", lang))
 
     # --- 2. Monthly observance solvers ---
 
@@ -364,15 +490,136 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
         paksha_en = KalaKosha.PAKSHAS["en"][1 if is_krishna else 0]
         tithi_en = KalaKosha.TITHIS["en"][t_sunrise]
 
+        _MASA_ALIAS = {"ashvina": "ashwina", "ashwin": "ashwina", "vaishakh": "vaishakha", "bhadrapad": "bhadrapada", "margashirsh": "margashirsha", "margashirsha": "margashirsha", "pausha": "pushya", "pousha": "pushya", "pushya": "pushya"}
+        _TITHI_ALIAS = {"shashti": "shashthi", "shasti": "shashthi", "poornima": "purnima", "amavasya": "amavasya"}
+        _SHRADDHA_KEYWORDS = ("shraddha", "sraddha", "śrāddha", "श्राद्ध", "ಶ್ರಾದ್ಧ")
+
+        # Lazy 18-ghadi (7h 12m = 0.30 days) Shraddha evaluation helpers (computed only if any Shraddha exists)
+        _shraddha_ctx = None
+
+        def _get_shraddha_ctx():
+            nonlocal _shraddha_ctx
+            if _shraddha_ctx is None:
+                ghadis_18 = 18.0 / 60.0
+                t_today_18g = get_tithi_at_jd(sunrise_jd + ghadis_18)
+                t_tmrw_sr = get_tithi_at_jd(tomorrow_sunrise_jd)
+                t_tmrw_18g = get_tithi_at_jd(tomorrow_sunrise_jd + ghadis_18)
+                m_tmrw_ama = KalaKosha.MASAS["en"][get_masa_at_jd(tomorrow_sunrise_jd, "amavasyanta")].lower()
+                m_tmrw_purn = KalaKosha.MASAS["en"][get_masa_at_jd(tomorrow_sunrise_jd, "purnimanta")].lower()
+                p_tmrw = KalaKosha.PAKSHAS["en"][1 if t_tmrw_sr >= 15 else 0].lower()
+                t_tmrw_en = KalaKosha.TITHIS["en"][t_tmrw_sr].lower()
+                # Midpoint between today's sunrise and tomorrow's sunrise (for Kshaya tithi detection)
+                jd_mid = (sunrise_jd + tomorrow_sunrise_jd) * 0.5
+                t_mid = get_tithi_at_jd(jd_mid)
+                m_mid_ama = KalaKosha.MASAS["en"][get_masa_at_jd(jd_mid, "amavasyanta")].lower()
+                m_mid_purn = KalaKosha.MASAS["en"][get_masa_at_jd(jd_mid, "purnimanta")].lower()
+                p_mid = KalaKosha.PAKSHAS["en"][1 if t_mid >= 15 else 0].lower()
+                t_mid_en = KalaKosha.TITHIS["en"][t_mid].lower()
+                _shraddha_ctx = {
+                    "t_today_18g": t_today_18g,
+                    "t_tmrw_sr": t_tmrw_sr,
+                    "t_tmrw_18g": t_tmrw_18g,
+                    "m_tmrw_ama": m_tmrw_ama,
+                    "m_tmrw_purn": m_tmrw_purn,
+                    "p_tmrw": p_tmrw,
+                    "t_tmrw_en": t_tmrw_en,
+                    "t_mid": t_mid,
+                    "m_mid_ama": m_mid_ama,
+                    "m_mid_purn": m_mid_purn,
+                    "p_mid": p_mid,
+                    "t_mid_en": t_mid_en,
+                }
+            return _shraddha_ctx
+
+        day_is_adhika = bool(astro_data.get("is_adhika_masa", False)) or ("adhika" in str(astro_data.get("masa", "")).lower())
+        date_parts = astro_data["date"].split("-")
+        greg_day, greg_month, greg_year = int(date_parts[0]), int(date_parts[1]), int(date_parts[2])
+        yest_dt = datetime.date(greg_year, greg_month, greg_day) - datetime.timedelta(days=1)
+        _rashi_yest = None
+
+        def _get_rashi_yesterday():
+            nonlocal _rashi_yest
+            if _rashi_yest is None:
+                sl_y, _ = KalaChakra.get_sidereal_longitudes(sunrise_jd - 1.0)
+                _rashi_yest = int(sl_y / 30.0)
+            return _rashi_yest
+
         for obs in custom_observances:
-            obs_masa = obs.get("month", "")
-            obs_paksha = obs.get("paksha", "")
-            obs_tithi = obs.get("tithi", "")
-            obs_system = obs.get("system", "amavasyanta")
+            match_type = str(obs.get("match_type", "lunar")).strip().lower()
+            obs_masa_raw = str(obs.get("month", "")).strip().lower()
+            obs_is_adhika = ("adhika" in obs_masa_raw) or ("adhika" in str(obs.get("name", "")).lower())
+            if match_type == "lunar" and day_is_adhika and not obs_is_adhika:
+                continue
+            obs_masa_clean = obs_masa_raw.replace("adhika", "").strip()
+            obs_masa = _MASA_ALIAS.get(obs_masa_clean, obs_masa_clean)
+            obs_paksha = str(obs.get("paksha", "")).strip().lower()
+            obs_tithi_raw = str(obs.get("tithi", "")).strip().lower()
+            obs_tithi = _TITHI_ALIAS.get(obs_tithi_raw, obs_tithi_raw)
+            obs_system = str(obs.get("system", "amavasyanta")).strip().lower()
 
-            target_masa = masa_en_purn if obs_system == "purnimanta" else masa_en_ama
+            target_masa = (masa_en_purn if obs_system == "purnimanta" else masa_en_ama).lower()
+            obs_name_lower = str(obs.get("name", "")).lower()
+            is_shraddha = any(kw in obs_name_lower for kw in _SHRADDHA_KEYWORDS)
 
-            if obs_masa == target_masa and obs_paksha == paksha_en and obs_tithi == tithi_en:
+            matched = False
+            shraddha_shift_note = ""
+
+            if match_type == "sankranti_no_monday":
+                target_r = int(obs.get("sankranti_rashi", -1))
+                today_is_sank = (rashi_today != rashi_tomorrow) and ((rashi_tomorrow % 12) == target_r)
+                yest_r = _get_rashi_yesterday()
+                yest_was_sank = (yest_r != rashi_today) and ((rashi_today % 12) == target_r)
+                if today_is_sank and vaara_idx != 0:  # Not Monday
+                    matched = True
+                elif yest_was_sank and vaara_idx == 1:  # Today is Tuesday -> yesterday was Monday
+                    matched = True
+                    shraddha_shift_note = "Sankranti fell on Monday — shifted to Tuesday."
+            elif match_type == "fixed_gregorian_no_monday":
+                fm = int(obs.get("fixed_month", 0))
+                fd = int(obs.get("fixed_day", 0))
+                if (greg_month, greg_day) == (fm, fd) and vaara_idx != 0:
+                    matched = True
+                elif (yest_dt.month, yest_dt.day) == (fm, fd) and vaara_idx == 1:
+                    matched = True
+                    shraddha_shift_note = f"{fd:02d}-{fm:02d} fell on Monday — shifted to Tuesday ({greg_day:02d}-{greg_month:02d})."
+            elif match_type == "saura_lunar":
+                target_r = int(obs.get("saura_rashi", -1))
+                if rashi_today == target_r and obs_paksha == paksha_en.lower() and obs_tithi == tithi_en.lower():
+                    matched = True
+            else:
+                today_exact = (obs_masa == target_masa and obs_paksha == paksha_en.lower() and obs_tithi == tithi_en.lower())
+                if not is_shraddha:
+                    matched = today_exact
+                else:
+                    ctx = _get_shraddha_ctx()
+                    if today_exact:
+                        # For Shraddha, tithi must preside for at least 18 ghadis (7h 12m) after sunrise
+                        if ctx["t_today_18g"] == t_sunrise:
+                            matched = True
+                        else:
+                            # Fails 18-ghadi condition today -> shifted to previous day
+                            matched = False
+                    else:
+                        # Check if tomorrow's sunrise matches this Shraddha tithi AND fails 18-ghadi condition -> mark on today (previous day)
+                        tmrw_masa = ctx["m_tmrw_purn"] if obs_system == "purnimanta" else ctx["m_tmrw_ama"]
+                        tmrw_exact = (obs_masa == tmrw_masa and obs_paksha == ctx["p_tmrw"] and obs_tithi == ctx["t_tmrw_en"])
+                        if tmrw_exact and ctx["t_tmrw_18g"] != ctx["t_tmrw_sr"]:
+                            matched = True
+                            shraddha_shift_note = "Tithi presides for < 18 ghadis on next day — shifted to previous day; consult Purohit for final date."
+                        else:
+                            # Also handle Kshaya Shraddha tithi (starts after today's sunrise and ends before tomorrow's sunrise)
+                            mid_masa = ctx["m_mid_purn"] if obs_system == "purnimanta" else ctx["m_mid_ama"]
+                            if (
+                                ctx["t_mid"] != t_sunrise
+                                and ctx["t_mid"] != ctx["t_tmrw_sr"]
+                                and obs_masa == mid_masa
+                                and obs_paksha == ctx["p_mid"]
+                                and obs_tithi == ctx["t_mid_en"]
+                            ):
+                                matched = True
+                                shraddha_shift_note = "Shraddha tithi is Kshaya (< 18 ghadis on next day) — shifted to previous day; consult Purohit for final date."
+
+            if matched:
                 anniversary_display = ""
                 g_year = obs.get("gregorian_year", None)
                 if g_year is not None and str(g_year).strip() != "":
@@ -398,17 +645,42 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
                                 "Varṣagāṇṭha" if lang == "iast" else "Anniversary")
                             anniversary_display = f"{ordinal} {ann_word}"
 
+                obs_list_id = (obs.get("list_id") or "custom").strip().lower()
+                list_meta = KalaKosha.FESTIVAL_LIST_META.get(obs_list_id, {
+                    "id": obs_list_id,
+                    "en": obs.get("list_name") or obs_list_id.replace("_", " ").title(),
+                    "color": "#e91e63",
+                })
+                list_label = list_meta.get(lang, list_meta.get("en", obs_list_id))
+                list_color = obs.get("color") or list_meta.get("color", "#e91e63")
+                notes = obs.get("notes") or ""
+                if shraddha_shift_note:
+                    desc = f"{shraddha_shift_note} ({notes})" if notes else shraddha_shift_note
+                else:
+                    desc = notes if notes else f"{list_label}: Recurring lunar observance ({obs_system.capitalize()} system)."
+
                 festivals.append({
                     "name": obs.get("name", "My Tithi"),
-                    "type": "My Tithi",
-                    "color": "#e91e63",
-                    "priority": 6,
-                    "description": f"My Tithi: User-saved recurring traditional lunar event "
-                                   f"({obs_system.capitalize()} system).",
-                    "rule": "Custom Lunar Match",
+                    "type": list_label,
+                    "color": list_color,
+                    "priority": 7 if obs_list_id == "partagali_math" else 6,
+                    "description": desc,
+                    "rule": "Shraddha 18-Ghadi Rule (Shifted)" if shraddha_shift_note else ("Shraddha 18-Ghadi Rule" if is_shraddha else "Custom Lunar Match"),
                     "notify": "normal",
+                    "list_id": obs_list_id,
+                    "list_name": list_label,
+                    "private": obs_list_id == "private" or bool(obs.get("private", False)),
                     "anniversary_display": anniversary_display,
                 })
+
+    for f in festivals:
+        lid = f.get("list_id")
+        if not lid or lid == "common":
+            lid = classify_common_list_id(f.get("type", ""))
+            f["list_id"] = lid
+        lm = KalaKosha.FESTIVAL_LIST_META.get(lid, KalaKosha.FESTIVAL_LIST_META["common_festivals"])
+        if "list_name" not in f or f.get("list_name") == KalaKosha.FESTIVAL_LIST_META["common"].get(lang):
+            f["list_name"] = lm.get(lang, lm.get("en", lid))
 
     festivals.sort(key=lambda x: x["priority"], reverse=True)
     return festivals
@@ -424,8 +696,10 @@ def calculate_festivals(astro_data: dict, tz: float,
     second time with the skipped tithi as the active one and merges any
     additional festivals that surface.
     """
-    has_kshaya = astro_data.get("is_tithi_2_kshaya", False)
-    t_kshaya = astro_data.get("tithi_2_idx")
+    t_kshaya = astro_data.get("tithi_kshaya_idx")
+    has_kshaya = (t_kshaya is not None) or astro_data.get("is_tithi_2_kshaya", False)
+    if t_kshaya is None:
+        t_kshaya = astro_data.get("tithi_2_idx")
 
     astro_data_copy = dict(astro_data)
     astro_data_copy["is_tithi_2_kshaya"] = False
@@ -436,6 +710,9 @@ def calculate_festivals(astro_data: dict, tz: float,
     if has_kshaya and t_kshaya is not None:
         astro_data_kshaya = dict(astro_data_copy)
         astro_data_kshaya["tithi_idx"] = t_kshaya
+        astro_data_kshaya["is_krishna_paksha"] = (t_kshaya >= 15)
+        # Advance jd_calc to midday so a Kshaya Shukla Pratipada resolves to the new lunar month
+        astro_data_kshaya["jd_calc"] = (astro_data["sunrise_jd"] + astro_data["sunset_jd"]) / 2.0
         kshaya_fests = _calculate_festivals_internal(
             astro_data_kshaya, tz, custom_observances, festival_rule, lang)
 
@@ -443,6 +720,15 @@ def calculate_festivals(astro_data: dict, tz: float,
         for f in kshaya_fests:
             if f["name"] not in existing_names:
                 festivals.append(f)
+
+    for f in festivals:
+        lid = f.get("list_id")
+        if not lid or lid == "common":
+            lid = classify_common_list_id(f.get("type", ""))
+            f["list_id"] = lid
+        lm = KalaKosha.FESTIVAL_LIST_META.get(lid, KalaKosha.FESTIVAL_LIST_META["common_festivals"])
+        if "list_name" not in f or f.get("list_name") == KalaKosha.FESTIVAL_LIST_META["common"].get(lang):
+            f["list_name"] = lm.get(lang, lm.get("en", lid))
 
     festivals.sort(key=lambda x: x["priority"], reverse=True)
     return festivals
