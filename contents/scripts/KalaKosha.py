@@ -1694,10 +1694,10 @@ def _populate_kannada_tables():
                 obj["kannada"] = {k: deva_to_kannada(v) for k, v in dev.items()}
             elif isinstance(dev, str):
                 obj["kannada"] = deva_to_kannada(dev)
-    # Authentic Kannada weekday names
+    # Authentic Kannada weekday names (Monday=0 .. Sunday=6, matching Python datetime.weekday() and VAARAS['en'])
     if "VAARAS" in g:
         g["VAARAS"]["kannada"] = [
-            "ಭಾನುವಾರ", "ಸೋಮವಾರ", "ಮಂಗಳವಾರ", "ಬುಧವಾರ", "ಗುರುವಾರ", "ಶುಕ್ರವಾರ", "ಶನಿವಾರ"
+            "ಸೋಮವಾರ", "ಮಂಗಳವಾರ", "ಬುಧವಾರ", "ಗುರುವಾರ", "ಶುಕ್ರವಾರ", "ಶನಿವಾರ", "ಭಾನುವಾರ"
         ]
     # Populate FESTIVAL_METADATA, EKADASHI_NAMES, FESTIVAL_LIST_META
     for tbl_name in ("FESTIVAL_METADATA", "EKADASHI_NAMES", "FESTIVAL_LIST_META"):
