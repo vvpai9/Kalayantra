@@ -1,6 +1,6 @@
 # Kalayantra (कालयन्त्र)
 
-**Offline-first, Swiss Ephemeris–powered Vedic Panchanga, Dharmashastra Festival Engine, Jyotisha Kundali & Agnikarya Muhurta Suite** for **Linux, Windows, macOS, and Android** (plus native **KDE Plasma 6** widget).
+**Offline-first, Swiss Ephemeris–powered Vedic Panchanga, Dharmashastra Festival Engine, Jyotisha Kundali & Agnikarya Muhurta Suite** for **Linux, Windows, macOS, Android, Android TV, and Wear OS Watch Face** (plus native **KDE Plasma 6** widget).
 
 ---
 
@@ -70,8 +70,10 @@ python3 standalone/kalayantra_launcher.py
 ```
 Or download `Kalayantra-macOS.dmg` from [GitHub Releases](https://github.com/vvpai9/Kalayantra/releases).
 
-### Android & Google Play Store
-Kalayantra ships with Capacitor configuration (`web/capacitor.config.json`) and an automated GitHub Actions release workflow producing signed-ready `.apk` and Google Play `.aab` bundles. See [docs/INSTALLATION.md](docs/INSTALLATION.md) for full build instructions.
+### Android, Android TV & Wear OS Watch Face
+- **Android & Android TV**: Unified Capacitor app (`web/capacitor.config.json` + `packaging/android/patch_android_tv.py`) with Android TV Leanback launcher, TV banner, and D-pad remote focus rings.
+- **Wear OS Watch Face**: Declarative Google Watch Face Format module (`wear-watchface/`) featuring a golden cosmic dial, live Vedic **Ghadi : Vipal** clock, Gregorian date, battery %, and a customizable Sunrise/Sunset complication slot.
+- Download ready-to-install `.apk` and Google Play `.aab` bundles from [GitHub Releases](https://github.com/vvpai9/Kalayantra/releases), or see [docs/INSTALLATION.md](docs/INSTALLATION.md) for local build instructions.
 
 ---
 
