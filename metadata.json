@@ -1,0 +1,21 @@
+{
+"KPlugin": {
+"Id": "org.kde.plasma.kalayantra",
+"Name": "Kālayantra (कालयन्त्र)",
+"Description": "Offline Hindu Calendar & Astronomical Panchanga powered by Swiss Ephemeris",
+"Version": "2.1",
+"License": "GPL-3.0",
+"Icon": "kalayantra",
+"Website": "https://github.com/vvpai9/Kalayantra",
+"Category": "Date and Time",
+"Authors": [
+{
+"Name": "Varun Vivek Pai",
+"Email": "[vvpai9@gmail.com](mailto:vvpai9@gmail.com)"
+}
+]
+},
+"Icon": "kalayantra",
+"KPackageStructure": "Plasma/Applet",
+"X-Plasma-API-Minimum-Version": "6.0"
+}
