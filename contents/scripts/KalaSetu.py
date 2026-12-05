@@ -2436,6 +2436,8 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                             "color": f.get("color", "#2ecc71"),
                             "priority": f.get("priority", 5),
                             "description": f.get("description", ""),
+                            "undated": bool(f.get("undated", False)),
+                            "tithi_label": f.get("tithi_label", ""),
                         })
                     cur += datetime.timedelta(days=1)
                 CACHE[cache_key] = entries

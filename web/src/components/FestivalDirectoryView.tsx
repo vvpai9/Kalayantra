@@ -40,6 +40,8 @@ interface DirectoryEntry {
   paksha: string;
   tithi: string;
   description: string;
+  undated?: boolean;
+  tithiLabel?: string;
 }
 
 // Module-level cache so switching back to Festivals & Vratas is instant (0 ms)
@@ -207,6 +209,8 @@ export const FestivalDirectoryView: React.FC<FestivalDirectoryViewProps> = ({
               paksha: String(item.paksha || ''),
               tithi: String(item.tithi || ''),
               description: String(item.description || ''),
+              undated: Boolean(item.undated),
+              tithiLabel: String(item.tithi_label || ''),
             });
           }
         }
@@ -265,20 +269,30 @@ export const FestivalDirectoryView: React.FC<FestivalDirectoryViewProps> = ({
     const todayNoon = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate(), 12, 0, 0).getTime();
 
     if (startMode === 'ugadi') {
-      const ugadis = rawEntries.filter((e) => {
-        const n = e.name.toLowerCase();
-        return (n.includes('yugadi') || n.includes('ugadi') || n.includes('gudi padwa')) && e.listId === 'common_festivals';
-      });
-      const fallbackUgadis = ugadis.length > 0 ? ugadis : rawEntries.filter((e) => {
-        const n = e.name.toLowerCase();
-        return n.includes('yugadi') || n.includes('ugadi') || n.includes('gudi padwa');
-      });
+      const isUgadiName = (name: string) => {
+        const n = name.toLowerCase();
+        return (
+          n.includes('yugadi') ||
+          n.includes('ugadi') ||
+          n.includes('gudi padwa') ||
+          n.includes('guḍī') ||
+          n.includes('yugādi') ||
+          name.includes('युगादि') ||
+          name.includes('गुड़ी') ||
+          name.includes('ಯುಗಾದಿ') ||
+          name.includes('ಗುಡಿ')
+        );
+      };
+      const ugadis = rawEntries.filter((e) => isUgadiName(e.name) && e.listId === 'common_festivals');
+      const fallbackUgadis = ugadis.length > 0 ? ugadis : rawEntries.filter((e) => isUgadiName(e.name));
       const startUgadi = fallbackUgadis.find((u) => u.date.getFullYear() === samvatsaraYear) || fallbackUgadis[0];
       if (startUgadi) {
         const nextUgadi = fallbackUgadis.find((u) => u.dateMs > startUgadi.dateMs + 200 * 86400000);
         const endMs = nextUgadi ? nextUgadi.dateMs - 86400000 : startUgadi.dateMs + 365 * 86400000;
         const slice = rawEntries.filter((e) => e.dateMs >= startUgadi.dateMs && e.dateMs <= endMs);
-        const samvName = startUgadi.samvatsara || slice.find((s) => s.samvatsara)?.samvatsara || '';
+        // Use midpoint of the Samvatsara slice so outgoing Samvatsara at sunrise on Ugadi day never leaks into the title
+        const midEntry = slice[Math.floor(slice.length / 2)];
+        const samvName = midEntry?.samvatsara || slice.find((s) => s.samvatsara)?.samvatsara || '';
         const span = `${samvatsaraYear}–${String(samvatsaraYear + 1).slice(-2)}`;
         return {
           windowedEntries: slice,
@@ -396,6 +410,8 @@ export const FestivalDirectoryView: React.FC<FestivalDirectoryViewProps> = ({
             paksha: String(item.paksha || ''),
             tithi: String(item.tithi || ''),
             description: String(item.description || ''),
+            undated: Boolean(item.undated),
+            tithiLabel: String(item.tithi_label || ''),
           });
         }
       }
@@ -430,12 +446,36 @@ export const FestivalDirectoryView: React.FC<FestivalDirectoryViewProps> = ({
       if (exportRows.length === 0) return;
       const uiExp = getUiStrings(exportLang);
       const spanStr = `${samvatsaraYear}-${String(samvatsaraYear + 1).slice(-2)}`;
-      const samvName = exportRows.find((r) => r.samvatsara)?.samvatsara || activeSamvatsaraName;
+      const midExp = exportRows[Math.floor(exportRows.length / 2)];
+      const samvName = midExp?.samvatsara || activeSamvatsaraName;
       const titleText = samvName
         ? `${samvName} — ${selectedListTitle} (${spanStr})`
         : `${windowLabel} — ${selectedListTitle}`;
       const slug = selectedListTitle.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
       const fileName = `Kalayantra_${activeSamvatsaraName || 'Samvatsara'}_${spanStr}_${slug}_${exportLang}.pdf`;
+
+      const formatCleanNote = (item: DirectoryEntry): string => {
+        let note = (item.description || '')
+          .replace(/^[^:]+:\s*Recurring lunar observance.*$/i, '')
+          .replace(/^\d{4}-\d{2}:\s*\d{2}-\d{2}-\d{4}\s*\([A-Za-z]{3}\)\.?\s*/, '')
+          .trim();
+        if (exportLang === 'kannada') {
+          note = note.replace(/\*Consult Purohit for final date\.?/gi, '*ಅಂತಿಮ ದಿನಾಂಕಕ್ಕೆ ಪುರೋಹಿತರನ್ನು ಸಂಪರ್ಕಿಸಿ.');
+        } else if (exportLang === 'devanagari') {
+          note = note.replace(/\*Consult Purohit for final date\.?/gi, '*अंतिम तिथि हेतु पुरोहित से परामर्श करें।');
+        }
+        return note || (selectedLists.length !== 1 ? item.listName : '');
+      };
+
+      const formatTithiCell = (item: DirectoryEntry, compactPaksha: boolean): string => {
+        if (item.undated) {
+          return item.tithiLabel || `${item.masa} Masa`.trim();
+        }
+        if (compactPaksha) {
+          return `${item.masa} ${item.paksha ? item.paksha.slice(0, 3) + '. ' : ''}${item.tithi}`.trim();
+        }
+        return `${item.masa} ${item.paksha} ${item.tithi}`.trim();
+      };
 
       // For Devanagari & Kannada, render HTML table with native system fonts via html2canvas -> jsPDF
       if (exportLang === 'devanagari' || exportLang === 'kannada') {
@@ -463,15 +503,17 @@ export const FestivalDirectoryView: React.FC<FestivalDirectoryViewProps> = ({
             String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
           const rowsHtml = chunk.map((item, i) => {
-            const tithiStr = `${item.masa} ${item.paksha} ${item.tithi}`.trim();
-            const cleanNote = (item.description || '').replace(/^[^:]+:\s*Recurring lunar observance.*$/i, '').trim();
+            const dateCell = item.undated ? '' : item.dateStr;
+            const tithiStr = formatTithiCell(item, false);
+            const dayCell = item.undated ? '' : item.vaara;
+            const cleanNote = formatCleanNote(item);
             const bg = i % 2 === 1 ? '#f8fafc' : '#ffffff';
             return `<tr style="background:${bg}">
-              <td style="border:1px solid #cbd5e1;padding:5px 7px;white-space:nowrap;font-size:11px;">${escHtml(item.dateStr)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 7px;white-space:nowrap;font-size:11px;">${escHtml(dateCell)}</td>
               <td style="border:1px solid #cbd5e1;padding:5px 7px;font-size:11px;">${escHtml(tithiStr)}</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 7px;white-space:nowrap;font-size:11px;">${escHtml(item.vaara)}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 7px;white-space:nowrap;font-size:11px;">${escHtml(dayCell)}</td>
               <td style="border:1px solid #cbd5e1;padding:5px 7px;font-weight:600;font-size:11.5px;">${escHtml(item.name)}</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 7px;font-size:10.5px;color:#475569;">${escHtml(cleanNote || (selectedLists.length !== 1 ? item.listName : ''))}</td>
+              <td style="border:1px solid #cbd5e1;padding:5px 7px;font-size:10.5px;color:#475569;">${escHtml(cleanNote)}</td>
             </tr>`;
           }).join('');
 
@@ -564,18 +606,21 @@ export const FestivalDirectoryView: React.FC<FestivalDirectoryViewProps> = ({
       drawHeader(true);
 
       exportRows.forEach((item, idx) => {
-        const tithiStr = `${item.masa} ${item.paksha ? item.paksha.slice(0, 3) + '. ' : ''}${item.tithi}`.trim();
-        const dayStr = item.vaara.split(' ')[0];
-        const cleanNote = (item.description || '')
-          .replace(/^[^:]+:\s*Recurring lunar observance.*$/i, '')
-          .trim();
+        const dateCell = item.undated ? '' : item.dateStr;
+        const tithiStr = formatTithiCell(item, true);
+        const dayStr = item.undated
+          ? ''
+          : exportLang === 'en'
+            ? getWeekdayName(item.date)
+            : item.vaara.split(' ')[0];
+        const cleanNote = formatCleanNote(item);
 
         const cells = [
-          item.dateStr,
+          dateCell,
           tithiStr,
           dayStr,
           item.name,
-          cleanNote || (selectedLists.length !== 1 ? item.listName : ''),
+          cleanNote,
         ];
 
         const wrapped = cells.map((txt, i) => doc.splitTextToSize(txt || '', cols[i].w - 3));
@@ -640,16 +685,22 @@ export const FestivalDirectoryView: React.FC<FestivalDirectoryViewProps> = ({
         'List',
         uiExp.festivalsDir.colNotes,
       ];
-      const rows = exportRows.map((item) => [
-        item.dateStr,
-        item.masa,
-        item.paksha,
-        item.tithi,
-        item.vaara,
-        item.name,
-        item.listName,
-        item.description,
-      ].map(esc).join(','));
+      const rows = exportRows.map((item) => {
+        const cleanNote = (item.description || '')
+          .replace(/^[^:]+:\s*Recurring lunar observance.*$/i, '')
+          .replace(/^\d{4}-\d{2}:\s*\d{2}-\d{2}-\d{4}\s*\([A-Za-z]{3}\)\.?\s*/, '')
+          .trim();
+        return [
+          item.undated ? '' : item.dateStr,
+          item.undated ? (item.tithiLabel || item.masa) : item.masa,
+          item.undated ? '' : item.paksha,
+          item.undated ? '' : item.tithi,
+          item.undated ? '' : (exportLang === 'en' ? getWeekdayName(item.date) : item.vaara),
+          item.name,
+          item.listName,
+          cleanNote,
+        ].map(esc).join(',');
+      });
       const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -847,14 +898,16 @@ export const FestivalDirectoryView: React.FC<FestivalDirectoryViewProps> = ({
                         {item.name}
                       </h3>
                       <div className="text-[11px] text-slate-400 mt-0.5">
-                        {item.masa} {item.paksha} {item.tithi} • {item.listName}
+                        {item.undated ? (item.tithiLabel || `${item.masa} Masa`) : `${item.masa} ${item.paksha} ${item.tithi}`} • {item.listName}
                       </div>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0">
-                    <Calendar className="w-3 h-3" />
-                    {formatDateFull(item.date)}
-                  </span>
+                  {!item.undated && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0">
+                      <Calendar className="w-3 h-3" />
+                      {formatDateFull(item.date)}
+                    </span>
+                  )}
                 </div>
                 {item.description && (
                   <p className="text-xs text-slate-400 leading-relaxed pl-4">

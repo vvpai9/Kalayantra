@@ -480,7 +480,7 @@ def calculate_panchanga(year: int, month: int, day: int, tz: float,
     else:
         masa_name = KalaKosha.MASAS[lang][masa_idx]
     if is_adhika:
-        masa_name = (_ADHIKA_PREFIX[lang] + " ") + masa_name
+        masa_name = (_ADHIKA_PREFIX.get(lang, _ADHIKA_PREFIX["en"]) + " ") + masa_name
     paksha_name = KalaKosha.PAKSHAS[lang][paksha_idx] if calendar_system != "saura" else ""
 
     # --- Nakshatra ---
@@ -1162,7 +1162,7 @@ def _jd_to_unix(jd: float) -> float:
 _COMBUSTION_ORBS = {1: 12.0, 2: 17.0, 3: 14.0, 4: 11.0, 5: 10.0, 6: 15.0}
 _VARGA_DIVISIONS = [2, 3, 4, 7, 8, 9, 10, 11, 12, 16, 20, 24, 27, 30, 40, 45, 60]
 
-_ADHIKA_PREFIX = {"en": "Adhika", "iast": "Adhika", "devanagari": "अधिक"}
+_ADHIKA_PREFIX = {"en": "Adhika", "iast": "Adhika", "devanagari": "अधिक", "kannada": "ಅಧಿಕ"}
 
 _DIGNITY_LABELS = {
     "en": {"exalted": "Exalted", "debilitated": "Debilitated",
@@ -1175,12 +1175,16 @@ _DIGNITY_LABELS = {
     "devanagari": {"exalted": "उच्चता", "debilitated": "नीचता",
                    "moolatrikona": "मूलत्रिकोण", "own": "स्वराशि",
                    "friend": "मित्र", "neutral": "सामान्य", "enemy": "शत्रु"},
+    "kannada": {"exalted": "ಉಚ್ಚ", "debilitated": "ನೀಚ",
+                "moolatrikona": "ಮೂಲತ್ರಿಕೋಣ", "own": "ಸ್ವರಾಶಿ",
+                "friend": "ಮಿತ್ರ", "neutral": "ಸಾಮಾನ್ಯ", "enemy": "ಶತ್ರು"},
 }
 
 _CHART_TYPE_L10N = {
     "en": {"nirayana": "Nirayana (Sidereal)", "sayana": "Sayana (Tropical)"},
     "iast": {"nirayana": "Nirayāṇa (Jyotiṣa)", "sayana": "Sayana (Tropical)"},
     "devanagari": {"nirayana": "निरयण (ज्योतिष)", "sayana": "सायन (ट्रपिकल)"},
+    "kannada": {"nirayana": "ನಿರಯಣ (ಜ್ಯೋತಿಷ)", "sayana": "ಸಾಯನ (ಟ್ರಾಪಿಕಲ್)"},
 }
 
 

@@ -408,7 +408,7 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
         ekadashi_key = (masa_key, not shukla_ekadashi)
         ekadashi_meta = KalaKosha.EKADASHI_NAMES.get(
             ekadashi_key,
-            {"en": "Ekadashi", "iast": "Ekādaśī", "devanagari": "एकादशी"},
+            {"en": "Ekadashi", "iast": "Ekādaśī", "devanagari": "एकादशी", "kannada": "ಏಕಾದಶಿ"},
         )
         ekadashi_name = ekadashi_meta.get(lang, ekadashi_meta.get("en", "Ekadashi"))
 
@@ -468,7 +468,7 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
             ekadashi_key = (masa_key, not shukla_dwadashi)
             ekadashi_meta = KalaKosha.EKADASHI_NAMES.get(
                 ekadashi_key,
-                {"en": "Ekadashi", "iast": "Ekādaśī", "devanagari": "एकादशी"},
+                {"en": "Ekadashi", "iast": "Ekādaśī", "devanagari": "एकादशी", "kannada": "ಏಕಾದಶಿ"},
             )
             ekadashi_name = ekadashi_meta.get(lang, ekadashi_meta.get("en", "Ekadashi"))
             festivals.append({
@@ -531,7 +531,11 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
                 }
             return _shraddha_ctx
 
-        day_is_adhika = bool(astro_data.get("is_adhika_masa", False)) or ("adhika" in str(astro_data.get("masa", "")).lower())
+        day_is_adhika = (
+            bool(astro_data.get("is_adhika", False))
+            or bool(astro_data.get("is_adhika_masa", False))
+            or ("adhika" in str(astro_data.get("masa", "")).lower())
+        )
         date_parts = astro_data["date"].split("-")
         greg_day, greg_month, greg_year = int(date_parts[0]), int(date_parts[1]), int(date_parts[2])
         yest_dt = datetime.date(greg_year, greg_month, greg_day) - datetime.timedelta(days=1)
@@ -549,6 +553,8 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
             obs_masa_raw = str(obs.get("month", "")).strip().lower()
             obs_is_adhika = ("adhika" in obs_masa_raw) or ("adhika" in str(obs.get("name", "")).lower())
             if match_type == "lunar" and day_is_adhika and not obs_is_adhika:
+                continue
+            if match_type == "lunar" and obs_is_adhika and not day_is_adhika:
                 continue
             obs_masa_clean = obs_masa_raw.replace("adhika", "").strip()
             obs_masa = _MASA_ALIAS.get(obs_masa_clean, obs_masa_clean)
@@ -585,6 +591,10 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
             elif match_type == "saura_lunar":
                 target_r = int(obs.get("saura_rashi", -1))
                 if rashi_today == target_r and obs_paksha == paksha_en.lower() and obs_tithi == tithi_en.lower():
+                    matched = True
+            elif match_type == "adhika_masa":
+                target_tithi = obs_tithi or "dwitiya"
+                if day_is_adhika and paksha_en.lower() == "shukla" and tithi_en.lower() == target_tithi:
                     matched = True
             else:
                 today_exact = (obs_masa == target_masa and obs_paksha == paksha_en.lower() and obs_tithi == tithi_en.lower())
@@ -655,10 +665,28 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
                 list_color = obs.get("color") or list_meta.get("color", "#e91e63")
                 notes = obs.get("notes") or ""
                 if shraddha_shift_note:
+                    if lang == "kannada":
+                        if "Sankranti fell on Monday" in shraddha_shift_note:
+                            shraddha_shift_note = "ಸಂಕ್ರಾಂತಿ ಸೋಮವಾರ ಬಂದಿರುವುದರಿಂದ ಮಂಗಳವಾರಕ್ಕೆ ಮುಂದೂಡಲಾಗಿದೆ."
+                        elif "fell on Monday" in shraddha_shift_note:
+                            shraddha_shift_note = f"{fd:02d}-{fm:02d} ಸೋಮವಾರ ಬಂದಿರುವುದರಿಂದ ಮಂಗಳವಾರಕ್ಕೆ ({greg_day:02d}-{greg_month:02d}) ಮುಂದೂಡಲಾಗಿದೆ."
+                        else:
+                            shraddha_shift_note = "ಮರುದಿನ ತಿಥಿ 18 ಘಳಿಗೆಗಿಂತ ಕಡಿಮೆ ಇರುವುದರಿಂದ ಹಿಂದಿನ ದಿನ ಆಚರಿಸಬೇಕು; ಅಂತಿಮ ದಿನಾಂಕಕ್ಕೆ ಪುರೋಹಿತರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+                    elif lang == "devanagari":
+                        if "Sankranti fell on Monday" in shraddha_shift_note:
+                            shraddha_shift_note = "संक्रान्ति सोमवार को होने से मंगलवार को स्थानान्तरित।"
+                        elif "fell on Monday" in shraddha_shift_note:
+                            shraddha_shift_note = f"{fd:02d}-{fm:02d} सोमवार को होने से मंगलवार ({greg_day:02d}-{greg_month:02d}) को स्थानान्तरित।"
+                        else:
+                            shraddha_shift_note = "अगले दिन तिथि 18 घटी से कम होने से पूर्व दिन स्थानान्तरित; अंतिम तिथि हेतु पुरोहित से परामर्श करें।"
                     desc = f"{shraddha_shift_note} ({notes})" if notes else shraddha_shift_note
                 else:
                     desc = notes if notes else f"{list_label}: Recurring lunar observance ({obs_system.capitalize()} system)."
 
+                tithi_label_val = obs.get(f"tithi_label_{lang}") or obs.get("tithi_label") or ""
+                if match_type == "adhika_masa" and not tithi_label_val:
+                    masa_suffix = "ಮಾಸ" if lang == "kannada" else ("मास" if lang == "devanagari" else "Masa")
+                    tithi_label_val = f"{astro_data.get('masa', '')} {masa_suffix}".strip()
                 festivals.append({
                     "name": obs.get("name", "My Tithi"),
                     "type": list_label,
@@ -671,6 +699,8 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
                     "list_name": list_label,
                     "private": obs_list_id == "private" or bool(obs.get("private", False)),
                     "anniversary_display": anniversary_display,
+                    "undated": bool(obs.get("undated", False)),
+                    "tithi_label": tithi_label_val,
                 })
 
     for f in festivals:
