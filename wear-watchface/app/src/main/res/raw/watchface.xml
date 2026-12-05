@@ -1,52 +1,949 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Kalayantra Vedic Watch Face (Wear OS Watch Face Format v1)
-  Displays live 24h/12h digital time, Gregorian date, Vedic Ghadi:Vipal clock
-  (anchored to 06:00 sunrise), golden cosmic dial, and top/bottom Wear OS complications.
+  Shows live Samvatsara & Shaka Year, Amavasyanta Masa (B.V. Raman Ayanamsa),
+  Paksha (with warm gold / cool slate-blue ring & text), Tithi, Vaara,
+  Gregorian Date, Digital Time, Live Vedic Ghadi:Vipal clock, Battery %,
+  and a customizable Sunrise/Sunset Wear OS complication.
 -->
 <WatchFace width="450" height="450">
     <Metadata key="CLOCK_TYPE" value="DIGITAL" />
     <Metadata key="PREVIEW_TIME" value="10:08:32" />
 
     <Scene backgroundColor="#ff090d16">
-        <!-- Outer golden Rashi Chakra bezel ring -->
-        <PartDraw x="10" y="10" width="430" height="430">
-            <Ellipse x="0" y="0" width="430" height="430">
-                <Stroke color="#ffd97706" thickness="4" />
+        <Condition>
+            <Expressions>
+                <Expression name="is_krishna_ring">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &gt;= 15</Expression>
+            </Expressions>
+            <Compare expression="is_krishna_ring">
+                <PartDraw x="10" y="10" width="430" height="430">
+                    <Ellipse x="0" y="0" width="430" height="430">
+                        <Stroke color="#ff3daee9" thickness="5" />
+                    </Ellipse>
+                </PartDraw>
+            </Compare>
+            <Default>
+                <PartDraw x="10" y="10" width="430" height="430">
+                    <Ellipse x="0" y="0" width="430" height="430">
+                        <Stroke color="#ffd97706" thickness="5" />
+                    </Ellipse>
+                </PartDraw>
+            </Default>
+        </Condition>
+
+        <PartDraw x="24" y="24" width="402" height="402">
+            <Ellipse x="0" y="0" width="402" height="402">
+                <Stroke color="#33fbbf24" thickness="1.5" />
             </Ellipse>
         </PartDraw>
 
-        <!-- Inner subtle cosmic ring -->
-        <PartDraw x="26" y="26" width="398" height="398">
-            <Ellipse x="0" y="0" width="398" height="398">
-                <Stroke color="#44fbbf24" thickness="1.5" />
-            </Ellipse>
-        </PartDraw>
+        <Condition>
+            <Expressions>
+                <Expression name="samv_2025">([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) == 2025</Expression>
+            </Expressions>
+            <Compare expression="samv_2025">
+                <PartText x="85" y="42" width="280" height="24">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#fffbbf24">
+                            <Template>Vishvavasu • Shaka %d
+                                <Parameter expression="(([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) - 78)" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
 
-        <!-- Brand Title -->
-        <PartText x="95" y="54" width="260" height="28">
-            <Text align="CENTER">
-                <Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#fffbbf24">
-                    KALAYANTRA
-                </Font>
-            </Text>
-        </PartText>
+        <Condition>
+            <Expressions>
+                <Expression name="samv_2026">([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) == 2026</Expression>
+            </Expressions>
+            <Compare expression="samv_2026">
+                <PartText x="85" y="42" width="280" height="24">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#fffbbf24">
+                            <Template>Parabhava • Shaka %d
+                                <Parameter expression="(([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) - 78)" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
 
-        <!-- Gregorian Date (e.g. SAT, 05 DEC) -->
-        <PartText x="75" y="104" width="300" height="30">
-            <Text align="CENTER">
-                <Font family="SYNC_TO_DEVICE" size="21" weight="NORMAL" color="#ffcbd5e1">
-                    <Template>%s, %02d %s
-                        <Parameter expression="[DAY_OF_WEEK_S]" />
-                        <Parameter expression="[DAY]" />
-                        <Parameter expression="[MONTH_S]" />
-                    </Template>
-                </Font>
-            </Text>
-        </PartText>
+        <Condition>
+            <Expressions>
+                <Expression name="samv_2027">([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) == 2027</Expression>
+            </Expressions>
+            <Compare expression="samv_2027">
+                <PartText x="85" y="42" width="280" height="24">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#fffbbf24">
+                            <Template>Plavanga • Shaka %d
+                                <Parameter expression="(([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) - 78)" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
 
-        <!-- Main Digital Time (HH:MM) -->
-        <PartText x="45" y="142" width="360" height="96">
+        <Condition>
+            <Expressions>
+                <Expression name="samv_2028">([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) == 2028</Expression>
+            </Expressions>
+            <Compare expression="samv_2028">
+                <PartText x="85" y="42" width="280" height="24">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#fffbbf24">
+                            <Template>Kilaka • Shaka %d
+                                <Parameter expression="(([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) - 78)" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="samv_2029">([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) == 2029</Expression>
+            </Expressions>
+            <Compare expression="samv_2029">
+                <PartText x="85" y="42" width="280" height="24">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#fffbbf24">
+                            <Template>Saumya • Shaka %d
+                                <Parameter expression="(([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) - 78)" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="samv_2030">([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) == 2030</Expression>
+            </Expressions>
+            <Compare expression="samv_2030">
+                <PartText x="85" y="42" width="280" height="24">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#fffbbf24">
+                            <Template>Sadharana • Shaka %d
+                                <Parameter expression="(([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) - 78)" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="samv_2031">([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) == 2031</Expression>
+            </Expressions>
+            <Compare expression="samv_2031">
+                <PartText x="85" y="42" width="280" height="24">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#fffbbf24">
+                            <Template>Virodhikrit • Shaka %d
+                                <Parameter expression="(([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) - 78)" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="samv_2032">([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) == 2032</Expression>
+            </Expressions>
+            <Compare expression="samv_2032">
+                <PartText x="85" y="42" width="280" height="24">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#fffbbf24">
+                            <Template>Paridhavi • Shaka %d
+                                <Parameter expression="(([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) - 78)" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="samv_2033">([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) == 2033</Expression>
+            </Expressions>
+            <Compare expression="samv_2033">
+                <PartText x="85" y="42" width="280" height="24">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#fffbbf24">
+                            <Template>Pramadi • Shaka %d
+                                <Parameter expression="(([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) - 78)" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="samv_2034">([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) == 2034</Expression>
+            </Expressions>
+            <Compare expression="samv_2034">
+                <PartText x="85" y="42" width="280" height="24">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#fffbbf24">
+                            <Template>Ananda • Shaka %d
+                                <Parameter expression="(([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) - 78)" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="samv_2035">([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) == 2035</Expression>
+            </Expressions>
+            <Compare expression="samv_2035">
+                <PartText x="85" y="42" width="280" height="24">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#fffbbf24">
+                            <Template>Rakshasa • Shaka %d
+                                <Parameter expression="(([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) - 78)" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="samv_2036">([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) == 2036</Expression>
+            </Expressions>
+            <Compare expression="samv_2036">
+                <PartText x="85" y="42" width="280" height="24">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#fffbbf24">
+                            <Template>Nala • Shaka %d
+                                <Parameter expression="(([YEAR] - ([MONTH] &lt; 4 ? 1 : 0)) - 78)" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_0_sh">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 0) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &lt; 15)</Expression>
+            </Expressions>
+            <Compare expression="m_0_sh">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ffffe473">Chaitra • Shukla Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_0_kr">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 0) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &gt;= 15)</Expression>
+            </Expressions>
+            <Compare expression="m_0_kr">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ff9eb1c2">Chaitra • Krishna Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_1_sh">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 1) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &lt; 15)</Expression>
+            </Expressions>
+            <Compare expression="m_1_sh">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ffffe473">Vaishakha • Shukla Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_1_kr">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 1) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &gt;= 15)</Expression>
+            </Expressions>
+            <Compare expression="m_1_kr">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ff9eb1c2">Vaishakha • Krishna Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_2_sh">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 2) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &lt; 15)</Expression>
+            </Expressions>
+            <Compare expression="m_2_sh">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ffffe473">Jyeshtha • Shukla Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_2_kr">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 2) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &gt;= 15)</Expression>
+            </Expressions>
+            <Compare expression="m_2_kr">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ff9eb1c2">Jyeshtha • Krishna Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_3_sh">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 3) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &lt; 15)</Expression>
+            </Expressions>
+            <Compare expression="m_3_sh">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ffffe473">Ashadha • Shukla Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_3_kr">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 3) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &gt;= 15)</Expression>
+            </Expressions>
+            <Compare expression="m_3_kr">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ff9eb1c2">Ashadha • Krishna Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_4_sh">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 4) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &lt; 15)</Expression>
+            </Expressions>
+            <Compare expression="m_4_sh">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ffffe473">Shravana • Shukla Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_4_kr">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 4) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &gt;= 15)</Expression>
+            </Expressions>
+            <Compare expression="m_4_kr">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ff9eb1c2">Shravana • Krishna Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_5_sh">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 5) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &lt; 15)</Expression>
+            </Expressions>
+            <Compare expression="m_5_sh">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ffffe473">Bhadrapada • Shukla Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_5_kr">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 5) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &gt;= 15)</Expression>
+            </Expressions>
+            <Compare expression="m_5_kr">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ff9eb1c2">Bhadrapada • Krishna Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_6_sh">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 6) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &lt; 15)</Expression>
+            </Expressions>
+            <Compare expression="m_6_sh">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ffffe473">Ashwina • Shukla Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_6_kr">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 6) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &gt;= 15)</Expression>
+            </Expressions>
+            <Compare expression="m_6_kr">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ff9eb1c2">Ashwina • Krishna Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_7_sh">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 7) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &lt; 15)</Expression>
+            </Expressions>
+            <Compare expression="m_7_sh">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ffffe473">Kartika • Shukla Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_7_kr">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 7) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &gt;= 15)</Expression>
+            </Expressions>
+            <Compare expression="m_7_kr">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ff9eb1c2">Kartika • Krishna Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_8_sh">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 8) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &lt; 15)</Expression>
+            </Expressions>
+            <Compare expression="m_8_sh">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ffffe473">Margashirsha • Shukla Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_8_kr">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 8) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &gt;= 15)</Expression>
+            </Expressions>
+            <Compare expression="m_8_kr">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ff9eb1c2">Margashirsha • Krishna Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_9_sh">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 9) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &lt; 15)</Expression>
+            </Expressions>
+            <Compare expression="m_9_sh">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ffffe473">Pushya • Shukla Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_9_kr">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 9) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &gt;= 15)</Expression>
+            </Expressions>
+            <Compare expression="m_9_kr">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ff9eb1c2">Pushya • Krishna Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_10_sh">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 10) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &lt; 15)</Expression>
+            </Expressions>
+            <Compare expression="m_10_sh">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ffffe473">Magha • Shukla Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_10_kr">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 10) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &gt;= 15)</Expression>
+            </Expressions>
+            <Compare expression="m_10_kr">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ff9eb1c2">Magha • Krishna Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_11_sh">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 11) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &lt; 15)</Expression>
+            </Expressions>
+            <Compare expression="m_11_sh">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ffffe473">Phalguna • Shukla Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="m_11_kr">(((floor(((280.460 + 0.9856474 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912)) + 1.915 * sin(((357.5291092 + 0.98560028 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) * 0.0174532925)) - (22.464 + 0.000038246 * ((([UTC_TIMESTAMP] / 86400000.0) - 10957.5) - (((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.19074912))) + 360000.0) % 360.0) / 30.0) + 1) % 12) == 11) &amp;&amp; (floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) &gt;= 15)</Expression>
+            </Expressions>
+            <Compare expression="m_11_kr">
+                <PartText x="65" y="68" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="17" weight="BOLD" color="#ff9eb1c2">Phalguna • Krishna Paksha</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_sh_0">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 0</Expression>
+            </Expressions>
+            <Compare expression="t_sh_0">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ffffe473">Pratipada</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_kr_0">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 15</Expression>
+            </Expressions>
+            <Compare expression="t_kr_0">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ff9eb1c2">Pratipada</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_sh_1">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 1</Expression>
+            </Expressions>
+            <Compare expression="t_sh_1">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ffffe473">Dwitiya</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_kr_1">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 16</Expression>
+            </Expressions>
+            <Compare expression="t_kr_1">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ff9eb1c2">Dwitiya</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_sh_2">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 2</Expression>
+            </Expressions>
+            <Compare expression="t_sh_2">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ffffe473">Tritiya</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_kr_2">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 17</Expression>
+            </Expressions>
+            <Compare expression="t_kr_2">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ff9eb1c2">Tritiya</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_sh_3">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 3</Expression>
+            </Expressions>
+            <Compare expression="t_sh_3">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ffffe473">Chaturthi</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_kr_3">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 18</Expression>
+            </Expressions>
+            <Compare expression="t_kr_3">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ff9eb1c2">Chaturthi</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_sh_4">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 4</Expression>
+            </Expressions>
+            <Compare expression="t_sh_4">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ffffe473">Panchami</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_kr_4">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 19</Expression>
+            </Expressions>
+            <Compare expression="t_kr_4">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ff9eb1c2">Panchami</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_sh_5">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 5</Expression>
+            </Expressions>
+            <Compare expression="t_sh_5">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ffffe473">Shashthi</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_kr_5">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 20</Expression>
+            </Expressions>
+            <Compare expression="t_kr_5">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ff9eb1c2">Shashthi</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_sh_6">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 6</Expression>
+            </Expressions>
+            <Compare expression="t_sh_6">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ffffe473">Saptami</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_kr_6">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 21</Expression>
+            </Expressions>
+            <Compare expression="t_kr_6">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ff9eb1c2">Saptami</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_sh_7">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 7</Expression>
+            </Expressions>
+            <Compare expression="t_sh_7">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ffffe473">Ashtami</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_kr_7">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 22</Expression>
+            </Expressions>
+            <Compare expression="t_kr_7">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ff9eb1c2">Ashtami</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_sh_8">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 8</Expression>
+            </Expressions>
+            <Compare expression="t_sh_8">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ffffe473">Navami</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_kr_8">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 23</Expression>
+            </Expressions>
+            <Compare expression="t_kr_8">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ff9eb1c2">Navami</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_sh_9">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 9</Expression>
+            </Expressions>
+            <Compare expression="t_sh_9">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ffffe473">Dashami</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_kr_9">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 24</Expression>
+            </Expressions>
+            <Compare expression="t_kr_9">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ff9eb1c2">Dashami</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_sh_10">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 10</Expression>
+            </Expressions>
+            <Compare expression="t_sh_10">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ffffe473">Ekadashi</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_kr_10">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 25</Expression>
+            </Expressions>
+            <Compare expression="t_kr_10">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ff9eb1c2">Ekadashi</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_sh_11">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 11</Expression>
+            </Expressions>
+            <Compare expression="t_sh_11">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ffffe473">Dwadashi</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_kr_11">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 26</Expression>
+            </Expressions>
+            <Compare expression="t_kr_11">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ff9eb1c2">Dwadashi</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_sh_12">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 12</Expression>
+            </Expressions>
+            <Compare expression="t_sh_12">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ffffe473">Trayodashi</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_kr_12">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 27</Expression>
+            </Expressions>
+            <Compare expression="t_kr_12">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ff9eb1c2">Trayodashi</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_sh_13">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 13</Expression>
+            </Expressions>
+            <Compare expression="t_sh_13">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ffffe473">Chaturdashi</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_kr_13">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 28</Expression>
+            </Expressions>
+            <Compare expression="t_kr_13">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ff9eb1c2">Chaturdashi</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_purnima">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 14</Expression>
+            </Expressions>
+            <Compare expression="t_purnima">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ffffe473">Purnima</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="t_amavasya">floor(((297.8501921 + 12.19074912 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5) + 6.289 * sin(((134.9633964 + 13.06499295 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) - 1.915 * sin(((357.5291092 + 0.98560028 * (([UTC_TIMESTAMP] / 86400000.0) - 10957.5)) * 0.0174532925)) + 360000.0) % 360.0) / 12.0) == 29</Expression>
+            </Expressions>
+            <Compare expression="t_amavasya">
+                <PartText x="65" y="94" width="320" height="28">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#ff9eb1c2">Amavasya</Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <PartText x="45" y="130" width="360" height="92">
             <Text align="CENTER">
                 <Font family="SYNC_TO_DEVICE" size="76" weight="BOLD" color="#fffef3c7">
                     <Template>%02d:%02d
@@ -57,10 +954,135 @@
             </Text>
         </PartText>
 
-        <!-- Live Vedic Ghadi : Vipal Clock (60 Ghadis/day from 06:00 sunrise; 1 Ghadi = 24 min) -->
-        <PartText x="55" y="244" width="340" height="38">
+        <Condition>
+            <Expressions>
+                <Expression name="vaara_1">[DAY_OF_WEEK] == 1</Expression>
+            </Expressions>
+            <Compare expression="vaara_1">
+                <PartText x="65" y="226" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="NORMAL" color="#ffcbd5e1">
+                            <Template>Ravivara • %02d %s
+                                <Parameter expression="[DAY]" />
+                                <Parameter expression="[MONTH_S]" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="vaara_2">[DAY_OF_WEEK] == 2</Expression>
+            </Expressions>
+            <Compare expression="vaara_2">
+                <PartText x="65" y="226" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="NORMAL" color="#ffcbd5e1">
+                            <Template>Somavara • %02d %s
+                                <Parameter expression="[DAY]" />
+                                <Parameter expression="[MONTH_S]" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="vaara_3">[DAY_OF_WEEK] == 3</Expression>
+            </Expressions>
+            <Compare expression="vaara_3">
+                <PartText x="65" y="226" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="NORMAL" color="#ffcbd5e1">
+                            <Template>Mangalavara • %02d %s
+                                <Parameter expression="[DAY]" />
+                                <Parameter expression="[MONTH_S]" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="vaara_4">[DAY_OF_WEEK] == 4</Expression>
+            </Expressions>
+            <Compare expression="vaara_4">
+                <PartText x="65" y="226" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="NORMAL" color="#ffcbd5e1">
+                            <Template>Budhavara • %02d %s
+                                <Parameter expression="[DAY]" />
+                                <Parameter expression="[MONTH_S]" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="vaara_5">[DAY_OF_WEEK] == 5</Expression>
+            </Expressions>
+            <Compare expression="vaara_5">
+                <PartText x="65" y="226" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="NORMAL" color="#ffcbd5e1">
+                            <Template>Guruvara • %02d %s
+                                <Parameter expression="[DAY]" />
+                                <Parameter expression="[MONTH_S]" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="vaara_6">[DAY_OF_WEEK] == 6</Expression>
+            </Expressions>
+            <Compare expression="vaara_6">
+                <PartText x="65" y="226" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="NORMAL" color="#ffcbd5e1">
+                            <Template>Shukravara • %02d %s
+                                <Parameter expression="[DAY]" />
+                                <Parameter expression="[MONTH_S]" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <Condition>
+            <Expressions>
+                <Expression name="vaara_7">[DAY_OF_WEEK] == 7</Expression>
+            </Expressions>
+            <Compare expression="vaara_7">
+                <PartText x="65" y="226" width="320" height="26">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="NORMAL" color="#ffcbd5e1">
+                            <Template>Shanivara • %02d %s
+                                <Parameter expression="[DAY]" />
+                                <Parameter expression="[MONTH_S]" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Compare>
+        </Condition>
+
+        <PartText x="55" y="258" width="340" height="32">
             <Text align="CENTER">
-                <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#fff59e0b">
+                <Font family="SYNC_TO_DEVICE" size="21" weight="BOLD" color="#fff59e0b">
                     <Template>Ghadi %02d : %02d Vipal
                         <Parameter expression="floor((((([HOUR_0_23] * 60) + [MINUTE] - 360 + 1440) % 1440)) / 24)" />
                         <Parameter expression="floor(((((([HOUR_0_23] * 60) + [MINUTE] - 360 + 1440) % 1440) % 24) * 2.5))" />
@@ -69,10 +1091,9 @@
             </Text>
         </PartText>
 
-        <!-- Seconds & Battery Percentage -->
-        <PartText x="95" y="290" width="260" height="28">
+        <PartText x="95" y="294" width="260" height="24">
             <Text align="CENTER">
-                <Font family="SYNC_TO_DEVICE" size="18" weight="NORMAL" color="#ff94a3b8">
+                <Font family="SYNC_TO_DEVICE" size="15" weight="NORMAL" color="#ff94a3b8">
                     <Template>:%02d  •  %d%%
                         <Parameter expression="[SECOND]" />
                         <Parameter expression="[BATTERY_PERCENT]" />
@@ -81,9 +1102,8 @@
             </Text>
         </PartText>
 
-        <!-- Bottom Complication Slot (Sunrise/Sunset, Steps, Calendar, etc.) -->
         <ComplicationSlot
-            x="115" y="336" width="220" height="56"
+            x="115" y="330" width="220" height="56"
             slotId="1"
             supportedTypes="SHORT_TEXT RANGED_VALUE"
             isCustomizable="TRUE">
@@ -94,7 +1114,7 @@
             <Complication type="SHORT_TEXT">
                 <PartText x="0" y="10" width="220" height="36">
                     <Text align="CENTER">
-                        <Font family="SYNC_TO_DEVICE" size="20" weight="NORMAL" color="#ff9eb1c2">
+                        <Font family="SYNC_TO_DEVICE" size="18" weight="NORMAL" color="#ff9eb1c2">
                             <Template>%s
                                 <Parameter expression="[COMPLICATION.TEXT]" />
                             </Template>
