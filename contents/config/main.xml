@@ -35,7 +35,7 @@
       <default>traditional</default>
     </entry>
     <entry name="ayanamsa" type="String">
-      <default>lahiri</default>
+      <default>raman</default>
     </entry>
   </group>
 </kcfg>

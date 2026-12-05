@@ -186,7 +186,7 @@ Item {
                 `&hour=${hourSpin.value}&minute=${minuteSpin.value}` +
                 `&lat=${lat}&lon=${lon}&alt=${alt}&tz=${tz}` +
                 `&lang=${encodeURIComponent(langKey())}` +
-                `&ayanamsa=${view.ayanamsaOverride || cfg("ayanamsa", "lahiri")}`;
+                `&ayanamsa=${view.ayanamsaOverride || cfg("ayanamsa", "raman")}`;
         statusMessage.type = Kirigami.MessageType.Information;
         statusMessage.text = txt("computing");
         statusMessage.visible = true;

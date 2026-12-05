@@ -95,6 +95,12 @@ cp standalone/KalaYantraApp.qml "${STANDALONE_DIR}/standalone/KalaYantraApp.qml"
 cp standalone/kalayantra-app "${STANDALONE_DIR}/standalone/kalayantra-app"
 chmod +x "${STANDALONE_DIR}/standalone/kalayantra-app"
 
+if [ -d "web/dist" ]; then
+    mkdir -p "${STANDALONE_DIR}/web"
+    rm -rf "${STANDALONE_DIR}/web/dist"
+    cp -r web/dist "${STANDALONE_DIR}/web/dist"
+fi
+
 cp contents/scripts/kalayantra-cli.py "${BIN_DIR}/kalayantra-cli"
 chmod +x "${BIN_DIR}/kalayantra-cli"
 

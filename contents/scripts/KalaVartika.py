@@ -9,7 +9,6 @@ is testable and reusable without any ephemeris backend.
 
 import math
 import datetime as _dt
-import datetime as _dt
 
 # ---------------------------------------------------------------------------
 #  Constants
@@ -289,6 +288,42 @@ def ritu_from_rashi(rashi_idx: int) -> int:
 def ayana_from_rashi(rashi_idx: int) -> int:
     """Ayana index: 0 = Uttarayana, 1 = Dakshinayana."""
     return 1 if 3 <= rashi_idx <= 8 else 0
+
+
+# ---------------------------------------------------------------------------
+#  Tarabala, Chandrabala, and Agnivasa (pure mathematical rules)
+# ---------------------------------------------------------------------------
+def tarabala_indices(janma_nak_idx: int, transit_nak_idx: int) -> tuple[int, int, int]:
+    """Compute (distance_1_27, tara_idx_0_8, paryaya_1_3) from Janma Nakshatra."""
+    dist = ((int(transit_nak_idx) - int(janma_nak_idx)) % 27) + 1
+    tara_idx = (dist - 1) % 9
+    paryaya = ((dist - 1) // 9) + 1
+    return dist, tara_idx, paryaya
+
+
+def chandrabala_house(janma_rashi_idx: int, transit_rashi_idx: int) -> int:
+    """House count (1..12) of transit Moon rashi from Janma Rashi."""
+    return ((int(transit_rashi_idx) - int(janma_rashi_idx)) % 12) + 1
+
+
+def agnivasa_calc(tithi_idx_0_29: int, vaara_idx_mon0: int) -> tuple[int, int, int, int, str]:
+    """Classical Agnivasa formula: (Tithi_1_30 + Vaara_Sun1_Sat7 + 1) % 4.
+    vaara_idx_mon0 follows KalaKosha.VAARAS / Python weekday (Monday=0 .. Sunday=6):
+      Sunday (6) -> 1, Monday (0) -> 2, Tuesday (1) -> 3, Wednesday (2) -> 4,
+      Thursday (3) -> 5, Friday (4) -> 6, Saturday (5) -> 7.
+    Remainder 0 or 3 -> 'prithivi' (Auspicious); 1 -> 'akasha'; 2 -> 'patala'.
+    """
+    tithi_num = (int(tithi_idx_0_29) % 30) + 1
+    vaara_num = ((int(vaara_idx_mon0) + 1) % 7) + 1
+    total = tithi_num + vaara_num + 1
+    rem = total % 4
+    if rem in (0, 3):
+        loc = "prithivi"
+    elif rem == 1:
+        loc = "akasha"
+    else:
+        loc = "patala"
+    return tithi_num, vaara_num, total, rem, loc
 
 
 # ---------------------------------------------------------------------------

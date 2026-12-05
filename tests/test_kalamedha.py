@@ -181,9 +181,15 @@ def test_evidence_says_true():
 def test_llm_hook():
     print("\n5. LLM hook (graceful + pluggable)")
     kd = sample_kundali()
-    check("llm_available('ollama') False offline", KM.llm_available("ollama", timeout=0.3) is False)
+    class OfflineProvider:
+        ping_url = "http://127.0.0.1:1/offline"
+        def generate(self, system, prompt, timeout=120):
+            raise RuntimeError("offline")
+
+    KM.register_provider("offline_test", lambda: OfflineProvider())
+    check("llm_available False offline", KM.llm_available("offline_test", timeout=0.3) is False)
     try:
-        KM.query_llm("sys", "prompt", provider="ollama", timeout=2)
+        KM.query_llm("sys", "prompt", provider="offline_test", timeout=2)
         check("query_llm raises when offline", False)
     except KM.LLMUnavailableError:
         check("query_llm raises when offline", True)

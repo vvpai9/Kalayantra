@@ -17,7 +17,7 @@ def check(name, cond, detail=""):
     if cond:
         PASS += 1; print("  ok   " + name)
     else:
-        FAIL += 1; print("  FAIL " + name + "  " + detail)
+        FAIL += 1; print(f"  FAIL {name}  {detail}")
 
 def main():
     print("\n1. multi_window_sensitivity — per-factor 0-100 stability tiers")
@@ -25,8 +25,8 @@ def main():
     mw = KBod.multi_window_sensitivity(
         1990, 6, 15, 10, 30, 5.5, 13.0827, 80.2707, 6.0,
         ayanamsa="lahiri", lang="en")
-    check("has per_factor map of all 9 factors",
-          len(mw["per_factor"]) == 9, f"len={len(mw['per_factor'])}")
+    check("has per_factor map of all 20 factors",
+          len(mw["per_factor"]) == 20, f"len={len(mw['per_factor'])}")
     check("every score within 0-100",
           all(0 <= v["score"] <= 100 for v in mw["per_factor"].values()),
           list(mw["per_factor"])[:2])

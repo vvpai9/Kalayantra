@@ -30,7 +30,7 @@ Public API surface (used by KalaSetu, CLI, and tests):
     graha_fact_sheet(idx, kundali, lang='en')
     query_chart(kundali, lang='en')        → answers dict
     birth_time_sensitivity(year, month, day, hour, minute, tz, lat, lon, alt,
-                           ayanamsa='lahiri', lang='en',
+                           ayanamsa='raman', lang='en',
                            span_minutes=15, step=5)
 """
 
@@ -1108,7 +1108,7 @@ _SENS_WINDOWS = (5, 10, 15)          # default half-spans tested per tier
 _SENS_STEPS = (1, 2, 5)              # matching step widths per window
 
 def multi_window_sensitivity(year, month, day, hour, minute, tz,
-                             lat, lon, alt, ayanamsa="lahiri", lang="en"):
+                             lat, lon, alt, ayanamsa="raman", lang="en"):
     """Compose several sensitivity windows (few minutes vs wide) into one
     stability profile.  Returns, per factor, a 0-100 *latestability score*
     (100 = stable at every tested offset) plus a *verdict* tier:
@@ -1170,20 +1170,25 @@ def multi_window_sensitivity(year, month, day, hour, minute, tz,
                                 "suggested": _remedy_hint(factor, v, lang)})
             fragment_groups[v].append(factor.split(" ")[0])
 
+    stable_factors_list = [f for f in per_factor
+                           if per_factor[f]["verdict"] == "reliable"]
+    unstable_factors_list = [f for f in per_factor
+                             if per_factor[f]["verdict"] != "reliable"]
+
     return {
         "windows": [{"span_minutes": w, "stable": scores[w]["stable"],
                      "unstable": scores[w]["unstable"], "jumps": scores[w]["jumps"]}
                     for w in _SENS_WINDOWS],
         "per_factor": per_factor,
         "overall": {
-            "stable_factors": [f for f in per_factor
-                               if per_factor[f]["verdict"] == "reliable"],
-            "unstable_factors": [f for f in per_factor
-                                 if per_factor[f]["verdict"] != "reliable"],
+            "stable_factors": stable_factors_list,
+            "unstable_factors": unstable_factors_list,
             "reliable_ratio": round(
                 sum(1 for f in per_factor if per_factor[f]["verdict"] == "reliable")
                 / max(1, len(per_factor)) * 100),
         },
+        "stable_factors": stable_factors_list,
+        "unstable_factors": unstable_factors_list,
         "remedies": remedies,
     }
 

@@ -70,6 +70,24 @@ ensure_daemon() {
 
 ensure_daemon
 
+# Launch the integrated vedic-kalayantra Web UI (served by KalaSetu at http://127.0.0.1:8642/)
+# in a dedicated frameless app window unless --qml is explicitly requested.
+if [ "${1:-}" != "--qml" ]; then
+    APP_URL="http://127.0.0.1:${DAEMON_PORT}/"
+    for browser in brave-browser google-chrome chromium chromium-browser vivaldi; do
+        if command -v "${browser}" >/dev/null 2>&1; then
+            echo -e "${GREEN}Launching Kālayantra UI via ${browser} (${APP_URL})...${NC}"
+            exec "${browser}" --app="${APP_URL}" --class=kalayantra --window-size=1280,820 "$@"
+        fi
+    done
+    if command -v xdg-open >/dev/null 2>&1; then
+        echo -e "${GREEN}Opening Kālayantra UI in browser (${APP_URL})...${NC}"
+        exec xdg-open "${APP_URL}"
+    fi
+else
+    shift
+fi
+
 QML_BIN=""
 for cand in qml6 qmlscene qml; do
     if command -v "${cand}" >/dev/null 2>&1; then

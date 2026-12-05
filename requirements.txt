@@ -1,0 +1,7 @@
+# Kalayantra Python Backend Dependencies (Linux, Windows, macOS)
+pyswisseph>=2.10.3.2
+pytz>=2024.1
+
+# Optional: Linux desktop D-Bus notifications (falls back to notify-send / osascript / PowerShell)
+# dbus-python>=1.3.2; sys_platform == "linux"
+

@@ -172,7 +172,7 @@ Item {
             setCombo(monthCombo, d.month_system || "amavasyanta");
             setCombo(festCombo, d.festival_rule || "vaishnava");
             setCombo(tithiCombo, d.tithi_mode || "traditional");
-            setCombo(ayanCombo, d.ayanamsa || "lahiri");
+            setCombo(ayanCombo, d.ayanamsa || "raman");
         }, function(code) {
             statusMessage.type = Kirigami.MessageType.Error;
             statusMessage.text = txt("engineErr").arg(code);

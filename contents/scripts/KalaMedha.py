@@ -34,7 +34,9 @@ Public API surface (used by KalaSetu, CLI, and tests):
 
 from __future__ import annotations
 
+import json
 import re
+import urllib.request
 
 import KalaKosha
 import KalaBodha
@@ -74,7 +76,6 @@ def llm_available(provider: str = "ollama", timeout: float = 0.5) -> bool:
 
 def _provider_ok(provider, timeout: float) -> bool:
     try:
-        import urllib.request
         req = urllib.request.Request(
             provider.ping_url,
             method="HEAD",
@@ -123,9 +124,6 @@ class OllamaProvider:
         return f"{self.base_url}/api/tags"
 
     def generate(self, system: str, prompt: str, timeout: int = 120) -> str:
-        import json
-        import urllib.request
-
         payload = json.dumps({
             "model": self.model,
             "stream": False,
@@ -171,7 +169,7 @@ _INTENT_RE = {
 
 _GRAPHAS_KEYWORDS = [
     "surya", "sun",                  # 0
-    "chandra", "moon", "chandra",     # 1
+    "chandra", "moon",               # 1
     "mangala", "mars", "kuja",        # 2
     "budha", "mercury",               # 3
     "guru", "jupiter", "brihaspati",  # 4
@@ -190,6 +188,7 @@ _GRAPHAS_LOOKUP = {
     "rahu": 7, "north node": 7,
     "ketu": 8, "south node": 8,
 }
+_GRAHAS_LOOKUP = _GRAPHAS_LOOKUP
 
 
 def _planet_match(question: str) -> int | None:
@@ -996,7 +995,7 @@ def _llm_prompt(base: dict, lang: str, question: str | None) -> str:
 # ---------------------------------------------------------------------------
 
 def generate_prediction(year, month, day, hour, minute, tz, lat, lon, alt,
-                        ayanamsa: str = "lahiri", lang: str = "en",
+                        ayanamsa: str = "raman", lang: str = "en",
                         use_llm: bool = False, provider: str = "ollama") -> dict:
     """One-call: compute the Kundali from a birth instant and run KalaMedha.
 

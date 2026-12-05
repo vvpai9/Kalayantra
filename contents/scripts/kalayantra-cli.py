@@ -1287,6 +1287,46 @@ def cmd_gochara(args):
     return 0
 
 
+def cmd_agnikarya(args):
+    _norm_date(args, "pos_date", "date")
+    if args.date:
+        date_obj = datetime.datetime.strptime(args.date, DATE_FORMAT).date()
+    else:
+        date_obj = datetime.date.today()
+    if not args.direct:
+        try:
+            params = {
+                "date": date_obj.strftime(DATE_FORMAT),
+                "days": str(args.days),
+                "janma_rashi": str(args.janma_rashi),
+                "janma_nakshatra": str(args.janma_nakshatra),
+                "ayanamsa": args.ayanamsa,
+                "lang": args.lang,
+                "include_tables": "true" if args.tables else "false",
+            }
+            for k in ("lat", "lon", "alt", "tz"):
+                params[k] = str(getattr(args, k))
+            emit(json.loads(query_server(args.port, "/agnikarya", params)), args)
+            return 0
+        except urllib.error.HTTPError as e:
+            print("Server error {}: {}".format(e.code, e.read().decode("utf-8", "replace")), file=sys.stderr)
+            return 1
+        except (urllib.error.URLError, ConnectionError, OSError):
+            pass
+    data = KalaChakra.calculate_agnikarya_muhurta(
+        date_obj.year, date_obj.month, date_obj.day,
+        args.tz, args.lat, args.lon, args.alt,
+        janma_rashi=args.janma_rashi,
+        janma_nakshatra=args.janma_nakshatra,
+        days=args.days,
+        ayanamsa=args.ayanamsa,
+        lang=args.lang,
+        include_tables=args.tables,
+    )
+    emit(data, args)
+    return 0
+
+
 # ── Argument parsing ─────────────────────────────────────────────────────────
 
 def add_common(parser):
@@ -1357,7 +1397,7 @@ def build_parser():
     k.add_argument("--date", help="Birth date DD-MM-YYYY")
     k.add_argument("--hour", type=float, default=12.0, help="Birth hour (0-23)")
     k.add_argument("--minute", type=float, default=0.0, help="Birth minute")
-    k.add_argument("--ayanamsa", default="lahiri",
+    k.add_argument("--ayanamsa", default="raman",
                    help="lahiri | raman | krishnamurti | true_citra | fagan_bradley | deluce | sayana")
     k.set_defaults(func=cmd_kundali)
 
@@ -1366,7 +1406,7 @@ def build_parser():
     an.add_argument("--date", help="Birth date DD-MM-YYYY")
     an.add_argument("--hour", type=float, default=12.0)
     an.add_argument("--minute", type=float, default=0.0)
-    an.add_argument("--ayanamsa", default="lahiri")
+    an.add_argument("--ayanamsa", default="raman")
     an.set_defaults(func=cmd_analysis)
 
     bo = sub.add_parser("bodha", parents=[common],
@@ -1375,7 +1415,7 @@ def build_parser():
     bo.add_argument("--date", help="Birth date DD-MM-YYYY")
     bo.add_argument("--hour", type=float, default=12.0)
     bo.add_argument("--minute", type=float, default=0.0)
-    bo.add_argument("--ayanamsa", default="lahiri")
+    bo.add_argument("--ayanamsa", default="raman")
     bo.add_argument("--sensitivity", action="store_true",
                     help="Include the birth-time sensitivity report")
     bo.set_defaults(func=cmd_bodha)
@@ -1386,7 +1426,7 @@ def build_parser():
     me.add_argument("--date", help="Birth date DD-MM-YYYY")
     me.add_argument("--hour", type=float, default=12.0)
     me.add_argument("--minute", type=float, default=0.0)
-    me.add_argument("--ayanamsa", default="lahiri")
+    me.add_argument("--ayanamsa", default="raman")
     me.add_argument("--question", help="Optional natural-language question about the chart")
     me.add_argument("--llm", action="store_true",
                     help="Try the optional local LLM hook (falls back to rules)")
@@ -1408,7 +1448,7 @@ def build_parser():
     gc.add_argument("--transit-date", help="Transit moment DD-MM-YYYY (defaults to birth date)")
     gc.add_argument("--transit-hour", type=float, default=12.0, help="Transit hour (0-23)")
     gc.add_argument("--transit-minute", type=float, default=0.0, help="Transit minute")
-    gc.add_argument("--ayanamsa", default="lahiri",
+    gc.add_argument("--ayanamsa", default="raman",
                     help="lahiri | raman | krishnamurti | true_citra | fagan_bradley | deluce | sayana")
     gc.set_defaults(func=cmd_gochara)
 
@@ -1421,6 +1461,17 @@ def build_parser():
     mu.add_argument("pos_date", nargs="?", metavar="DATE", help="DD-MM-YYYY (positional)")
     mu.add_argument("--date", help="DD-MM-YYYY")
     mu.set_defaults(func=cmd_day_hora_muhurta, command="muhurta")
+
+    ag = sub.add_parser("agnikarya", parents=[common],
+                        help="Yagna/Homa/Agnikarya muhurta selector (Tarabala, Chandrabala, Agnivasa)")
+    ag.add_argument("pos_date", nargs="?", metavar="DATE", help="Start date DD-MM-YYYY (default: today)")
+    ag.add_argument("--date", help="Start date DD-MM-YYYY")
+    ag.add_argument("--janma-rashi", type=int, default=0, help="Janma Rashi index 0-11 (Mesha=0..Meena=11)")
+    ag.add_argument("--janma-nakshatra", type=int, default=0, help="Janma Nakshatra index 0-26 (Ashwini=0..Revati=26)")
+    ag.add_argument("--days", type=int, default=15, help="Days to scan (1-60, default 15)")
+    ag.add_argument("--ayanamsa", default="raman")
+    ag.add_argument("--tables", action="store_true", help="Include full Tarabala Chakra and 30x7 Agnivasa lookup table")
+    ag.set_defaults(func=cmd_agnikarya)
 
     ak = sub.add_parser("ashtakoota", parents=[common], help="Ashtakoota (Guna Milan) compatibility")
     ak.add_argument("--bride-year", type=int, required=True)
@@ -1435,10 +1486,100 @@ def build_parser():
     ak.add_argument("--groom-hour", type=int, default=12)
     ak.add_argument("--groom-minute", type=int, default=0)
     ak.add_argument("--groom-tz", type=float, default=5.5)
-    ak.add_argument("--ayanamsa", default="lahiri")
+    ak.add_argument("--ayanamsa", default="raman")
     ak.set_defaults(func=cmd_ashtakoota)
 
+    pl = sub.add_parser(
+        "private-list",
+        help="Manage the CLI-only private festival list (~/.config/kalayantra/festival_lists/private.json)",
+    )
+    pl_sub = pl.add_subparsers(dest="pl_action", required=True)
+    pl_list = pl_sub.add_parser("list", help="List all private observances")
+    pl_list.add_argument("--format", choices=["text", "json"], default="text")
+    pl_add = pl_sub.add_parser("add", help="Add a private observance")
+    pl_add.add_argument("--name", required=True, help="Observance name")
+    pl_add.add_argument("--month", required=True, help="Lunar month (e.g. Vaishakha, Ashwina)")
+    pl_add.add_argument("--paksha", choices=["Shukla", "Krishna"], required=True)
+    pl_add.add_argument("--tithi", required=True, help="Tithi name (e.g. Saptami, Shashthi)")
+    pl_add.add_argument("--system", choices=["amavasyanta", "purnimanta"], default="amavasyanta")
+    pl_add.add_argument("--year", type=int, default=None, help="Origin Gregorian year (optional)")
+    pl_add.add_argument("--notes", default="", help="Optional notes")
+    pl_rm = pl_sub.add_parser("remove", help="Remove a private observance by ID or exact name")
+    pl_rm.add_argument("target", help="Observance ID or exact name to remove")
+    pl.set_defaults(func=cmd_private_list)
+
     return p
+
+
+def _private_list_path():
+    if sys.platform == "win32":
+        base = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "kalayantra")
+    elif sys.platform == "darwin":
+        base = os.path.expanduser(os.path.join("~", "Library", "Application Support", "kalayantra"))
+    else:
+        base = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser(os.path.join("~", ".config")), "kalayantra")
+    cfg_dir = os.path.join(base, "festival_lists")
+    os.makedirs(cfg_dir, exist_ok=True)
+    return os.path.join(cfg_dir, "private.json")
+
+
+def cmd_private_list(args):
+    import uuid
+    path = _private_list_path()
+    items = []
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                loaded = json.load(f)
+                if isinstance(loaded, list):
+                    items = loaded
+        except Exception as e:
+            sys.stderr.write(f"Failed to read {path}: {e}\n")
+            return 1
+
+    if args.pl_action == "list":
+        if args.format == "json":
+            print(json.dumps(items, indent=2, ensure_ascii=False))
+            return 0
+        if not items:
+            print("Private list is empty.")
+            return 0
+        print(f"Private List ({len(items)} items) [{path}]:")
+        for it in items:
+            yr = f", {it['gregorian_year']}" if it.get("gregorian_year") else ""
+            print(f"  - [{it.get('id', '?')}] {it.get('name')} — {it.get('month')} {it.get('paksha')} {it.get('tithi')} ({it.get('system', 'amavasyanta')}{yr})")
+        return 0
+
+    if args.pl_action == "add":
+        entry = {
+            "id": f"priv_{uuid.uuid4().hex[:8]}",
+            "list_id": "private",
+            "name": args.name.strip(),
+            "month": args.month.strip(),
+            "paksha": args.paksha.strip(),
+            "tithi": args.tithi.strip(),
+            "system": args.system.strip().lower(),
+            "gregorian_year": args.year,
+            "notes": args.notes.strip(),
+        }
+        items.append(entry)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(items, f, indent=2, ensure_ascii=False)
+        print(f"Added private observance [{entry['id']}]: {entry['name']} ({entry['month']} {entry['paksha']} {entry['tithi']})")
+        return 0
+
+    if args.pl_action == "remove":
+        tgt = args.target.strip()
+        remaining = [it for it in items if it.get("id") != tgt and str(it.get("name", "")).strip().lower() != tgt.lower()]
+        if len(remaining) == len(items):
+            sys.stderr.write(f"No private observance matched '{tgt}'.\n")
+            return 1
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(remaining, f, indent=2, ensure_ascii=False)
+        print(f"Removed {len(items) - len(remaining)} item(s) matching '{tgt}'.")
+        return 0
+
+    return 0
 
 
 def main():

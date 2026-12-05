@@ -802,5 +802,11 @@ Item {
         }
     }
 
-    Component.onCompleted: view.compute()
+    onVisibleChanged: {
+        if (visible && !view.result) view.compute();
+    }
+
+    Component.onCompleted: {
+        if (visible) view.compute();
+    }
 }

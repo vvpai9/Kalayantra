@@ -49,6 +49,14 @@ Item {
         return (typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en";
     }
 
+    function cfg(key, dflt) {
+        if (typeof plasmoid !== "undefined" && plasmoid.configuration) {
+            var v = plasmoid.configuration[key];
+            return (v === undefined || v === "") ? dflt : v;
+        }
+        return dflt;
+    }
+
     function txt(key) {
         var table = uiTxt[langKey()] || uiTxt["en"];
         return table[key] !== undefined ? table[key] : key;
@@ -186,7 +194,7 @@ Item {
                     }
                     TextField {
                         id: brideTz
-                        text: String(plasmoid.configuration.timezone)
+                        text: String(view.cfg("timezone", 5.5))
                         validator: DoubleValidator { bottom: -12.0; top: 14.0 }
                         Layout.preferredWidth: Kirigami.Units.gridUnit * 4
                     }
@@ -241,7 +249,7 @@ Item {
                     }
                     TextField {
                         id: groomTz
-                        text: String(plasmoid.configuration.timezone)
+                        text: String(view.cfg("timezone", 5.5))
                         validator: DoubleValidator { bottom: -12.0; top: 14.0 }
                         Layout.preferredWidth: Kirigami.Units.gridUnit * 4
                     }

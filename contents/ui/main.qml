@@ -20,23 +20,23 @@ PlasmoidItem {
     readonly property string configTithiMode: plasmoid.configuration.tithiMode
     readonly property string configAyanamsa: plasmoid.configuration.ayanamsa
 
-    onConfigLangChanged: reloadAll()
-    onConfigLatitudeChanged: reloadAll()
-    onConfigLongitudeChanged: reloadAll()
-    onConfigAltitudeChanged: reloadAll()
-    onConfigTimezoneChanged: reloadAll()
-    onConfigCalendarSystemChanged: reloadAll()
-    onConfigMonthSystemChanged: reloadAll()
-    onConfigFestivalRuleChanged: reloadAll()
-    onConfigTithiModeChanged: reloadAll()
-    onConfigAyanamsaChanged: reloadAll()
+    onConfigLangChanged: if (!_syncingFromBackend) reloadAll()
+    onConfigLatitudeChanged: if (!_syncingFromBackend) reloadAll()
+    onConfigLongitudeChanged: if (!_syncingFromBackend) reloadAll()
+    onConfigAltitudeChanged: if (!_syncingFromBackend) reloadAll()
+    onConfigTimezoneChanged: if (!_syncingFromBackend) reloadAll()
+    onConfigCalendarSystemChanged: if (!_syncingFromBackend) reloadAll()
+    onConfigMonthSystemChanged: if (!_syncingFromBackend) reloadAll()
+    onConfigFestivalRuleChanged: if (!_syncingFromBackend) reloadAll()
+    onConfigTithiModeChanged: if (!_syncingFromBackend) reloadAll()
+    onConfigAyanamsaChanged: if (!_syncingFromBackend) reloadAll()
 
-    toolTipMainText: currentPanchanga ? (currentPanchanga.paksha ? `${currentPanchanga.masa} • ${currentPanchanga.paksha} ${configLang === "devanagari" ? "पक्ष" : "Paksha"} • ${currentPanchanga.tithi}` : `${currentPanchanga.masa} • ${currentPanchanga.tithi}`) : i18n("Kālayantra")
+    toolTipMainText: currentPanchanga ? (currentPanchanga.paksha ? `${currentPanchanga.masa} • ${currentPanchanga.paksha} ${configLang === "devanagari" ? "पक्ष" : "Paksha"} • ${tithiDisplay(currentPanchanga)}` : `${currentPanchanga.masa} • ${tithiDisplay(currentPanchanga)}`) : i18n("Kālayantra")
     toolTipSubText: currentPanchanga ? (
         `${currentPanchanga.vaara}, ${formatGregorianDateStr(currentPanchanga.date)} (${currentPanchanga.era_name} ${currentPanchanga.era_year})\n\n` +
         (configLang === "devanagari" ? "सूर्योदय: " : "Sunrise: ") + `${currentPanchanga.sunrise}  •  ` + (configLang === "devanagari" ? "सूर्यास्त: " : "Sunset: ") + `${currentPanchanga.sunset}\n` +
         (configLang === "devanagari" ? "चंद्रोदय: " : "Moonrise: ") + `${currentPanchanga.moonrise}  •  ` + (configLang === "devanagari" ? "चंद्रास्त: " : "Moonset: ") + `${currentPanchanga.moonset}\n\n` +
-        (configLang === "devanagari" ? (currentPanchanga.paksha ? "तिथि: " : "") : (currentPanchanga.paksha ? "Tithi: " : "")) + `${currentPanchanga.tithi}\n` +
+        (configLang === "devanagari" ? (currentPanchanga.paksha ? "तिथि: " : "") : (currentPanchanga.paksha ? "Tithi: " : "")) + `${tithiDisplay(currentPanchanga)}\n` +
         (configLang === "devanagari" ? "नक्षत्र: " : "Nakshatra: ") + `${currentPanchanga.nakshatra}\n` +
         (configLang === "devanagari" ? "योग: " : "Yoga: ") + `${currentPanchanga.yoga}\n` +
         (configLang === "devanagari" ? "करण: " : "Karana: ") + `${currentPanchanga.karana}\n` +
@@ -69,6 +69,13 @@ PlasmoidItem {
         var m = String(d.getMonth() + 1).padStart(2, '0');
         var day = String(d.getDate()).padStart(2, '0');
         return `${day}-${m}-${y}`;
+    }
+
+    // Day tithi label including the kshaya (lapsed) tithi, e.g. "Saptami-Ashtami"
+    function tithiDisplay(d) {
+        if (!d) return "";
+        var base = d.tithi || d.tithi_1 || "";
+        return d.tithi_kshaya ? `${base}-${d.tithi_kshaya}` : base;
     }
 
     // Build query parameters string from plasmoid settings
@@ -210,6 +217,60 @@ PlasmoidItem {
 
 
 
+    property bool _syncingFromBackend: false
+
+    function syncConfigFromBackend(onDone) {
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", "http://127.0.0.1:8642/config?_t=" + Date.now(), true);
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === XMLHttpRequest.DONE) {
+                if (xhr.status === 200) {
+                    try {
+                        var cfg = JSON.parse(xhr.responseText);
+                        _syncingFromBackend = true;
+                        var changed = false;
+                        if (cfg.ayanamsa && cfg.ayanamsa !== plasmoid.configuration.ayanamsa) {
+                            plasmoid.configuration.ayanamsa = cfg.ayanamsa;
+                            changed = true;
+                        }
+                        if (cfg.calendar_system && cfg.calendar_system !== plasmoid.configuration.calendarSystem) {
+                            plasmoid.configuration.calendarSystem = cfg.calendar_system;
+                            changed = true;
+                        }
+                        if (cfg.month_system && cfg.month_system !== plasmoid.configuration.monthSystem) {
+                            plasmoid.configuration.monthSystem = cfg.month_system;
+                            changed = true;
+                        }
+                        if (cfg.lang && cfg.lang !== plasmoid.configuration.lang) {
+                            plasmoid.configuration.lang = cfg.lang;
+                            changed = true;
+                        }
+                        if (typeof cfg.lat === "number" && Math.abs(cfg.lat - plasmoid.configuration.latitude) > 0.0001) {
+                            plasmoid.configuration.latitude = cfg.lat;
+                            changed = true;
+                        }
+                        if (typeof cfg.lon === "number" && Math.abs(cfg.lon - plasmoid.configuration.longitude) > 0.0001) {
+                            plasmoid.configuration.longitude = cfg.lon;
+                            changed = true;
+                        }
+                        if (cfg.city && cfg.city !== plasmoid.configuration.locationName) {
+                            plasmoid.configuration.locationName = cfg.city;
+                            changed = true;
+                        }
+                        _syncingFromBackend = false;
+                        if (changed && !onDone) {
+                            reloadAll();
+                        }
+                    } catch(e) {
+                        _syncingFromBackend = false;
+                    }
+                }
+                if (onDone) onDone();
+            }
+        };
+        xhr.send();
+    }
+
     // Periodic timer to sync current day data and update Ghadi-Pal time
     Timer {
         interval: 5000
@@ -217,12 +278,16 @@ PlasmoidItem {
         repeat: true
         onTriggered: {
             todayDateString = getTodayString();
-            fetchDay(getTodayString());
+            syncConfigFromBackend(function() {
+                fetchDay(getTodayString());
+            });
         }
     }
 
     // Initial load
     Component.onCompleted: {
-        reloadAll();
+        syncConfigFromBackend(function() {
+            reloadAll();
+        });
     }
 }

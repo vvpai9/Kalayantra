@@ -1,4 +1,6 @@
 import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 import QtQuick.Window
 import org.kde.kirigami as Kirigami
 import "../contents/ui"
@@ -6,12 +8,12 @@ import "../contents/ui"
 Window {
     id: root
     title: (plasmoid.configuration.lang === "devanagari") ? "कालयन्त्र" : "Kālayantra"
-    width: 1200
-    height: 760
+    width: 1240
+    height: 790
     minimumWidth: 960
     minimumHeight: 620
     visible: false
-    color: Kirigami.Theme.backgroundColor
+    color: "#0c0e14"
 
     property QtObject plasmoid: QtObject {
         property QtObject configuration: QtObject {
@@ -75,6 +77,13 @@ Window {
         var m = String(d.getMonth() + 1).padStart(2, '0');
         var day = String(d.getDate()).padStart(2, '0');
         return `${day}-${m}-${y}`;
+    }
+
+    // Day tithi label including the kshaya (lapsed) tithi, e.g. "Saptami-Ashtami"
+    function tithiDisplay(d) {
+        if (!d) return "";
+        var base = d.tithi || d.tithi_1 || "";
+        return d.tithi_kshaya ? `${base}-${d.tithi_kshaya}` : base;
     }
 
     function buildQueryString(extraParams) {
@@ -273,8 +282,156 @@ Window {
         try { root.visible = true } catch (e) { }
     }
 
-    Kaladarshana {
+    ColumnLayout {
         anchors.fill: parent
-        showTools: true
+        spacing: 0
+
+        // Vedic-Kalayantra inspired Cosmic Amber Header Banner
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 58
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "#1c1208" }
+                GradientStop { position: 0.5; color: "#0f172a" }
+                GradientStop { position: 1.0; color: "#1c1208" }
+            }
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 1
+                color: Qt.rgba(0.96, 0.62, 0.04, 0.35)
+            }
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
+                spacing: 12
+
+                // Golden य emblem
+                Rectangle {
+                    implicitWidth: 36
+                    implicitHeight: 36
+                    radius: 10
+                    border.color: "#fcd34d"
+                    border.width: 1
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: "#f59e0b" }
+                        GradientStop { position: 1.0; color: "#b45309" }
+                    }
+                    Label {
+                        anchors.centerIn: parent
+                        text: "य"
+                        color: "#090d16"
+                        font.bold: true
+                        font.pixelSize: 18
+                    }
+                }
+
+                ColumnLayout {
+                    spacing: 1
+                    RowLayout {
+                        spacing: 8
+                        Label {
+                            text: "Kālayantra"
+                            font.bold: true
+                            font.pixelSize: 17
+                            color: "#fef3c7"
+                        }
+                        Label {
+                            text: "(कालयन्त्र)"
+                            font.pixelSize: 14
+                            color: "#fbbf24"
+                        }
+                        Rectangle {
+                            radius: 99
+                            color: Qt.rgba(0.96, 0.62, 0.04, 0.18)
+                            border.color: Qt.rgba(0.96, 0.62, 0.04, 0.4)
+                            border.width: 1
+                            implicitWidth: badgeLbl.implicitWidth + 14
+                            implicitHeight: badgeLbl.implicitHeight + 4
+                            Label {
+                                id: badgeLbl
+                                anchors.centerIn: parent
+                                text: "OFFLINE VEDIC ENGINE"
+                                color: "#fcd34d"
+                                font.bold: true
+                                font.pixelSize: 9
+                            }
+                        }
+                    }
+                    Label {
+                        text: "Swiss Ephemeris Panchanga, Dharmaśāstra Rules, Jyotiṣa Reasoning & Agnikārya Muhūrta"
+                        color: "#94a3b8"
+                        font.pixelSize: 11
+                    }
+                }
+
+                Item { Layout.fillWidth: true }
+
+                // Live Ghadi pill
+                Rectangle {
+                    radius: 10
+                    color: Qt.rgba(0.96, 0.62, 0.04, 0.12)
+                    border.color: Qt.rgba(0.96, 0.62, 0.04, 0.35)
+                    border.width: 1
+                    implicitWidth: ghadiPill.implicitWidth + 18
+                    implicitHeight: ghadiPill.implicitHeight + 10
+                    Label {
+                        id: ghadiPill
+                        anchors.centerIn: parent
+                        text: (configLang === "devanagari" ? "घडी: " : "Ghadi: ") + root.liveGhadiTime
+                        color: "#fbbf24"
+                        font.bold: true
+                        font.pixelSize: 12
+                    }
+                }
+            }
+        }
+
+        Kaladarshana {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            showTools: true
+        }
+
+        // Cosmic Footer Bar
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 28
+            color: "#090d16"
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                height: 1
+                color: Qt.rgba(0.58, 0.64, 0.72, 0.18)
+            }
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
+                Label {
+                    text: "Kālayantra · Swiss Ephemeris & Dharmaśāstra"
+                    color: "#64748b"
+                    font.pixelSize: 10
+                }
+                Item { Layout.fillWidth: true }
+                Label {
+                    text: "॥ यतो धर्मस्ततो जयः ॥"
+                    color: "#d97706"
+                    font.pixelSize: 11
+                }
+                Item { Layout.fillWidth: true }
+                Label {
+                    text: `Ayanāṁśa: ${root.configAyanamsa}`
+                    color: "#64748b"
+                    font.pixelSize: 10
+                }
+            }
+        }
     }
 }
