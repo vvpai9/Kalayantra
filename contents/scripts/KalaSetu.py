@@ -1187,6 +1187,8 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                 if key in query and query[key]:
                     coords[key] = str(query[key][0]).strip()
             save_last_coordinates(coords)
+            global CACHE
+            CACHE.clear()
             self.send_json_response(200, {"success": True, "config": coords})
         except Exception as e:
             self.send_json_response(500, {"error": str(e)})

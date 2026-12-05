@@ -203,7 +203,7 @@ export const KaladarshanaView: React.FC<KaladarshanaViewProps> = ({
     const firstDate = validDays[0].date;
     const lastDate = validDays[validDays.length - 1].date;
     let cancelled = false;
-    fetchRangeFestivals(firstDate, lastDate, city, monthSystem, calendarSystem, enabledLists, language).then((res) => {
+    fetchRangeFestivals(firstDate, lastDate, city, monthSystem, calendarSystem, enabledLists, language, ayanamsha).then((res) => {
       if (!cancelled) {
         setBackendFestivalsMap(res);
       }
@@ -211,7 +211,7 @@ export const KaladarshanaView: React.FC<KaladarshanaViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [monthDays, city, monthSystem, calendarSystem, enabledListsKey, language]);
+  }, [monthDays, city, ayanamsha, monthSystem, calendarSystem, enabledListsKey, language]);
 
   const getFestivalsForDate = (date: Date, fallbackLocal: FestivalItem[]): BackendFestivalItem[] => {
     const key = toDateKey(date);
