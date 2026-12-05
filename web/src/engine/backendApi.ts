@@ -355,7 +355,8 @@ export async function fetchRangeFestivals(
   monthSystem: MonthSystem,
   calendarSystem: CalendarSystem,
   enabledLists: string[],
-  lang: Language = 'en'
+  lang: Language = 'en',
+  ayanamsa: string = 'raman'
 ): Promise<Record<string, BackendFestivalItem[]> | null> {
   const base = getBackendBaseUrl();
   const params = new URLSearchParams({
@@ -367,6 +368,7 @@ export async function fetchRangeFestivals(
     tz: String(city.tz),
     month_system: monthSystem,
     calendar_system: toBackendCalendarSystem(calendarSystem),
+    ayanamsa: ayanamsa === 'tropical' ? 'sayana' : ayanamsa,
     lang,
     lists: enabledLists.filter((x) => x !== 'private').join(','),
   });
