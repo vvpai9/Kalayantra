@@ -1,0 +1,97 @@
+# Kalayantra (कालयन्त्र)
+
+**Offline-first, Swiss Ephemeris–powered Vedic Panchanga, Dharmashastra Festival Engine, Jyotisha Kundali & Agnikarya Muhurta Suite** for **Linux, Windows, macOS, and Android** (plus native **KDE Plasma 6** widget).
+
+---
+
+## Key Features
+
+### 1. Core Panchanga & Live Vedic Timekeeping
+- **Five Limbs (Panchanga)**: Tithi (with 3-limb **Kshaya** & **Vriddhi** detection and exact transition times), Nakshatra & live **Pada (1–4)**, Yoga, Karana, and Vaara.
+- **Auto-Advancing Live Elements & Proportional Progress Bars**: Each element fills strictly proportional to its elapsed life (`0–100%`) and automatically advances to the next limb once completed while displaying the exact transition (`From → To`).
+- **Live Vedic Clock**: Real-time ticking **Ghadi : Vipal : Tatpara** and Prahara anchored to local sunrise and sunset.
+- **Default Settings**: **B.V. Raman Ayanamsa**, **Shalivahana Shaka (Amavasyanta)**, and **Ujjain** (`23.1765°N, 75.7885°E`, IST `+05:30`).
+- **Four Calendar Systems**: Shalivahana Shaka, Vikram Samvat (Chaitradi), Vikram Kartak (Kartikadi), and **Saura (Solar)** calendar.
+- **Eight Ayanamshas**: B.V. Raman (default), Lahiri (Chitra Paksha), KP Old (Krishnamurti), KP New (VP291), True Chitra, True Revati, Fagan-Bradley, and Tropical (Sayana) — synced between backend Swiss Ephemeris and UI.
+- **Multilingual UI (Partial)**: Supports **English**, **English (IAST)**, **Sanskrit (Devanagari)**, and **Kannada (ಕನ್ನಡ)** across core Panchanga, Kaladarshana, Festivals & Vratas, and Samvatsara PDF/Excel exports. *(Note: Full Sanskrit Devanagari and Kannada translation across all secondary tabs is currently in progress.)*
+- **Single Settings Source**: All settings (location, Ayanamsa, calendar system, language, and visible festival lists) are managed centrally in the Kalayantra app and automatically synced to the KDE Plasma widget.
+
+### 2. Kaladarshana (Interactive Calendar) & Separate Festival Lists
+- **42+ Festivals Included** with Shukla Paksha (warm gold) and Krishna Paksha (cool slate-blue) visual styling, and Kshaya/Vriddhi indicators on Tithi.
+- **Modular Lists**:
+  - **Festivals** (`common_festivals`) and **Events** (`common_events`) — separated into distinct lists, both enabled by default — alongside **Vratas** (`common_vratas`), **Sankrantis** (`common_sankrantis`), and **Yogas & Anadhyayana** (`common_yogas` — Amritasiddhi Yoga & Anadhyayana).
+  - User lists stored locally in the OS config directory (never committed to Git): **My Custom Tithis** (`custom`), **Family Functions** (`family`), and **Math / Tradition** lists (with dynamic local sub-list metadata via `_meta.json`).
+  - Automatic cross-list deduplication in Calendar View (common list takes precedence), while per-list views and PDF/Excel exports include every event in the selected list.
+  - **18-Ghadi Shraddha Rule**, Adhika Masa guard, and custom observance rules (Monday-to-Tuesday Sankranti/fixed-date shifts and Saura-Lunar matching).
+- **Chronological Directory & Samvatsara Export**: Browse upcoming Festivals, Events, Vratas & Sankrantis starting **From Today** or **Samvatsara (Ugadi)** with multi-select list filtering and one-click **Samvatsara PDF** & **Excel / CSV** export (with export language selection).
+- **Desktop & Phone Push Notifications**: Native desktop alerts (`notify-send` / D-Bus on Linux, `osascript` on macOS, PowerShell Toast on Windows) plus KDE Connect / `ntfy` phone push.
+
+### 3. Agnikarya / Homa / Yagna Muhurta Selector
+- **Tarabala Chakra** (9×3 Paryaya matrix), **Chandrabala** (with Chandrashtama detection), and **Agnivasa**.
+- Rashi-filtered Janma Nakshatra selection (prevents invalid Rashi–Nakshatra pairs).
+
+### 4. Complete Jyotisha Kundali Suite
+- **Four Chart Styles**: **North Indian**, **South Indian**, **East Indian**, and **Rashi Chakra**.
+- **Four D1 Lagna Modes**: Lagna (Ascendant), Chandra Lagna, Shukra Lagna, and Surya Lagna, plus 14 Divisional Vargas (`D1–D60`).
+- **Planets & Points**: 9 Navagrahas, outer planets, and 5 Upagrahas.
+- **BPHS Ch. 27 Shadbala & Bhavabala**: Full 6-fold planetary strength (with horizontal bar chart, minimum threshold markers, Ratio, Ishta & Kashta Phala) and 12-house Bhavabala (with vertical column chart & rankings).
+- **Embedded Vimshottari Dasha & Gochara**: Complete Mahadasha/Antardasha/Pratyantardasha tree, planetary transits, **Sade Sati period timeline**, and **Today's Tarabala & Chandrabala**.
+- **Ashtakoota (Guna Milan)**, **KalaBodha & Medha** (Reasoning Graph), and **KalaVidya** (Beginner-friendly Brief & Detailed Vedic astronomy guide).
+
+---
+
+## Quick Start
+
+### Linux (Debian/Ubuntu, Fedora/RHEL, Arch, and others)
+```bash
+git clone https://github.com/vvpai9/Kalayantra.git
+cd Kalayantra
+pip install -r requirements.txt
+cd web && npm install --legacy-peer-deps && npm run build && cd ..
+python3 standalone/kalayantra_launcher.py
+```
+For KDE Plasma 6 widget installation on Linux, run `./install.sh`.
+
+### Windows
+```powershell
+git clone https://github.com/vvpai9/Kalayantra.git
+cd Kalayantra
+.\packaging\install.ps1
+```
+Or download `Kalayantra-Windows-x64.exe` from [GitHub Releases](https://github.com/vvpai9/Kalayantra/releases).
+
+### macOS
+```bash
+git clone https://github.com/vvpai9/Kalayantra.git
+cd Kalayantra
+pip3 install -r requirements.txt
+cd web && npm install --legacy-peer-deps && npm run build && cd ..
+python3 standalone/kalayantra_launcher.py
+```
+Or download `Kalayantra-macOS.dmg` from [GitHub Releases](https://github.com/vvpai9/Kalayantra/releases).
+
+### Android & Google Play Store
+Kalayantra ships with Capacitor configuration (`web/capacitor.config.json`) and an automated GitHub Actions release workflow producing signed-ready `.apk` and Google Play `.aab` bundles. See [docs/INSTALLATION.md](docs/INSTALLATION.md) for full build instructions.
+
+---
+
+## CLI Usage
+
+```bash
+# Daily Panchanga
+python3 contents/scripts/kalayantra-cli.py day --date 04-12-2026 --lang en
+
+# Yagna / Homa / Agnikarya Muhurta scan
+python3 contents/scripts/kalayantra-cli.py agnikarya --janma-rashi 0 --janma-nakshatra 0 --days 15
+```
+
+---
+
+## Documentation
+- [Cross-Platform Installation & Packaging Guide](docs/INSTALLATION.md) — Linux (`.deb`, `.rpm`, `.AppImage`, Arch `PKGBUILD`), Windows (`.exe`), macOS (`.dmg`), and Android (`.apk` / `.aab`).
+- Live OpenAPI specification: `http://127.0.0.1:8642/openapi.json` and `http://127.0.0.1:8642/docs` when `KalaSetu.py` is running.
+
+---
+
+## License
+Apache-2.0 / GPL-3.0 (see repository license headers).

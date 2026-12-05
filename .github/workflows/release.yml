@@ -1,0 +1,160 @@
+name: Multi-Platform Release Build
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    name: Linux (.AppImage & .deb)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Python & build tools
+        run: |
+          pip install -r requirements.txt pyinstaller
+      - name: Build Web UI
+        run: |
+          cd web && npm install --legacy-peer-deps && npm run build
+      - name: Build Debian/Ubuntu .deb package
+        run: |
+          chmod +x packaging/build_deb.sh
+          ./packaging/build_deb.sh 2.0.0
+      - name: Build Linux PyInstaller binary & AppImage
+        run: |
+          pyinstaller packaging/kalayantra.spec --clean --noconfirm
+          curl -sSL -o /tmp/appimagetool https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/appimagetool
+          sudo mv /tmp/appimagetool /usr/local/bin/appimagetool
+          chmod +x packaging/build_appimage.sh
+          APPIMAGE_EXTRACT_AND_RUN=1 ./packaging/build_appimage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kalayantra-linux
+          path: dist-packages/*
+
+  build-windows:
+    name: Windows (.exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Build Web UI
+        run: |
+          cd web
+          npm install --legacy-peer-deps
+          npm run build
+      - name: Build Kalayantra-Windows-x64.exe
+        run: |
+          pyinstaller packaging/kalayantra.spec --clean --noconfirm
+          mkdir dist-packages
+          copy dist\Kalayantra.exe dist-packages\Kalayantra-Windows-x64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kalayantra-windows
+          path: dist-packages/Kalayantra-Windows-x64.exe
+
+  build-macos:
+    name: macOS (.dmg)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: |
+          pip3 install -r requirements.txt pyinstaller
+      - name: Build Web UI
+        run: |
+          cd web && npm install --legacy-peer-deps && npm run build
+      - name: Build Kalayantra-macOS.dmg
+        run: |
+          pyinstaller packaging/kalayantra.spec --clean --noconfirm
+          mkdir -p dist-packages
+          hdiutil create -volname "Kalayantra" -srcfolder dist/Kalayantra.app -ov -format UDZO dist-packages/Kalayantra-macOS.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kalayantra-macos
+          path: dist-packages/Kalayantra-macOS.dmg
+
+  build-android:
+    name: Android (.apk & Google Play .aab)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_DIR" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> $GITHUB_ENV
+          SDKMANAGER=$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1)
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          fi
+      - name: Build Web UI & Capacitor Android project
+        run: |
+          cd web
+          npm install --legacy-peer-deps
+          npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
+          npm run build
+          npx cap add android
+          npx cap sync android
+      - name: Build APK (sideloadable & release) & Play Store AAB
+        run: |
+          cd web/android
+          chmod +x gradlew
+          ./gradlew assembleDebug assembleRelease bundleRelease
+          mkdir -p ../../dist-packages
+          cp app/build/outputs/apk/debug/*.apk ../../dist-packages/Kalayantra-Android-installable.apk
+          cp app/build/outputs/apk/release/*.apk ../../dist-packages/Kalayantra-Android-release-unsigned.apk
+          cp app/build/outputs/bundle/release/*.aab ../../dist-packages/Kalayantra-PlayStore.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kalayantra-android
+          path: dist-packages/*
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-linux, build-windows, build-macos, build-android]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+

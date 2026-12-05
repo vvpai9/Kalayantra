@@ -1,0 +1,14 @@
+{
+  "appId": "com.kalayantra.app",
+  "appName": "Kalayantra",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#090d16"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
+
