@@ -102,7 +102,7 @@ jobs:
           path: dist-packages/Kalayantra-macOS.dmg
 
   build-android:
-    name: Android (.apk & Google Play .aab)
+    name: Android, Android TV & Wear OS Watch Face (.apk & .aab)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -122,7 +122,7 @@ jobs:
           if [ -n "$SDKMANAGER" ]; then
             yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
           fi
-      - name: Build Web UI & Capacitor Android project
+      - name: Build Web UI & Capacitor Android + Android TV project
         run: |
           cd web
           npm install --legacy-peer-deps
@@ -130,18 +130,28 @@ jobs:
           npm run build
           npx cap add android
           npx cap sync android
-      - name: Build APK (sideloadable & release) & Play Store AAB
+          python3 ../packaging/android/patch_android_tv.py android
+      - name: Build Android / Android TV APK & Play Store AAB
         run: |
           cd web/android
           chmod +x gradlew
-          ./gradlew assembleDebug assembleRelease bundleRelease
+          ./gradlew assembleDebug assembleRelease bundleRelease || (sleep 10 && ./gradlew assembleDebug assembleRelease bundleRelease)
           mkdir -p ../../dist-packages
-          cp app/build/outputs/apk/debug/*.apk ../../dist-packages/Kalayantra-Android-installable.apk
-          cp app/build/outputs/apk/release/*.apk ../../dist-packages/Kalayantra-Android-release-unsigned.apk
+          cp app/build/outputs/apk/debug/*.apk ../../dist-packages/Kalayantra-Android-TV-installable.apk
+          cp app/build/outputs/apk/release/*.apk ../../dist-packages/Kalayantra-Android-TV-release-unsigned.apk
           cp app/build/outputs/bundle/release/*.aab ../../dist-packages/Kalayantra-PlayStore.aab
+      - name: Build Wear OS Watch Face APK & Play Store AAB
+        run: |
+          cp web/android/gradlew wear-watchface/
+          cp -r web/android/gradle wear-watchface/
+          cd wear-watchface
+          chmod +x gradlew
+          ./gradlew assembleDebug assembleRelease bundleRelease || (sleep 10 && ./gradlew assembleDebug assembleRelease bundleRelease)
+          cp app/build/outputs/apk/debug/*.apk ../dist-packages/Kalayantra-WearOS-WatchFace-installable.apk
+          cp app/build/outputs/bundle/release/*.aab ../dist-packages/Kalayantra-WearOS-WatchFace-PlayStore.aab
       - uses: actions/upload-artifact@v4
         with:
-          name: kalayantra-android
+          name: kalayantra-android-tv-wearos
           path: dist-packages/*
 
   publish-release:

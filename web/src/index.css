@@ -39,6 +39,17 @@
   background: rgba(148, 163, 184, 0.45);
 }
 
+/* Android TV / D-Pad high-visibility focus rings for remote navigation */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2.5px solid #fbbf24 !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+}
+
 /* Print Optimization for Structured Report Printing */
 @media print {
   @page {
