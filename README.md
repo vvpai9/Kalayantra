@@ -72,7 +72,7 @@ Or download `Kalayantra-macOS.dmg` from [GitHub Releases](https://github.com/vvp
 
 ### Android, Android TV & Wear OS Watch Face
 - **Android & Android TV**: Unified Capacitor app (`web/capacitor.config.json` + `packaging/android/patch_android_tv.py`) with Android TV Leanback launcher, TV banner, and D-pad remote focus rings.
-- **Wear OS Watch Face**: Declarative Google Watch Face Format module (`wear-watchface/`) featuring a golden cosmic dial, live Vedic **Ghadi : Vipal** clock, Gregorian date, battery %, and a customizable Sunrise/Sunset complication slot.
+- **Wear OS Watch Face**: Declarative Google Watch Face Format module (`wear-watchface/`) displaying **Samvatsara & Shaka year**, **Masa**, **Paksha** (with Shukla gold / Krishna slate-blue ring & text), **Tithi**, **Vaara**, Gregorian date, digital time, live Vedic **Ghadi : Vipal** clock, battery %, and a customizable Sunrise/Sunset complication slot.
 - Download ready-to-install `.apk` and Google Play `.aab` bundles from [GitHub Releases](https://github.com/vvpai9/Kalayantra/releases), or see [docs/INSTALLATION.md](docs/INSTALLATION.md) for local build instructions.
 
 ---
