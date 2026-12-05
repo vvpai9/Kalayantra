@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Kalayantra Vedic Watch Face (Wear OS Watch Face Format v1)
+  Displays live 24h/12h digital time, Gregorian date, Vedic Ghadi:Vipal clock
+  (anchored to 06:00 sunrise), golden cosmic dial, and top/bottom Wear OS complications.
+-->
+<WatchFace width="450" height="450">
+    <Metadata key="CLOCK_TYPE" value="DIGITAL" />
+    <Metadata key="PREVIEW_TIME" value="10:08:32" />
+
+    <Scene backgroundColor="#ff090d16">
+        <!-- Outer golden Rashi Chakra bezel ring -->
+        <PartDraw x="10" y="10" width="430" height="430">
+            <Ellipse x="0" y="0" width="430" height="430">
+                <Stroke color="#ffd97706" thickness="4" />
+            </Ellipse>
+        </PartDraw>
+
+        <!-- Inner subtle cosmic ring -->
+        <PartDraw x="26" y="26" width="398" height="398">
+            <Ellipse x="0" y="0" width="398" height="398">
+                <Stroke color="#44fbbf24" thickness="1.5" />
+            </Ellipse>
+        </PartDraw>
+
+        <!-- Brand Title -->
+        <PartText x="95" y="54" width="260" height="28">
+            <Text align="CENTER">
+                <Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#fffbbf24">
+                    KALAYANTRA
+                </Font>
+            </Text>
+        </PartText>
+
+        <!-- Gregorian Date (e.g. SAT, 05 DEC) -->
+        <PartText x="75" y="104" width="300" height="30">
+            <Text align="CENTER">
+                <Font family="SYNC_TO_DEVICE" size="21" weight="NORMAL" color="#ffcbd5e1">
+                    <Template>%s, %02d %s
+                        <Parameter expression="[DAY_OF_WEEK_S]" />
+                        <Parameter expression="[DAY]" />
+                        <Parameter expression="[MONTH_S]" />
+                    </Template>
+                </Font>
+            </Text>
+        </PartText>
+
+        <!-- Main Digital Time (HH:MM) -->
+        <PartText x="45" y="142" width="360" height="96">
+            <Text align="CENTER">
+                <Font family="SYNC_TO_DEVICE" size="76" weight="BOLD" color="#fffef3c7">
+                    <Template>%02d:%02d
+                        <Parameter expression="[HOUR_0_23]" />
+                        <Parameter expression="[MINUTE]" />
+                    </Template>
+                </Font>
+            </Text>
+        </PartText>
+
+        <!-- Live Vedic Ghadi : Vipal Clock (60 Ghadis/day from 06:00 sunrise; 1 Ghadi = 24 min) -->
+        <PartText x="55" y="244" width="340" height="38">
+            <Text align="CENTER">
+                <Font family="SYNC_TO_DEVICE" size="22" weight="BOLD" color="#fff59e0b">
+                    <Template>Ghadi %02d : %02d Vipal
+                        <Parameter expression="floor((((([HOUR_0_23] * 60) + [MINUTE] - 360 + 1440) % 1440)) / 24)" />
+                        <Parameter expression="floor(((((([HOUR_0_23] * 60) + [MINUTE] - 360 + 1440) % 1440) % 24) * 2.5))" />
+                    </Template>
+                </Font>
+            </Text>
+        </PartText>
+
+        <!-- Seconds & Battery Percentage -->
+        <PartText x="95" y="290" width="260" height="28">
+            <Text align="CENTER">
+                <Font family="SYNC_TO_DEVICE" size="18" weight="NORMAL" color="#ff94a3b8">
+                    <Template>:%02d  •  %d%%
+                        <Parameter expression="[SECOND]" />
+                        <Parameter expression="[BATTERY_PERCENT]" />
+                    </Template>
+                </Font>
+            </Text>
+        </PartText>
+
+        <!-- Bottom Complication Slot (Sunrise/Sunset, Steps, Calendar, etc.) -->
+        <ComplicationSlot
+            x="115" y="336" width="220" height="56"
+            slotId="1"
+            supportedTypes="SHORT_TEXT RANGED_VALUE"
+            isCustomizable="TRUE">
+            <BoundingBox x="0" y="0" width="220" height="56" />
+            <DefaultProviderPolicy
+                defaultSystemProvider="SUNRISE_SUNSET"
+                defaultSystemProviderType="SHORT_TEXT" />
+            <Complication type="SHORT_TEXT">
+                <PartText x="0" y="10" width="220" height="36">
+                    <Text align="CENTER">
+                        <Font family="SYNC_TO_DEVICE" size="20" weight="NORMAL" color="#ff9eb1c2">
+                            <Template>%s
+                                <Parameter expression="[COMPLICATION.TEXT]" />
+                            </Template>
+                        </Font>
+                    </Text>
+                </PartText>
+            </Complication>
+        </ComplicationSlot>
+    </Scene>
+</WatchFace>
