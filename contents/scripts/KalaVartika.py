@@ -306,15 +306,15 @@ def chandrabala_house(janma_rashi_idx: int, transit_rashi_idx: int) -> int:
     return ((int(transit_rashi_idx) - int(janma_rashi_idx)) % 12) + 1
 
 
-def agnivasa_calc(tithi_idx_0_29: int, vaara_idx_mon0: int) -> tuple[int, int, int, int, str]:
+def agnivasa_calc(tithi_idx_0_29: int, vaara_idx_sun0: int) -> tuple[int, int, int, int, str]:
     """Classical Agnivasa formula: (Tithi_1_30 + Vaara_Sun1_Sat7 + 1) % 4.
-    vaara_idx_mon0 follows KalaKosha.VAARAS / Python weekday (Monday=0 .. Sunday=6):
-      Sunday (6) -> 1, Monday (0) -> 2, Tuesday (1) -> 3, Wednesday (2) -> 4,
-      Thursday (3) -> 5, Friday (4) -> 6, Saturday (5) -> 7.
+    vaara_idx_sun0 follows KalaKosha.VAARAS (Sunday=0 .. Saturday=6):
+      Sunday (0) -> 1, Monday (1) -> 2, Tuesday (2) -> 3, Wednesday (3) -> 4,
+      Thursday (4) -> 5, Friday (5) -> 6, Saturday (6) -> 7.
     Remainder 0 or 3 -> 'prithivi' (Auspicious); 1 -> 'akasha'; 2 -> 'patala'.
     """
     tithi_num = (int(tithi_idx_0_29) % 30) + 1
-    vaara_num = ((int(vaara_idx_mon0) + 1) % 7) + 1
+    vaara_num = (int(vaara_idx_sun0) % 7) + 1
     total = tithi_num + vaara_num + 1
     rem = total % 4
     if rem in (0, 3):

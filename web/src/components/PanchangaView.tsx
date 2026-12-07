@@ -403,10 +403,10 @@ export const PanchangaView: React.FC<PanchangaViewProps> = ({
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <span className="text-xs bg-amber-500/20 text-amber-300 font-semibold px-2.5 py-0.5 rounded-full border border-amber-500/40">
-                {panchanga.lunarMonth} Māsa ({panchanga.monthSystem === 'amavasyanta' ? 'Amāvāsyānta' : 'Pūrṇimānta'})
+                {localizeAstroName(panchanga.lunarMonth, language)} {language === 'iast' ? 'Māsa' : 'Masa'} ({panchanga.monthSystem === 'amavasyanta' ? (language === 'iast' ? 'Amāvāsyānta' : 'Amavasyanta') : (language === 'iast' ? 'Pūrṇimānta' : 'Purnimanta')})
               </span>
               <span className="text-xs bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full border border-slate-700">
-                {tithi.paksha} Pakṣa
+                {localizeAstroName(tithi.paksha, language)} {language === 'iast' ? 'Pakṣa' : 'Paksha'}
               </span>
               <span className="text-xs bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full border border-slate-700">
                 {solar.ayana}
@@ -416,12 +416,12 @@ export const PanchangaView: React.FC<PanchangaViewProps> = ({
               </span>
               {tithi.isVriddhi && (
                 <span className="text-xs bg-emerald-500/20 text-emerald-300 font-bold px-2.5 py-0.5 rounded-full border border-emerald-500/40 animate-pulse">
-                  Vṛddhi Tithi (वृद्धि)
+                  {language === 'iast' ? 'Vṛddhi Tithi (वृद्धि)' : 'Vriddhi Tithi'}
                 </span>
               )}
               {tithi.isKshaya && (
                 <span className="text-xs bg-rose-500/20 text-rose-300 font-bold px-2.5 py-0.5 rounded-full border border-rose-500/40">
-                  Kṣaya: {tithi.kshayaTithiName} (क्षय)
+                  {language === 'iast' ? 'Kṣaya' : 'Kshaya'}: {localizeAstroName(tithi.kshayaTithiName, language)}
                 </span>
               )}
             </div>

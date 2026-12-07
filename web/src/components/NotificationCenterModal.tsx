@@ -165,7 +165,7 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
             </div>
             <div>
               <h3 id="notification-center-title" className="text-base sm:text-lg font-heading font-bold text-slate-100 flex items-center gap-2">
-                Muhūrta & Transit Alert Center
+                Muhurta & Transit Alert Center
                 <span className="text-xs font-normal text-amber-400 font-indic">(मुहूर्त-सूचना)</span>
               </h3>
               <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
@@ -417,10 +417,10 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {[
-                    { key: 'brahma', label: 'Brahma Muhūrta (Pre-dawn meditation)' },
-                    { key: 'abhijit', label: 'Abhijit Muhūrta (Midday victory window)' },
-                    { key: 'vijaya', label: 'Vijaya Muhūrta (Afternoon triumph)' },
-                    { key: 'godhuli', label: 'Godhūli Muhūrta (Twilight peacefulness)' },
+                    { key: 'brahma', label: 'Brahma Muhurta (Pre-dawn meditation)' },
+                    { key: 'abhijit', label: 'Abhijit Muhurta (Midday victory window)' },
+                    { key: 'vijaya', label: 'Vijaya Muhurta (Afternoon triumph)' },
+                    { key: 'godhuli', label: 'Godhuli Muhurta (Twilight peacefulness)' },
                     { key: 'choghadiyaAmritShubh', label: 'Amrit & Shubh Choghadiyas' },
                   ].map((item) => (
                     <label
@@ -453,9 +453,9 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {[
-                    { key: 'rahuKaal', label: 'Rāhu Kāla (राहुकाल - Avoid beginnings)' },
-                    { key: 'yamaganda', label: 'Yamagaṇḍa (यमगण्ड - Loss & delays)' },
-                    { key: 'gulika', label: 'Gulika Kāla (गुलिक काल - Repetitions)' },
+                    { key: 'rahuKaal', label: 'Rahu Kalam (Avoid beginnings)' },
+                    { key: 'yamaganda', label: 'Yamaganda (Loss & delays)' },
+                    { key: 'gulika', label: 'Gulika Kalam (Repetitions)' },
                   ].map((item) => (
                     <label
                       key={item.key}

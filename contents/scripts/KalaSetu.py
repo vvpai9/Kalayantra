@@ -411,8 +411,9 @@ class ConfigManager:
             meta = KalaKosha.FESTIVAL_LIST_META.get(lid, {
                 "id": lid,
                 "en": override.get("name") or lid.replace("_", " ").title(),
-                "iast": override.get("name") or lid.replace("_", " ").title(),
-                "devanagari": override.get("name") or lid.replace("_", " ").title(),
+                "iast": override.get("iast") or override.get("name") or lid.replace("_", " ").title(),
+                "devanagari": override.get("devanagari") or override.get("name") or lid.replace("_", " ").title(),
+                "kannada": override.get("kannada") or override.get("name") or lid.replace("_", " ").title(),
                 "color": override.get("color", "#14b8a6"),
                 "description": override.get("description", f"User festival list ({lid})."),
                 "editable": override.get("editable", True),
@@ -463,13 +464,20 @@ class ConfigManager:
 
         # Also merge separate festival lists (math, family, and any user-created lists)
         lists_dir = os.path.join(CONFIG_DIR, "festival_lists")
+        local_meta = self._load_festival_lists_meta().get("lists", {})
         if os.path.isdir(lists_dir):
             for fn in sorted(os.listdir(lists_dir)):
                 if fn.endswith(".json") and not fn.startswith("_"):
                     lid = fn[:-5].lower()
+                    override = local_meta.get(lid) if isinstance(local_meta.get(lid), dict) else {}
                     for item in self.load_festival_list(lid):
                         if isinstance(item, dict):
                             item.setdefault("list_id", lid)
+                            if override.get("name"):
+                                item.setdefault("list_name", override["name"])
+                            for lk in ("kannada", "devanagari", "iast"):
+                                if override.get(lk):
+                                    item.setdefault(f"list_name_{lk}", override[lk])
                             public_obs.append(item)
         private_list = []
         private_dir = os.path.join(CONFIG_DIR, "private")
@@ -2409,7 +2417,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                         entries = None
             if entries is None:
                 obs = load_all_observances()
-                entries = []
+                raw_entries = []
                 cur = datetime.date(year, 1, 1)
                 end = datetime.date(year, 12, 31)
                 while cur <= end:
@@ -2420,8 +2428,22 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                     fests = KalaUtsavachakra.calculate_festivals(
                         p, tz=tz, custom_observances=obs, festival_rule=festival_rule, lang=lang
                     )
+                    sr_jd = float(p.get("sunrise_jd") or 0.0)
+                    tm_sr_jd = float(p.get("tomorrow_sunrise_jd") or (sr_jd + 1.0))
+                    t_end_jd = float(p.get("tithi_end_jd") or tm_sr_jd)
+                    n_end_jd = float(p.get("nak_end_jd") or tm_sr_jd)
+                    day_start_jd = float(p.get("jd_ut_start") or (sr_jd - 0.25))
+                    day_end_jd = day_start_jd + 1.0
+                    # Duration of sunrise tithi within this civil day (hours)
+                    t_span_hrs = max(0.0, min(t_end_jd, day_end_jd) - max(sr_jd - 0.25, day_start_jd)) * 24.0
                     for f in fests:
-                        entries.append({
+                        raw_entries.append({
+                            "_ord": cur.toordinal(),
+                            "_t_end_jd": t_end_jd,
+                            "_n_end_jd": n_end_jd,
+                            "_sr_jd": sr_jd,
+                            "_day_start_jd": day_start_jd,
+                            "_t_span_hrs": t_span_hrs,
                             "date": p["date"],
                             "vaara": p["vaara"],
                             "masa": p["masa"],
@@ -2440,6 +2462,64 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                             "tithi_label": f.get("tithi_label", ""),
                         })
                     cur += datetime.timedelta(days=1)
+
+                # Collapse consecutive-day Vriddhi / multi-day occurrences of the same (list_id, name)
+                vriddhi_msg = (
+                    "ವೃದ್ಧಿ ತಿಥಿ — ಎರಡು ದಿನ ವ್ಯಾಪಿಸಿದೆ. *ಅಂತಿಮ ದಿನಾಂಕಕ್ಕೆ ಪುರೋಹಿತರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+                    if lang == "kannada"
+                    else (
+                        "वृद्धि तिथि — दो दिन व्याप्त। *अंतिम तिथि हेतु पुरोहित से परामर्श करें।"
+                        if lang == "devanagari"
+                        else "Vriddhi tithi — prevails two days. *Consult Purohit for final date."
+                    )
+                )
+                by_key = {}
+                for e in raw_entries:
+                    k = (e["list_id"], e["name"])
+                    by_key.setdefault(k, []).append(e)
+
+                drop_indices = set()
+                for k, group in by_key.items():
+                    if len(group) < 2:
+                        continue
+                    # Group consecutive days (gap <= 2 days)
+                    clusters = []
+                    for item in group:
+                        if not clusters or item["_ord"] - clusters[-1][-1]["_ord"] > 2:
+                            clusters.append([item])
+                        else:
+                            clusters[-1].append(item)
+                    for cl in clusters:
+                        if len(cl) < 2:
+                            continue
+                        # Pick the day where the tithi presides over maximum duration:
+                        # Day 0 covers from its start (<= sr_jd_0) to day_0_end; Day 1 covers from day_1_start to t_end_jd
+                        best = cl[0]
+                        best_dur = -1.0
+                        for idx_c, cand in enumerate(cl):
+                            if idx_c == 0:
+                                dur = min(cand["_t_end_jd"], cand["_day_start_jd"] + 1.0) - cand["_day_start_jd"]
+                                # Day 0 also started before sunrise_0, so if t_end_jd > day_1_start + 0.75, Day 1 may have more
+                                dur = max(0.0, cand["_sr_jd"] - cand["_day_start_jd"]) + max(0.0, min(cand["_t_end_jd"], cand["_day_start_jd"] + 1.0) - cand["_sr_jd"])
+                            else:
+                                dur = max(0.0, min(cand["_t_end_jd"], cand["_day_start_jd"] + 1.0) - cand["_day_start_jd"])
+                            if dur > best_dur:
+                                best_dur = dur
+                                best = cand
+                        for cand in cl:
+                            if cand is not best:
+                                drop_indices.add(id(cand))
+                        prev_d = best.get("description", "")
+                        if prev_d and "Recurring lunar observance" not in prev_d and "Vriddhi tithi" not in prev_d:
+                            best["description"] = f"{vriddhi_msg} ({prev_d})"
+                        else:
+                            best["description"] = vriddhi_msg
+
+                entries = []
+                for e in raw_entries:
+                    if id(e) in drop_indices:
+                        continue
+                    entries.append({k: v for k, v in e.items() if not k.startswith("_")})
                 CACHE[cache_key] = entries
                 try:
                     cache_dir = os.path.join(CONFIG_DIR, "cache")

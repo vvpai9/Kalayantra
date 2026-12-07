@@ -75,18 +75,18 @@ def test_tarabala_and_chandrabala():
 
 def test_agnivasa():
     print("\n3. Agnivasa formula & 30x7 lookup table")
-    # Sunday in KalaKosha.VAARAS is vaara_idx=6 -> vaara_num_7=1; Monday is vaara_idx=0 -> vaara_num_7=2
-    # Shukla Pratipada (0 -> 1), Sunday (6 -> 1): (1+1+1)%4 = 3 -> Prithivi
-    a0 = KC.calculate_agnivasa(0, 6, "en")
+    # Sunday in KalaKosha.VAARAS is vaara_idx=0 -> vaara_num_7=1; Monday is vaara_idx=1 -> vaara_num_7=2
+    # Shukla Pratipada (0 -> 1), Sunday (0 -> 1): (1+1+1)%4 = 3 -> Prithivi
+    a0 = KC.calculate_agnivasa(0, 0, "en")
     check("Sun=1: (1+1+1)%4 == 3 -> Prithivi", a0["vaara_num_7"] == 1 and a0["remainder"] == 3 and a0["location_code"] == "prithivi" and a0["auspicious"])
-    # Shukla Pratipada (0 -> 1), Monday (0 -> 2): (1+2+1)%4 = 0 -> Prithivi
-    a_mon = KC.calculate_agnivasa(0, 0, "en")
+    # Shukla Pratipada (0 -> 1), Monday (1 -> 2): (1+2+1)%4 = 0 -> Prithivi
+    a_mon = KC.calculate_agnivasa(0, 1, "en")
     check("Mon=2: (1+2+1)%4 == 0 -> Prithivi", a_mon["vaara_num_7"] == 2 and a_mon["remainder"] == 0 and a_mon["location_code"] == "prithivi" and a_mon["auspicious"])
-    # Shukla Tritiya (2 -> 3), Sunday (6 -> 1): (3+1+1)%4 = 1 -> Akasha
-    a2 = KC.calculate_agnivasa(2, 6, "en")
+    # Shukla Tritiya (2 -> 3), Sunday (0 -> 1): (3+1+1)%4 = 1 -> Akasha
+    a2 = KC.calculate_agnivasa(2, 0, "en")
     check("Sun=1: (3+1+1)%4 == 1 -> Akasha", a2["remainder"] == 1 and a2["location_code"] == "akasha" and not a2["auspicious"])
-    # Shukla Chaturthi (3 -> 4), Sunday (6 -> 1): (4+1+1)%4 = 2 -> Patala
-    a3 = KC.calculate_agnivasa(3, 6, "en")
+    # Shukla Chaturthi (3 -> 4), Sunday (0 -> 1): (4+1+1)%4 = 2 -> Patala
+    a3 = KC.calculate_agnivasa(3, 0, "en")
     check("Sun=1: (4+1+1)%4 == 2 -> Patala", a3["remainder"] == 2 and a3["location_code"] == "patala" and not a3["auspicious"])
 
     tbl = KC.build_agnivasa_table("en")

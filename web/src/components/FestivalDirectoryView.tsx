@@ -11,11 +11,11 @@ import {
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
 import { CityInfo, AyanamshaMode, Language } from '../types/kalayantra';
-import { DEFAULT_CITY } from '../engine/kosha';
+import { DEFAULT_CITY, SAMVATSARAS } from '../engine/kosha';
 import { calculatePanchanga } from '../engine/panchanga';
 import { formatDateFull } from '../engine/astronomy';
 import { fetchFestivalListPrefs, getBackendBaseUrl } from '../engine/backendApi';
-import { getUiStrings, localizeAstroName } from '../engine/i18n';
+import { getUiStrings, localizeAstroName, localizeCityName, localizeAyanamshaName } from '../engine/i18n';
 
 interface FestivalDirectoryViewProps {
   currentDate?: Date;
@@ -445,25 +445,77 @@ export const FestivalDirectoryView: React.FC<FestivalDirectoryViewProps> = ({
       const exportRows = await loadEntriesForExport(exportLang);
       if (exportRows.length === 0) return;
       const uiExp = getUiStrings(exportLang);
+      let exportPills = filterPills;
+      if (exportLang !== language) {
+        try {
+          const expPrefs = await fetchFestivalListPrefs(exportLang);
+          const dyn = (expPrefs.available_lists || [])
+            .filter((l) => l.id !== 'private' && l.id !== 'common_yogas')
+            .map((l) => ({ id: l.id, label: l.name, color: l.color }));
+          if (dyn.length > 0) exportPills = dyn;
+        } catch {
+          // Keep current pills if backend prefs lookup fails
+        }
+      }
+      const allListsLabel =
+        exportLang === 'kannada' ? 'ಎಲ್ಲಾ ಪಟ್ಟಿಗಳು'
+        : exportLang === 'devanagari' ? 'सभी सूचियाँ'
+        : exportLang === 'iast' ? 'Sarvāḥ Sūcyaḥ'
+        : 'All Lists';
+      const exportListTitle = selectedLists.length === 0
+        ? allListsLabel
+        : selectedLists
+            .map((id) => exportPills.find((p) => p.id === id)?.label || id)
+            .join(', ');
       const spanStr = `${samvatsaraYear}-${String(samvatsaraYear + 1).slice(-2)}`;
       const midExp = exportRows[Math.floor(exportRows.length / 2)];
       const samvName = midExp?.samvatsara || activeSamvatsaraName;
       const titleText = samvName
-        ? `${samvName} — ${selectedListTitle} (${spanStr})`
-        : `${windowLabel} — ${selectedListTitle}`;
+        ? `${samvName} — ${exportListTitle} (${spanStr})`
+        : `${windowLabel} — ${exportListTitle}`;
       const slug = selectedListTitle.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
       const fileName = `Kalayantra_${activeSamvatsaraName || 'Samvatsara'}_${spanStr}_${slug}_${exportLang}.pdf`;
+
+      const locLabel = localizeCityName(city.name, exportLang);
+      const ayanLabel = localizeAyanamshaName(ayanamsha, exportLang);
+      const showAuthorCredit =
+        selectedLists.includes('padukuli_bhat') ||
+        selectedLists.includes('bijoor_saraf_pai') ||
+        (selectedLists.length === 0 &&
+          exportRows.some((r) => r.listId === 'padukuli_bhat' || r.listId === 'bijoor_saraf_pai'));
+      const authorName =
+        exportLang === 'kannada'
+          ? 'ವರುಣ್ ವಿವೇಕ್ ಪೈ'
+          : exportLang === 'devanagari'
+            ? 'वरुण विवेक पै'
+            : 'Varun Vivek Pai';
+      const legendText =
+        exportLang === 'kannada'
+          ? 'ಸಂಕೇತಗಳು: * ಅಂತಿಮ ದಿನಾಂಕಕ್ಕೆ ಪುರೋಹಿತರನ್ನು ಸಂಪರ್ಕಿಸಿ.'
+          : exportLang === 'devanagari'
+            ? 'संकेत: * अंतिम तिथि हेतु पुरोहित से परामर्श करें।'
+            : 'Legend: * Consult Purohit for final date.';
+
+      const hasConsultPurohit = (desc: string): boolean => {
+        const d = String(desc || '');
+        return /consult\s+purohit\s+for\s+final\s+date/i.test(d)
+          || d.includes('ಪುರೋಹಿತರನ್ನು ಸಂಪರ್ಕಿಸಿ')
+          || d.includes('पुरोहित से परामर्श करें');
+      };
+
+      const hasAnyStar = exportRows.some((item) => Boolean(item.undated) || hasConsultPurohit(item.description));
 
       const formatCleanNote = (item: DirectoryEntry): string => {
         let note = (item.description || '')
           .replace(/^[^:]+:\s*Recurring lunar observance.*$/i, '')
           .replace(/^\d{4}-\d{2}:\s*\d{2}-\d{2}-\d{4}\s*\([A-Za-z]{3}\)\.?\s*/, '')
+          .replace(/\(\s*\*?\s*consult\s+purohit\s+for\s+final\s+date\.?\s*\)/gi, '')
+          .replace(/[;,]?\s*\*?\s*consult\s+purohit\s+for\s+final\s+date\.?/gi, '')
+          .replace(/\(\s*\*?\s*ಅಂತಿಮ ದಿನಾಂಕಕ್ಕೆ ಪುರೋಹಿತರನ್ನು ಸಂಪರ್ಕಿಸಿ\.?\s*\)/g, '')
+          .replace(/[;,]?\s*\*?\s*ಅಂತಿಮ ದಿನಾಂಕಕ್ಕೆ ಪುರೋಹಿತರನ್ನು ಸಂಪರ್ಕಿಸಿ\.?/g, '')
+          .replace(/\(\s*\*?\s*अंतिम तिथि हेतु पुरोहित से परामर्श करें[।.]?\s*\)/g, '')
+          .replace(/[;,]?\s*\*?\s*अंतिम तिथि हेतु पुरोहित से परामर्श करें[।.]?/g, '')
           .trim();
-        if (exportLang === 'kannada') {
-          note = note.replace(/\*Consult Purohit for final date\.?/gi, '*ಅಂತಿಮ ದಿನಾಂಕಕ್ಕೆ ಪುರೋಹಿತರನ್ನು ಸಂಪರ್ಕಿಸಿ.');
-        } else if (exportLang === 'devanagari') {
-          note = note.replace(/\*Consult Purohit for final date\.?/gi, '*अंतिम तिथि हेतु पुरोहित से परामर्श करें।');
-        }
         return note || (selectedLists.length !== 1 ? item.listName : '');
       };
 
@@ -482,7 +534,7 @@ export const FestivalDirectoryView: React.FC<FestivalDirectoryViewProps> = ({
         const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         const pageW = doc.internal.pageSize.getWidth();
         const pageH = doc.internal.pageSize.getHeight();
-        const rowsPerPage = 24;
+        const rowsPerPage = 23;
         const totalPages = Math.ceil(exportRows.length / rowsPerPage);
 
         for (let pageIdx = 0; pageIdx < totalPages; pageIdx++) {
@@ -503,45 +555,64 @@ export const FestivalDirectoryView: React.FC<FestivalDirectoryViewProps> = ({
             String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
           const rowsHtml = chunk.map((item, i) => {
-            const dateCell = item.undated ? '' : item.dateStr;
+            const isUndated = Boolean(item.undated);
+            const hasConflictStar = isUndated || hasConsultPurohit(item.description);
+            const dateCell = isUndated ? '' : item.dateStr;
             const tithiStr = formatTithiCell(item, false);
-            const dayCell = item.undated ? '' : item.vaara;
+            const dayCell = isUndated ? '' : item.vaara;
             const cleanNote = formatCleanNote(item);
             const bg = i % 2 === 1 ? '#f8fafc' : '#ffffff';
-            return `<tr style="background:${bg}">
-              <td style="border:1px solid #cbd5e1;padding:5px 7px;white-space:nowrap;font-size:11px;">${escHtml(dateCell)}</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 7px;font-size:11px;">${escHtml(tithiStr)}</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 7px;white-space:nowrap;font-size:11px;">${escHtml(dayCell)}</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 7px;font-weight:600;font-size:11.5px;">${escHtml(item.name)}</td>
-              <td style="border:1px solid #cbd5e1;padding:5px 7px;font-size:10.5px;color:#475569;">${escHtml(cleanNote)}</td>
+            return `<tr>
+              <td style="border:none;background:#ffffff;padding:5px 4px 5px 0;text-align:right;vertical-align:middle;font-weight:700;font-size:12px;color:#b45309;width:14px;">${hasConflictStar ? '*' : ''}</td>
+              <td style="background:${bg};border:1px solid #cbd5e1;padding:5px 7px;white-space:nowrap;vertical-align:middle;font-size:11px;">${escHtml(dateCell)}</td>
+              <td style="background:${bg};border:1px solid #cbd5e1;padding:5px 7px;vertical-align:middle;font-size:11px;">${escHtml(tithiStr)}</td>
+              <td style="background:${bg};border:1px solid #cbd5e1;padding:5px 7px;white-space:nowrap;vertical-align:middle;font-size:11px;">${escHtml(dayCell)}</td>
+              <td style="background:${bg};border:1px solid #cbd5e1;padding:5px 7px;vertical-align:middle;font-weight:600;font-size:11.5px;">${escHtml(item.name)}</td>
+              <td style="background:${bg};border:1px solid #cbd5e1;padding:5px 7px;vertical-align:middle;font-size:10.5px;color:#475569;">${escHtml(cleanNote)}</td>
             </tr>`;
           }).join('');
 
           container.innerHTML = `
             ${pageIdx === 0 ? `
-              <h1 style="margin:0 0 4px 0;font-size:17px;font-weight:700;color:#1e293b;">${escHtml(titleText)}</h1>
-              <div style="margin:0 0 12px 0;font-size:11px;color:#64748b;">${escHtml(city.name)} • ${escHtml(ayanamsha.toUpperCase())} • ${exportRows.length} ${escHtml(uiExp.festivalsDir.observances)}</div>
+              <h1 style="margin:0 0 4px 14px;font-size:17px;font-weight:700;color:#1e293b;">${escHtml(titleText)}</h1>
+              <div style="margin:0 0 12px 14px;font-size:11px;color:#64748b;">${escHtml(locLabel)} • ${escHtml(ayanLabel)} • ${exportRows.length} ${escHtml(uiExp.festivalsDir.observances)}</div>
             ` : ''}
             <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
               <thead>
-                <tr style="background:#1e293b;color:#ffffff;">
-                  <th style="border:1px solid #1e293b;padding:6px 7px;text-align:left;width:13%;font-size:11px;">${escHtml(uiExp.festivalsDir.colDate)}</th>
-                  <th style="border:1px solid #1e293b;padding:6px 7px;text-align:left;width:23%;font-size:11px;">${escHtml(uiExp.festivalsDir.colTithi)}</th>
-                  <th style="border:1px solid #1e293b;padding:6px 7px;text-align:left;width:13%;font-size:11px;">${escHtml(uiExp.festivalsDir.colDay)}</th>
-                  <th style="border:1px solid #1e293b;padding:6px 7px;text-align:left;width:31%;font-size:11px;">${escHtml(uiExp.festivalsDir.colEvent)}</th>
-                  <th style="border:1px solid #1e293b;padding:6px 7px;text-align:left;width:20%;font-size:11px;">${escHtml(uiExp.festivalsDir.colNotes)}</th>
+                <tr>
+                  <th style="border:none;background:transparent;width:14px;padding:0;"></th>
+                  <th style="background:#1e293b;color:#ffffff;border:1px solid #1e293b;padding:6px 7px;text-align:left;vertical-align:middle;width:13%;font-size:11px;">${escHtml(uiExp.festivalsDir.colDate)}</th>
+                  <th style="background:#1e293b;color:#ffffff;border:1px solid #1e293b;padding:6px 7px;text-align:left;vertical-align:middle;width:23%;font-size:11px;">${escHtml(uiExp.festivalsDir.colTithi)}</th>
+                  <th style="background:#1e293b;color:#ffffff;border:1px solid #1e293b;padding:6px 7px;text-align:left;vertical-align:middle;width:13%;font-size:11px;">${escHtml(uiExp.festivalsDir.colDay)}</th>
+                  <th style="background:#1e293b;color:#ffffff;border:1px solid #1e293b;padding:6px 7px;text-align:left;vertical-align:middle;width:31%;font-size:11px;">${escHtml(uiExp.festivalsDir.colEvent)}</th>
+                  <th style="background:#1e293b;color:#ffffff;border:1px solid #1e293b;padding:6px 7px;text-align:left;vertical-align:middle;width:20%;font-size:11px;">${escHtml(uiExp.festivalsDir.colNotes)}</th>
                 </tr>
               </thead>
               <tbody>${rowsHtml}</tbody>
             </table>
-            <div style="margin-top:10px;font-size:10px;color:#64748b;text-align:right;">${escHtml(uiExp.appName)} • ${pageIdx + 1} / ${totalPages}</div>
+            <div style="margin-top:10px;margin-left:14px;padding-top:6px;border-top:1px solid #e2e8f0;font-size:10px;color:#64748b;">
+              ${hasAnyStar ? `<div style="margin-bottom:6px;">
+                <span style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:3px 8px;border-radius:4px;font-weight:700;display:inline-block;">${escHtml(legendText)}</span>
+              </div>` : ''}
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span>${exportLang === 'kannada'
+                  ? `${escHtml(uiExp.appName)} ದಿಂದ ರಚಿತವಾಗಿದೆ • ${pageIdx + 1} / ${totalPages}`
+                  : exportLang === 'devanagari'
+                    ? `${escHtml(uiExp.appName)} द्वारा निर्मित • ${pageIdx + 1} / ${totalPages}`
+                    : `Generated by ${escHtml(uiExp.appName)} • ${pageIdx + 1} / ${totalPages}`}</span>
+                ${showAuthorCredit ? `<span>${escHtml(authorName)}</span>` : ''}
+              </div>
+            </div>
           `;
           document.body.appendChild(container);
           try {
             const canvas = await html2canvas(container, { scale: 2, backgroundColor: '#ffffff' });
             const imgData = canvas.toDataURL('image/png');
-            const imgW = pageW - 10;
-            const imgH = Math.min(pageH - 10, (canvas.height * imgW) / canvas.width);
+            const maxW = pageW - 10;
+            const maxH = pageH - 10;
+            const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+            const imgW = canvas.width * ratio;
+            const imgH = canvas.height * ratio;
             if (pageIdx > 0) doc.addPage();
             doc.addImage(imgData, 'PNG', 5, 5, imgW, imgH);
           } finally {
@@ -578,7 +649,7 @@ export const FestivalDirectoryView: React.FC<FestivalDirectoryViewProps> = ({
           doc.setFontSize(8.5);
           doc.setTextColor(100, 116, 139);
           doc.text(
-            `Location: ${city.name} (${city.lat.toFixed(2)}°N, ${city.lon.toFixed(2)}°E)  •  Ayanamsa: ${ayanamsha.toUpperCase()}  •  ${exportRows.length} ${uiExp.festivalsDir.observances}`,
+            `Location: ${locLabel} (${city.lat.toFixed(2)}°N, ${city.lon.toFixed(2)}°E)  •  Ayanamsa: ${ayanLabel}  •  ${exportRows.length} ${uiExp.festivalsDir.observances}`,
             margin,
             y
           );
@@ -606,9 +677,11 @@ export const FestivalDirectoryView: React.FC<FestivalDirectoryViewProps> = ({
       drawHeader(true);
 
       exportRows.forEach((item, idx) => {
-        const dateCell = item.undated ? '' : item.dateStr;
+        const isUndated = Boolean(item.undated);
+        const hasConflictStar = isUndated || hasConsultPurohit(item.description);
+        const dateCell = isUndated ? '' : item.dateStr;
         const tithiStr = formatTithiCell(item, true);
-        const dayStr = item.undated
+        const dayStr = isUndated
           ? ''
           : exportLang === 'en'
             ? getWeekdayName(item.date)
@@ -627,7 +700,7 @@ export const FestivalDirectoryView: React.FC<FestivalDirectoryViewProps> = ({
         const maxLines = Math.max(1, ...wrapped.map((w) => w.length));
         const rowH = Math.max(6.2, maxLines * 3.8 + 2.4);
 
-        if (y + rowH > pageH - 14) {
+        if (y + rowH > pageH - (hasAnyStar ? 18 : 12)) {
           doc.addPage();
           drawHeader(false);
         }
@@ -635,6 +708,16 @@ export const FestivalDirectoryView: React.FC<FestivalDirectoryViewProps> = ({
         if (idx % 2 === 1) {
           doc.setFillColor(248, 250, 252);
           doc.rect(margin, y, usableW, rowH, 'F');
+        }
+
+        if (hasConflictStar) {
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(10);
+          doc.setTextColor(180, 83, 9);
+          doc.text('*', margin - 3.5, y + 4.4);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8);
+          doc.setTextColor(15, 23, 42);
         }
 
         doc.setDrawColor(203, 213, 225);
@@ -651,13 +734,29 @@ export const FestivalDirectoryView: React.FC<FestivalDirectoryViewProps> = ({
       const totalPages = doc.getNumberOfPages();
       for (let p = 1; p <= totalPages; p++) {
         doc.setPage(p);
+        if (hasAnyStar) {
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(8);
+          const legW = doc.getTextWidth(legendText) + 5;
+          doc.setFillColor(254, 243, 199);
+          doc.setDrawColor(245, 158, 11);
+          doc.setLineWidth(0.25);
+          doc.roundedRect(margin, pageH - 14, legW, 5.2, 1, 1, 'FD');
+          doc.setTextColor(146, 64, 14);
+          doc.text(legendText, margin + 2.5, pageH - 10.3);
+        }
+
+        doc.setFont('helvetica', 'normal');
         doc.setFontSize(7.5);
         doc.setTextColor(100, 116, 139);
         doc.text(
           `Generated by ${uiExp.appName}  •  Page ${p} of ${totalPages}`,
           margin,
-          pageH - 7
+          pageH - 5.5
         );
+        if (showAuthorCredit) {
+          doc.text(authorName, pageW - margin, pageH - 5.5, { align: 'right' });
+        }
       }
 
       doc.save(fileName);
@@ -770,11 +869,15 @@ export const FestivalDirectoryView: React.FC<FestivalDirectoryViewProps> = ({
                 className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-amber-200 font-semibold focus:outline-none focus:border-amber-500 cursor-pointer"
                 title="Select Samvatsara Year"
               >
-                {samvatsaraYearOptions.map((yr) => (
-                  <option key={yr} value={yr} className="bg-slate-900">
-                    {yr}–{String(yr + 1).slice(-2)}
-                  </option>
-                ))}
+                {samvatsaraYearOptions.map((yr) => {
+                  const sIdx = (((yr - 78) + 11) % 60 + 60) % 60;
+                  const sName = localizeAstroName(SAMVATSARAS[sIdx], language);
+                  return (
+                    <option key={yr} value={yr} className="bg-slate-900">
+                      {sName}
+                    </option>
+                  );
+                })}
               </select>
             )}
 

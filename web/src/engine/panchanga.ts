@@ -297,8 +297,11 @@ export function calculatePanchanga(
   const dayOfMonth = Math.floor(degInSauraMasa) + 1;
 
   const gregYear = date.getFullYear();
-  // Chaitra Shukla Pratipada transition defines civil year changes in Chaitradi systems
-  const isPastChaitraPratipada = (baseAmavasyantaMonthIdx > 0) || 
+  // Chaitra Shukla Pratipada transition defines civil year changes in Chaitradi systems.
+  // In Jan–Apr (getMonth() < 4), Pushya/Magha/Phalguna (idx >= 9) belong to the previous year (before Ugadi).
+  const isPastChaitraPratipada =
+    date.getMonth() >= 4 ||
+    (baseAmavasyantaMonthIdx > 0 && baseAmavasyantaMonthIdx <= 3) ||
     (baseAmavasyantaMonthIdx === 0 && (tithi.paksha === 'Shukla' || monthSystem === 'purnimanta'));
 
   // Shalivahana Shaka Year (Epoch 78 CE)

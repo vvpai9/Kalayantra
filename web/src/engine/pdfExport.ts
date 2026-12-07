@@ -1,8 +1,8 @@
 import { jsPDF } from 'jspdf';
-import { PanchangaDay, Language } from '../types/kalayantra';
+import { PanchangaDay, Language, KundaliChartData, CityInfo, AyanamshaMode, ChartStyle, DivisionalChartId } from '../types/kalayantra';
 import { formatCityTime, calculateGrahaSiderealPositions, formatDegree } from './astronomy';
 import { calculateMuhurtas, calculateChoghadiyas } from './muhurta';
-import { GRAHAS, RASHIS } from './kosha';
+import { GRAHAS, NAKSHATRAS, RASHIS } from './kosha';
 
 /**
  * Safely transliterates / cleans strings for standard PDF core fonts (Helvetica / Times)
@@ -775,6 +775,221 @@ export function downloadPanchangaPDF(
 ): string {
   const doc = generatePanchangaPDF({ panchanga, language, ...options });
   const filename = `Kalayantra_Panchanga_${panchanga.dateStr.replace(/[^0-9-]/g, '_')}_${sanitizeForPdf(panchanga.city.name).replace(/\s+/g, '_')}.pdf`;
+  doc.save(filename);
+  return filename;
+}
+
+export interface ExportKundaliPdfOptions {
+  chartData: KundaliChartData;
+  birthDateTime: Date;
+  city: CityInfo;
+  ayanamsha: AyanamshaMode;
+  chartStyle: ChartStyle;
+  varga: DivisionalChartId;
+  profileName?: string;
+}
+
+export function generateKundaliPDF(options: ExportKundaliPdfOptions): jsPDF {
+  const { chartData, birthDateTime, city, ayanamsha, chartStyle, varga, profileName } = options;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const pageW = doc.internal.pageSize.getWidth();
+  const margin = 12;
+  const usableW = pageW - margin * 2;
+  let y = 14;
+
+  // Header
+  doc.setFillColor(30, 41, 59);
+  doc.rect(margin, y, usableW, 18, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  const title = profileName
+    ? `Kalayantra Kundali — ${sanitizeForPdf(profileName)} (${varga})`
+    : `Kalayantra Vedic Kundali (${varga})`;
+  doc.text(title, margin + 4, y + 7);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(203, 213, 225);
+  const dtStr = `${birthDateTime.toLocaleDateString('en-GB')} ${birthDateTime.toLocaleTimeString('en-GB', { hour12: false })}`;
+  doc.text(
+    `Birth: ${dtStr}  |  Place: ${sanitizeForPdf(city.name)} (${city.lat.toFixed(2)}N, ${city.lon.toFixed(2)}E)  |  Ayanamsa: ${ayanamsha.toUpperCase()}`,
+    margin + 4,
+    y + 13.5
+  );
+  y += 22;
+
+  // Summary strip
+  const moonG = chartData.grahas.find((g) => g.id === 1);
+  const sunG = chartData.grahas.find((g) => g.id === 0);
+  const lagnaRashi = RASHIS[chartData.lagnaRashiIdx]?.en || '';
+  const moonRashi = moonG ? RASHIS[moonG.rashiIdx]?.en || '' : '';
+  const moonNak = moonG ? NAKSHATRAS[moonG.nakshatraIdx]?.en || '' : '';
+  const sunRashi = sunG ? RASHIS[sunG.rashiIdx]?.en || '' : '';
+
+  doc.setFillColor(248, 250, 252);
+  doc.setDrawColor(203, 213, 225);
+  doc.rect(margin, y, usableW, 11, 'FD');
+  doc.setTextColor(15, 23, 42);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.text(
+    `Lagna: ${lagnaRashi} (${(chartData.lagnaLongitude % 30).toFixed(2)} deg)   |   Janma Rashi: ${moonRashi}   |   Nakshatra: ${moonNak}${moonG ? ` (Pada ${moonG.pada})` : ''}   |   Surya: ${sunRashi}`,
+    margin + 3,
+    y + 6.8
+  );
+  y += 15;
+
+  // Vector Chart Box (76x76 mm centered)
+  const boxSize = 76;
+  const cx = (pageW - boxSize) / 2;
+  const cy = y;
+  doc.setDrawColor(30, 41, 59);
+  doc.setLineWidth(0.45);
+  doc.rect(cx, cy, boxSize, boxSize, 'S');
+
+  const abbr = (id: number, name: string, retro?: boolean) => {
+    const m: Record<number, string> = { 0: 'Su', 1: 'Ch', 2: 'Ma', 3: 'Bu', 4: 'Gu', 5: 'Sk', 6: 'Sa', 7: 'Ra', 8: 'Ke' };
+    return (m[id] || name.slice(0, 2)) + (retro ? '(R)' : '');
+  };
+
+  if (chartStyle === 'south') {
+    // 4x4 grid with center 2x2 open
+    const cell = boxSize / 4;
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        if ((r === 1 || r === 2) && (c === 1 || c === 2)) continue;
+        doc.rect(cx + c * cell, cy + r * cell, cell, cell, 'S');
+      }
+    }
+    const southSignPos: Record<number, [number, number]> = {
+      11: [0, 0], 0: [0, 1], 1: [0, 2], 2: [0, 3],
+      10: [1, 0], 3: [1, 3],
+      9: [2, 0], 4: [2, 3],
+      8: [3, 0], 7: [3, 1], 6: [3, 2], 5: [3, 3],
+    };
+    for (let s = 0; s < 12; s++) {
+      const [r, c] = southSignPos[s];
+      const sx = cx + c * cell;
+      const sy = cy + r * cell;
+      const items: string[] = [];
+      if (s === chartData.lagnaRashiIdx) items.push('Asc');
+      chartData.grahas.filter((g) => g.rashiIdx === s).forEach((g) => items.push(abbr(g.id, g.name, g.isRetrograde)));
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(6.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text(RASHIS[s].en.slice(0, 3), sx + 1.5, sy + 4);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(15, 23, 42);
+      const lines = doc.splitTextToSize(items.join(' '), cell - 3);
+      doc.text(lines, sx + 1.5, sy + 9);
+    }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.text(`${varga} (South)`, cx + boxSize / 2, cy + boxSize / 2 + 1, { align: 'center' });
+  } else {
+    // North Indian diamond chart
+    doc.line(cx, cy, cx + boxSize, cy + boxSize);
+    doc.line(cx + boxSize, cy, cx, cy + boxSize);
+    doc.line(cx + boxSize / 2, cy, cx, cy + boxSize / 2);
+    doc.line(cx, cy + boxSize / 2, cx + boxSize / 2, cy + boxSize);
+    doc.line(cx + boxSize / 2, cy + boxSize, cx + boxSize, cy + boxSize / 2);
+    doc.line(cx + boxSize, cy + boxSize / 2, cx + boxSize / 2, cy);
+
+    const houseCenters: [number, number][] = [
+      [0.5, 0.23], [0.25, 0.11], [0.11, 0.25], [0.23, 0.5],
+      [0.11, 0.75], [0.25, 0.89], [0.5, 0.77], [0.75, 0.89],
+      [0.89, 0.75], [0.77, 0.5], [0.89, 0.25], [0.75, 0.11],
+    ];
+    for (let h = 1; h <= 12; h++) {
+      const rIdx = (chartData.lagnaRashiIdx + h - 1) % 12;
+      const [px, py] = houseCenters[h - 1];
+      const hx = cx + px * boxSize;
+      const hy = cy + py * boxSize;
+      const items = chartData.grahas
+        .filter((g) => ((g.rashiIdx - chartData.lagnaRashiIdx + 12) % 12) + 1 === h)
+        .map((g) => abbr(g.id, g.name, g.isRetrograde));
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(6.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text(String(rIdx + 1), hx, hy - 2.5, { align: 'center' });
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7);
+      doc.setTextColor(15, 23, 42);
+      if (items.length > 0) {
+        const lines = doc.splitTextToSize(items.join(' '), 16);
+        doc.text(lines, hx, hy + 2, { align: 'center' });
+      }
+    }
+  }
+
+  y += boxSize + 10;
+
+  // Planetary Positions Table
+  const cols = [
+    { label: 'Graha', w: 32 },
+    { label: 'Rashi', w: 32 },
+    { label: 'Degree', w: 24 },
+    { label: 'Nakshatra (Pada)', w: 46 },
+    { label: 'Bhava', w: 16 },
+    { label: 'Status', w: usableW - 150 },
+  ];
+
+  doc.setFillColor(30, 41, 59);
+  doc.rect(margin, y, usableW, 7, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  let x = margin;
+  for (const col of cols) {
+    doc.text(col.label, x + 2, y + 4.8);
+    x += col.w;
+  }
+  y += 7;
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(15, 23, 42);
+  chartData.grahas.forEach((g, idx) => {
+    const rowH = 6.5;
+    if (idx % 2 === 1) {
+      doc.setFillColor(248, 250, 252);
+      doc.rect(margin, y, usableW, rowH, 'F');
+    }
+    const bhava = ((g.rashiIdx - chartData.lagnaRashiIdx + 12) % 12) + 1;
+    const statusParts: string[] = [];
+    if (g.isRetrograde) statusParts.push('Retrograde');
+    if (g.isCombust) statusParts.push('Combust');
+    if (g.dignity && g.dignity !== 'Neutral') statusParts.push(g.dignity);
+    const cells = [
+      g.name,
+      RASHIS[g.rashiIdx]?.en || '',
+      `${(g.longitude % 30).toFixed(2)} deg`,
+      `${NAKSHATRAS[g.nakshatraIdx]?.en || ''} (${g.pada})`,
+      String(bhava),
+      statusParts.join(', ') || '-',
+    ];
+    doc.setDrawColor(203, 213, 225);
+    doc.setLineWidth(0.2);
+    let cxCol = margin;
+    for (let i = 0; i < cols.length; i++) {
+      doc.rect(cxCol, y, cols[i].w, rowH, 'S');
+      doc.text(cells[i], cxCol + 2, y + 4.4);
+      cxCol += cols[i].w;
+    }
+    y += rowH;
+  });
+
+  doc.setFontSize(7.5);
+  doc.setTextColor(100, 116, 139);
+  doc.text('Generated by Kalayantra  •  Vedic Kundali Report', margin, 288);
+  return doc;
+}
+
+export function downloadKundaliPDF(options: ExportKundaliPdfOptions): string {
+  const doc = generateKundaliPDF(options);
+  const dtSlug = options.birthDateTime.toISOString().slice(0, 10);
+  const filename = `Kalayantra_Kundali_${options.varga}_${dtSlug}_${sanitizeForPdf(options.city.name).replace(/\s+/g, '_')}.pdf`;
   doc.save(filename);
   return filename;
 }

@@ -518,7 +518,7 @@ def calculate_panchanga(year: int, month: int, day: int, tz: float,
 
     # --- Vaara ---
     date_obj = _dt.date(year, month, day)
-    vaara_idx = date_obj.weekday()  # Monday=0
+    vaara_idx = (date_obj.weekday() + 1) % 7  # Sunday=0
     vaara_name = KalaKosha.VAARAS[lang][vaara_idx]
 
     # --- Ritu / Ayana ---
@@ -943,6 +943,8 @@ def calculate_panchanga(year: int, month: int, day: int, tz: float,
         "moonrise_jd": moonrise_jd,
         "moonset_jd": moonset_jd,
         "tomorrow_sunrise_jd": tomorrow_sunrise,
+        "tithi_end_jd": tithi_end_jd,
+        "nak_end_jd": nak_end_jd,
         "jd_calc": jd_calc,
         "jd_ut_start": jd_ut_start,
         "is_adhika": is_adhika,
@@ -1003,7 +1005,7 @@ def calculate_dina_horas(year: int, month: int, day: int, tz: float,
     tomorrow_sunrise = _tsr[1][0] if isinstance(_tsr, tuple) and isinstance(_tsr[1], tuple) else (_tsr[0] if isinstance(_tsr, tuple) else _tsr)
 
     date_obj = _dt.date(year, month, day)
-    vaara_idx = date_obj.weekday()
+    vaara_idx = (date_obj.weekday() + 1) % 7
 
     day_dur = (sunset_jd - sunrise_jd) * 24.0 * 60.0
     night_dur = (tomorrow_sunrise - sunset_jd) * 24.0 * 60.0
@@ -1079,14 +1081,14 @@ def calculate_muhurtas(year: int, month: int, day: int, tz: float,
     tomorrow_sunrise = _tsr[1][0] if isinstance(_tsr, tuple) and isinstance(_tsr[1], tuple) else (_tsr[0] if isinstance(_tsr, tuple) else _tsr)
 
     date_obj = _dt.date(year, month, day)
-    vaara_idx = date_obj.weekday()
+    vaara_idx = (date_obj.weekday() + 1) % 7
 
     day_dur = (sunset_jd - sunrise_jd) * 24.0 * 60.0
     night_dur = (tomorrow_sunrise - sunset_jd) * 24.0 * 60.0
 
-    rahu_parts = {0: 2, 1: 7, 2: 5, 3: 6, 4: 4, 5: 3, 6: 8}
-    yama_parts = {0: 4, 1: 3, 2: 2, 3: 1, 4: 7, 5: 6, 6: 5}
-    gulika_parts = {0: 6, 1: 5, 2: 4, 3: 3, 4: 2, 5: 1, 6: 7}
+    rahu_parts = {0: 8, 1: 2, 2: 7, 3: 5, 4: 6, 5: 4, 6: 3}
+    yama_parts = {0: 5, 1: 4, 2: 3, 3: 2, 4: 1, 5: 7, 6: 6}
+    gulika_parts = {0: 7, 1: 6, 2: 5, 3: 4, 4: 3, 5: 2, 6: 1}
 
     def window(part_num, day_dur_min):
         start_min = (part_num - 1) * day_dur_min / 8.0
@@ -2951,8 +2953,8 @@ def build_agnivasa_table(lang: str = "en") -> dict:
     """Build the complete 30-Tithi × 7-Vaara Agnivasa lookup table (Sun=1 .. Sat=7)."""
     if lang not in KalaKosha.TITHIS:
         lang = "en"
-    # KalaKosha.VAARAS is Mon=0..Sun=6; order columns Sun=1 (idx 6), Mon=2 (0), ..., Sat=7 (5)
-    sun_first_order = [6, 0, 1, 2, 3, 4, 5]
+    # KalaKosha.VAARAS is Sun=0..Sat=6; order columns Sun=1 (idx 0), Mon=2 (1), ..., Sat=7 (6)
+    sun_first_order = [0, 1, 2, 3, 4, 5, 6]
     vaaras = [
         {"vaara_idx": v, "vaara_num": i + 1, "name": KalaKosha.VAARAS[lang][v]}
         for i, v in enumerate(sun_first_order)

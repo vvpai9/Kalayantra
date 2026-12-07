@@ -7,7 +7,7 @@
 ## Key Features
 
 ### 1. Core Panchanga & Live Vedic Timekeeping
-- **Five Limbs (Panchanga)**: Tithi (with 3-limb **Kshaya** & **Vriddhi** detection and exact transition times), Nakshatra & live **Pada (1–4)**, Yoga, Karana, and Vaara.
+- **Five Limbs (Panchanga)**: Tithi (with 3-limb **Kshaya** & **Vriddhi** detection and exact transition times), Nakshatra & live **Pada (1–4)**, Yoga, Karana, and Vaara (standardized Sunday = 0 .. Saturday = 6).
 - **Auto-Advancing Live Elements & Proportional Progress Bars**: Each element fills strictly proportional to its elapsed life (`0–100%`) and automatically advances to the next limb once completed while displaying the exact transition (`From → To`).
 - **Live Vedic Clock**: Real-time ticking **Ghadi : Vipal : Tatpara** and Prahara anchored to local sunrise and sunset.
 - **Default Settings**: **B.V. Raman Ayanamsa**, **Shalivahana Shaka (Amavasyanta)**, and **Ujjain** (`23.1765°N, 75.7885°E`, IST `+05:30`).
@@ -22,19 +22,21 @@
   - **Festivals** (`common_festivals`) and **Events** (`common_events`) — separated into distinct lists, both enabled by default — alongside **Vratas** (`common_vratas`), **Sankrantis** (`common_sankrantis`), and **Yogas & Anadhyayana** (`common_yogas` — Amritasiddhi Yoga & Anadhyayana).
   - User lists stored locally in the OS config directory (never committed to Git): **My Custom Tithis** (`custom`), **Family Functions** (`family`), and **Math / Tradition** lists (with dynamic local sub-list metadata via `_meta.json`).
   - Automatic cross-list deduplication in Calendar View (common list takes precedence), while per-list views and PDF/Excel exports include every event in the selected list.
-  - **18-Ghadi Shraddha Rule**, Adhika Masa guard, and custom observance rules (Monday-to-Tuesday Sankranti/fixed-date shifts and Saura-Lunar matching).
-- **Chronological Directory & Samvatsara Export**: Browse upcoming Festivals, Events, Vratas & Sankrantis starting **From Today** or **Samvatsara (Ugadi)** with multi-select list filtering and one-click **Samvatsara PDF** & **Excel / CSV** export (with export language selection).
+  - **18-Ghadi Shraddha Rule**, Adhika Masa guard, Vriddhi/Kshaya single-row conflict resolution, and custom observance rules (Monday-to-Tuesday shifts, Saura-Lunar, and Masa-Nakshatra matching).
+- **Chronological Directory & Samvatsara Export**: Browse upcoming Festivals, Events, Vratas & Sankrantis starting **From Today** or **Samvatsara (Ugadi)** (selectable by Samvatsara name such as *Parabhava*, *Plavanga*, etc.) with multi-select list filtering and one-click **Samvatsara PDF** & **Excel / CSV** export (with conditional conflict `*` markers & legend).
 - **Desktop & Phone Push Notifications**: Native desktop alerts (`notify-send` / D-Bus on Linux, `osascript` on macOS, PowerShell Toast on Windows) plus KDE Connect / `ntfy` phone push.
 
-### 3. Agnikarya / Homa / Yagna Muhurta Selector
-- **Tarabala Chakra** (9×3 Paryaya matrix), **Chandrabala** (with Chandrashtama detection), and **Agnivasa**.
+### 3. Muhurta Selector (General, Vivaha, Upanayana & Griha Pravesha)
+- **General (Agnikarya / Homa)**: **Tarabala Chakra** (9×3 Paryaya matrix), **Chandrabala** (with Chandrashtama detection), **Agnivasa**, and Rikta/Ekadashi/Amavasya/Bhadra cautions.
+- **Vivaha, Upanayana & Griha Pravesha**: Event-specific Masa/Vaara/Tithi/Nakshatra rules, **Gurubala** (Jupiter transit house evaluation), Chaturmasya & Uttarayana/Dakshinayana checks, **Vara & Vadhu** dual-chart compatibility for Vivaha, and **Exact Muhurta Lagna Windows** (Rashi & time).
 - Rashi-filtered Janma Nakshatra selection (prevents invalid Rashi–Nakshatra pairs).
 
 ### 4. Complete Jyotisha Kundali Suite
-- **Four Chart Styles**: **North Indian**, **South Indian**, **East Indian**, and **Rashi Chakra**.
+- **Four Chart Styles**: **North Indian**, **South Indian**, **East Indian**, and **Rashi Chakra**, plus one-click **Kundali PDF Export**.
 - **Four D1 Lagna Modes**: Lagna (Ascendant), Chandra Lagna, Shukra Lagna, and Surya Lagna, plus 14 Divisional Vargas (`D1–D60`).
 - **Planets & Points**: 9 Navagrahas, outer planets, and 5 Upagrahas.
 - **BPHS Ch. 27 Shadbala & Bhavabala**: Full 6-fold planetary strength (with horizontal bar chart, minimum threshold markers, Ratio, Ishta & Kashta Phala) and 12-house Bhavabala (with vertical column chart & rankings).
+- **Ashtakavarga**: Complete **Bhinnashtakavarga (BAV)** 7×12 matrix and **Sarvashtakavarga (SAV)** house totals (337 bindus).
 - **Embedded Vimshottari Dasha & Gochara**: Complete Mahadasha/Antardasha/Pratyantardasha tree, planetary transits, **Sade Sati period timeline**, and **Today's Tarabala & Chandrabala**.
 - **Ashtakoota (Guna Milan)**, **KalaBodha & Medha** (Reasoning Graph), and **KalaVidya** (Beginner-friendly Brief & Detailed Vedic astronomy guide).
 

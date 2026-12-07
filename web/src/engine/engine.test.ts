@@ -22,6 +22,7 @@ import { calculateAshtakoota } from './ashtakoota';
 import { analyzeChart } from './bodha';
 import { searchVidya } from './vidya';
 import { generatePanchangaPDF, sanitizeForPdf } from './pdfExport';
+import { calculateAshtakavarga } from './ashtakavarga';
 import { 
   saveBookmark, 
   getAllBookmarks, 
@@ -425,5 +426,23 @@ test('astronomy: formatDateDDMMYYYY format verification', () => {
 
   const d2 = new Date(1947, 7, 15);
   assert.equal(formatDateDDMMYYYY(d2), '15/08/1947');
+});
+
+test('panchanga: Samvatsara stays Parabhava in Feb 2027 before Ugadi and transitions to Plavanga after Ugadi', () => {
+  const preUgadi = calculatePanchanga(new Date(2027, 1, 15, 12, 0, 0), DEFAULT_CITY, 'udaya', 'raman', 'amavasyanta', 'shaka_samvat');
+  assert.equal(preUgadi.years.shaka, 1948);
+  assert.equal(preUgadi.years.samvatsara, 'Parabhava');
+
+  const postUgadi = calculatePanchanga(new Date(2027, 3, 15, 12, 0, 0), DEFAULT_CITY, 'udaya', 'raman', 'amavasyanta', 'shaka_samvat');
+  assert.equal(postUgadi.years.shaka, 1949);
+  assert.equal(postUgadi.years.samvatsara, 'Plavanga');
+});
+
+test('ashtakavarga: Bhinnashtakavarga totals and Sarvashtakavarga total == 337', () => {
+  const chart = calculateKundali(new Date(1990, 5, 15, 10, 30, 0), DEFAULT_CITY, 'D1', 'lahiri');
+  const av = calculateAshtakavarga(chart);
+  assert.equal(av.savTotal, 337);
+  assert.deepEqual(av.bav.map((b) => b.total), [48, 49, 39, 54, 56, 52, 39]);
+  assert.equal(av.rashiSummaries.length, 12);
 });
 

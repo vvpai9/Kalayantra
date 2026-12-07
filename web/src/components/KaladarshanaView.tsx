@@ -14,7 +14,7 @@ import { calculatePanchanga } from '../engine/panchanga';
 import { formatCityTime, formatDateFull, formatDateShort, getSunMoonSidereal } from '../engine/astronomy';
 import { NAKSHATRAS } from '../engine/kosha';
 import { BackendFestivalItem, fetchRangeFestivals, toDateKey } from '../engine/backendApi';
-import { getUiStrings, localizeAstroName } from '../engine/i18n';
+import { getUiStrings, localizeAstroName, tr } from '../engine/i18n';
 
 interface KaladarshanaViewProps {
   currentDate: Date;
@@ -79,8 +79,10 @@ export const KaladarshanaView: React.FC<KaladarshanaViewProps> = ({
     if (calendarSystem === 'saura') {
       // 1. Saura (Solar Calendar): Month runs while Sun is in anchor's Saura Masa
       const targetSauraIdx = anchorPanchanga.solar.sauraMasaIdx;
-      title = `${anchorPanchanga.solar.sauraMasa}`;
-      sub = `Saura Calendar • Śaka ${anchorPanchanga.years.shaka} (${anchorPanchanga.years.samvatsara} Saṃvatsara)`;
+      title = `${localizeAstroName(anchorPanchanga.solar.sauraMasa, language)}`;
+      sub = language === 'iast'
+        ? `Saura Calendar • Śaka ${anchorPanchanga.years.shaka} (${anchorPanchanga.years.samvatsara} Saṃvatsara)`
+        : `${tr('Saura Calendar', language)} • ${ui.panchanga.shakaYear} ${anchorPanchanga.years.shaka} (${localizeAstroName(anchorPanchanga.years.samvatsara, language)} ${tr('Samvatsara', language)})`;
 
       // Step backward to find the 1st day of this Saura month
       let firstDate = new Date(anchorDate);
@@ -112,8 +114,10 @@ export const KaladarshanaView: React.FC<KaladarshanaViewProps> = ({
     } else if (monthSystem === 'purnimanta') {
       // 2. Purnimanta: Month runs Krishna Pratipada to Shukla Purnima
       const targetMonthIdx = anchorPanchanga.lunarMonthIdx;
-      title = `${anchorPanchanga.lunarMonth} Māsa`;
-      sub = `Pūrṇimānta • Vikram Saṃvat ${anchorPanchanga.years.vikram} (${anchorPanchanga.years.samvatsara} Saṃvatsara)`;
+      title = `${localizeAstroName(anchorPanchanga.lunarMonth, language)} ${tr('Masa', language)}`;
+      sub = language === 'iast'
+        ? `Pūrṇimānta • Vikram Saṃvat ${anchorPanchanga.years.vikram} (${anchorPanchanga.years.samvatsara} Saṃvatsara)`
+        : `Purnimanta • ${ui.panchanga.vikramYear} ${anchorPanchanga.years.vikram} (${localizeAstroName(anchorPanchanga.years.samvatsara, language)} ${tr('Samvatsara', language)})`;
 
       // Step backward to find start of this Purnimanta month
       let firstDate = new Date(anchorDate);
@@ -145,13 +149,15 @@ export const KaladarshanaView: React.FC<KaladarshanaViewProps> = ({
     } else {
       // 3. Amavasyanta (Default Lunar): Month runs Shukla Pratipada to Krishna Amavasya
       const targetMonthIdx = anchorPanchanga.lunarMonthIdx;
-      title = `${anchorPanchanga.lunarMonth} Māsa`;
-      const yearStr = calendarSystem === 'vikram_samvat' 
-        ? `Vikram Saṃvat ${anchorPanchanga.years.vikram}` 
+      title = `${localizeAstroName(anchorPanchanga.lunarMonth, language)} ${tr('Masa', language)}`;
+      const yearStr = calendarSystem === 'vikram_samvat'
+        ? `${ui.panchanga.vikramYear} ${anchorPanchanga.years.vikram}`
         : calendarSystem === 'vikram_kartak'
-        ? `Vikram Kārtak ${anchorPanchanga.years.vikramKartak}`
-        : `Śaka ${anchorPanchanga.years.shaka}`;
-      sub = `Amāvāsyānta • ${yearStr} (${anchorPanchanga.years.samvatsara} Saṃvatsara)`;
+        ? `Vikram Kartak ${anchorPanchanga.years.vikramKartak}`
+        : `${ui.panchanga.shakaYear} ${anchorPanchanga.years.shaka}`;
+      sub = language === 'iast'
+        ? `Amāvāsyānta • ${yearStr} (${anchorPanchanga.years.samvatsara} Saṃvatsara)`
+        : `Amavasyanta • ${yearStr} (${localizeAstroName(anchorPanchanga.years.samvatsara, language)} ${tr('Samvatsara', language)})`;
 
       // Step backward to find Shukla Pratipada of this lunar month
       let firstDate = new Date(anchorDate);
@@ -301,23 +307,23 @@ export const KaladarshanaView: React.FC<KaladarshanaViewProps> = ({
         <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
           <span className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block" />
-            Ekādaśī
+            {localizeAstroName('Ekadashi', language)}
           </span>
           <span className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block" />
-            Saṅkrānti
+            {localizeAstroName('Sankranti', language)}
           </span>
           <span className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block" />
-            Saṅkaṣṭī
+            {localizeAstroName('Sankashti', language)}
           </span>
           <span className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block" />
-            Pūrṇimā
+            {localizeAstroName('Purnima', language)}
           </span>
           <span className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block" />
-            Amāvāsyā
+            {localizeAstroName('Amavasya', language)}
           </span>
           <span className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
@@ -605,7 +611,6 @@ export const KaladarshanaView: React.FC<KaladarshanaViewProps> = ({
                     const { moonLon } = getSunMoonSidereal(refInstant, ayanamsha);
                     const span = 360.0 / 27.0;
                     const liveNakIdx = Math.floor(moonLon / span) % 27;
-                    const livePada = Math.min(4, Math.floor(Math.max(0, moonLon - liveNakIdx * span) / (span / 4.0)) + 1);
                     const liveNakName = NAKSHATRAS[liveNakIdx].en;
                     const transitioned = isTodayInspected && liveNakIdx !== inspectedPanchanga.nakshatra.idx;
                     return (
@@ -614,12 +619,12 @@ export const KaladarshanaView: React.FC<KaladarshanaViewProps> = ({
                           <span className="text-slate-400">{ui.panchanga.nakshatra}:</span>
                           <span className="text-slate-100 font-medium text-right">
                             {transitioned
-                              ? `${localizeAstroName(inspectedPanchanga.nakshatra.name, language)} → ${localizeAstroName(liveNakName, language)} (${ui.panchanga.pada} ${livePada})`
-                              : `${localizeAstroName(liveNakName, language)} (${ui.panchanga.pada} ${livePada})`}
+                              ? `${localizeAstroName(inspectedPanchanga.nakshatra.name, language)} → ${localizeAstroName(liveNakName, language)}`
+                              : `${localizeAstroName(liveNakName, language)}`}
                           </span>
                         </div>
                         <div className="flex justify-between text-[11px] text-slate-400 mt-0.5">
-                          <span>{transitioned ? `${localizeAstroName(inspectedPanchanga.nakshatra.name, language)} ${ui.panchanga.ends}:` : `${ui.panchanga.ends}:`}</span>
+                          <span>{`${localizeAstroName(inspectedPanchanga.nakshatra.name, language)} ${ui.panchanga.ends}:`}</span>
                           <span className="text-blue-300 font-mono">{formatCityTime(inspectedPanchanga.nakshatra.endTime, city.tz, false)}</span>
                         </div>
                       </>

@@ -150,8 +150,14 @@ const DEVA_TO_KANNADA: Record<string, string> = {
 
 export function devaToKannada(text: string): string {
   if (!text) return '';
+  const normalized = text
+    .replace(/\u0919\u094D(?=[\u0915-\u0918])/g, '\u0902')
+    .replace(/\u091E\u094D(?=[\u091A-\u091D])/g, '\u0902')
+    .replace(/\u0923\u094D(?=[\u091F-\u0922])/g, '\u0902')
+    .replace(/\u0928\u094D(?=[\u0924-\u0927])/g, '\u0902')
+    .replace(/\u092E\u094D(?=[\u092A-\u092D])/g, '\u0902');
   let out = '';
-  for (const ch of text) {
+  for (const ch of normalized) {
     out += ch in DEVA_TO_KANNADA ? DEVA_TO_KANNADA[ch] : ch;
   }
   return out;
@@ -173,7 +179,7 @@ const EN: UiStrings = {
     panchanga: 'Panchanga',
     kaladarshana: 'Kaladarshana',
     muhurta: 'Hora & Muhurta',
-    agnikarya: 'Agnikarya / Homa',
+    agnikarya: 'Muhurta Selector',
     kundali: 'Kundali & Vargas',
     dasha: 'Vimshottari Dasha',
     gochara: 'Gochara (Transits)',
@@ -291,7 +297,7 @@ const IAST: UiStrings = {
     panchanga: 'Pañcāṅga',
     kaladarshana: 'Kāladarśana',
     muhurta: 'Horā & Muhūrta',
-    agnikarya: 'Agnikārya / Homa',
+    agnikarya: 'Muhūrta Cayanakartā',
     kundali: 'Kuṇḍalī & Vargas',
     dasha: 'Viṃśottarī Daśā',
     gochara: 'Gocara',
@@ -409,7 +415,7 @@ const DEVANAGARI: UiStrings = {
     panchanga: 'पञ्चाङ्ग',
     kaladarshana: 'कालदर्शन',
     muhurta: 'होरा एवं मुहूर्त',
-    agnikarya: 'अग्निकार्य / होम',
+    agnikarya: 'मुहूर्त चयनकर्ता',
     kundali: 'कुण्डली एवं वर्ग',
     dasha: 'विंशोत्तरी दशा',
     gochara: 'गोचर',
@@ -527,7 +533,7 @@ const KANNADA: UiStrings = {
     panchanga: 'ಪಂಚಾಂಗ',
     kaladarshana: 'ಕಾಲದರ್ಶನ',
     muhurta: 'ಹೋರಾ ಮತ್ತು ಮುಹೂರ್ತ',
-    agnikarya: 'ಅಗ್ನಿಕಾರ್ಯ / ಹೋಮ',
+    agnikarya: 'ಮುಹೂರ್ತ ಆಯ್ಕೆಗಾರ',
     kundali: 'ಕುಂಡಲಿ ಮತ್ತು ವರ್ಗಗಳು',
     dasha: 'ವಿಂಶೋತ್ತರಿ ದಶಾ',
     gochara: 'ಗೋಚಾರ',
@@ -750,7 +756,10 @@ const PHRASE_DICT: Record<string, { iast: string; devanagari: string; kannada?: 
   'Suitable': { iast: 'Upayukta', devanagari: 'उपयुक्त', kannada: 'ಸೂಕ್ತ' },
   'Unsuitable': { iast: 'Anupayukta', devanagari: 'अनुपयुक्त', kannada: 'ಅಸೂಕ್ತ' },
 
-  // Agnikarya / Homa
+  // Muhurta Selector
+  'Muhurta Selector': { iast: 'Muhūrta Cayanakartā', devanagari: 'मुहूर्त चयनकर्ता', kannada: 'ಮುಹೂರ್ತ ಆಯ್ಕೆಗಾರ' },
+  'Event Type': { iast: 'Kāryakrama Prakāra', devanagari: 'कार्यक्रम प्रकार', kannada: 'ಕಾರ್ಯಕ್ರಮದ ಪ್ರಕಾರ' },
+  'Gurubala': { iast: 'Gurubala', devanagari: 'गुरुबल', kannada: 'ಗುರುಬಲ' },
   'Agnikarya / Homa Muhurta': { iast: 'Agnikārya / Homa Muhūrta', devanagari: 'अग्निकार्य / होम मुहूर्त', kannada: 'ಅಗ್ನಿಕಾರ್ಯ / ಹೋಮ ಮುಹೂರ್ತ' },
   'Yagna / Homa / Agnikarya Muhurta Selector': { iast: 'Yajña / Homa / Agnikārya Muhūrta', devanagari: 'यज्ञ / होम / अग्निकार्य मुहूर्त चयनकर्ता', kannada: 'ಯಜ್ಞ / ಹೋಮ / ಅಗ್ನಿಕಾರ್ಯ ಮುಹೂರ್ತ' },
   'Janma Rashi': { iast: 'Janma Rāśi', devanagari: 'जन्म राशि', kannada: 'ಜನ್ಮ ರಾಶಿ' },
@@ -880,5 +889,115 @@ export function tr(text: string | undefined, lang: Language): string {
   const astro = localizeAstroName(trimmed, lang);
   if (astro !== trimmed) return astro;
   return text;
+}
+
+const CITY_DICT: Record<string, { devanagari: string; kannada: string }> = {
+  'hubballi': { devanagari: 'हुब्बल्ली', kannada: 'ಹುಬ್ಬಳ್ಳಿ' },
+  'hubli': { devanagari: 'हुबली', kannada: 'ಹುಬ್ಬಳ್ಳಿ' },
+  'bengaluru': { devanagari: 'बेंगलुरु', kannada: 'ಬೆಂಗಳೂರು' },
+  'bangalore': { devanagari: 'बेंगलुरु', kannada: 'ಬೆಂಗಳೂರು' },
+  'mumbai': { devanagari: 'मुंबई', kannada: 'ಮುಂಬೈ' },
+  'ujjain': { devanagari: 'उज्जैन', kannada: 'ಉಜ್ಜಯಿನಿ' },
+  'new delhi': { devanagari: 'नई दिल्ली', kannada: 'ನವದೆಹಲಿ' },
+  'delhi': { devanagari: 'दिल्ली', kannada: 'ದೆಹಲಿ' },
+  'chennai': { devanagari: 'चेन्नई', kannada: 'ಚೆನ್ನೈ' },
+  'kolkata': { devanagari: 'कोलकाता', kannada: 'ಕೋಲ್ಕತ್ತಾ' },
+  'hyderabad': { devanagari: 'हैदराबाद', kannada: 'ಹೈದರಾಬಾದ್' },
+  'pune': { devanagari: 'पुणे', kannada: 'ಪುಣೆ' },
+  'padukuli': { devanagari: 'पडुकुली', kannada: 'ಪಡುಕುಳಿ' },
+  'marcel': { devanagari: 'माशेल', kannada: 'ಮಾಶೇಲ್' },
+  'mashel': { devanagari: 'माशेल', kannada: 'ಮಾಶೇಲ್' },
+  'gokarna': { devanagari: 'गोकर्ण', kannada: 'ಗೋಕರ್ಣ' },
+  'udupi': { devanagari: 'उडुपी', kannada: 'ಉಡುಪಿ' },
+  'mangaluru': { devanagari: 'मंगलुरु', kannada: 'ಮಂಗಳೂರು' },
+  'mysuru': { devanagari: 'मैसूरु', kannada: 'ಮೈಸೂರು' },
+  'dharwad': { devanagari: 'धारवाड़', kannada: 'ಧಾರವಾಡ' },
+  'belagavi': { devanagari: 'बेलगावी', kannada: 'ಬೆಳಗಾವಿ' },
+  'karwar': { devanagari: 'कारवार', kannada: 'ಕಾರವಾರ' },
+  'honnavar': { devanagari: 'होन्नावर', kannada: 'ಹೊನ್ನಾವರ' },
+  'bhatkal': { devanagari: 'भटकल', kannada: 'ಭಟ್ಕಳ' },
+  'kumta': { devanagari: 'कुमटा', kannada: 'ಕುಮಟಾ' },
+  'sirsi': { devanagari: 'सिरसी', kannada: 'ಶಿರಸಿ' },
+  'panaji': { devanagari: 'पणजी', kannada: 'ಪಣಜಿ' },
+  'panjim': { devanagari: 'पणजी', kannada: 'ಪಣಜಿ' },
+  'margao': { devanagari: 'मडगाँव', kannada: 'ಮಡಗಾಂವ್' },
+  'varanasi': { devanagari: 'वाराणसी', kannada: 'ವಾರಣಾಸಿ' },
+  'jaipur': { devanagari: 'जयपुर', kannada: 'ಜೈಪುರ' },
+  'ahmedabad': { devanagari: 'अहमदाबाद', kannada: 'ಅಹಮದಾಬಾದ್' },
+};
+
+function latinToKannadaFallback(word: string): string {
+  const w = word.toLowerCase();
+  const cons: [string, string][] = [
+    ['ksh', 'ಕ್ಷ'], ['sh', 'ಶ'], ['chh', 'ಛ'], ['ch', 'ಚ'],
+    ['th', 'ಥ'], ['dh', 'ಧ'], ['bh', 'ಭ'], ['ph', 'ಫ'],
+    ['kh', 'ಖ'], ['gh', 'ಘ'], ['jh', 'ಝ'], ['ng', 'ಙ'],
+    ['k', 'ಕ'], ['g', 'ಗ'], ['c', 'ಕ'], ['j', 'ಜ'],
+    ['t', 'ತ'], ['d', 'ದ'], ['n', 'ನ'], ['p', 'ಪ'],
+    ['b', 'ಬ'], ['m', 'ಮ'], ['y', 'ಯ'], ['r', 'ರ'],
+    ['l', 'ಲ'], ['v', 'ವ'], ['w', 'ವ'], ['s', 'ಸ'], ['h', 'ಹ'],
+  ];
+  const vowelsInit: [string, string][] = [
+    ['aa', 'ಆ'], ['ee', 'ಈ'], ['oo', 'ಊ'], ['ai', 'ಐ'], ['au', 'ಔ'],
+    ['a', 'ಅ'], ['i', 'ಇ'], ['u', 'ಉ'], ['e', 'ಎ'], ['o', 'ಒ'],
+  ];
+  const matras: [string, string][] = [
+    ['aa', 'ಾ'], ['ee', 'ೀ'], ['oo', 'ೂ'], ['ai', 'ೈ'], ['au', 'ೌ'],
+    ['a', ''], ['i', 'ಿ'], ['u', 'ು'], ['e', 'ೆ'], ['o', 'ೊ'],
+  ];
+  let out = '';
+  let i = 0;
+  while (i < w.length) {
+    const ch = w[i];
+    if (ch < 'a' || ch > 'z') { out += word[i++]; continue; }
+    const mc = cons.find(([k]) => w.startsWith(k, i));
+    if (mc) {
+      i += mc[0].length;
+      const mv = matras.find(([k]) => w.startsWith(k, i));
+      if (mv) {
+        i += mv[0].length;
+        out += mc[1] + mv[1];
+      } else {
+        out += mc[1] + (i < w.length && w[i] >= 'a' && w[i] <= 'z' ? '್' : '');
+      }
+    } else {
+      const mvi = vowelsInit.find(([k]) => w.startsWith(k, i));
+      if (mvi) { i += mvi[0].length; out += mvi[1]; }
+      else { i++; }
+    }
+  }
+  return out;
+}
+
+export function localizeCityName(name: string | undefined, lang: Language): string {
+  if (!name) return '';
+  if (lang === 'en' || lang === 'iast') {
+    return name.replace(/\bMashel\b/g, 'Marcel');
+  }
+  const hit = CITY_DICT[name.trim().toLowerCase()];
+  if (hit) return hit[lang];
+  if (lang === 'kannada') {
+    if (/[\u0c80-\u0cff]/.test(name)) return name;
+    return name.split(/([A-Za-z]+)/).map((p) => (/^[A-Za-z]+$/.test(p) ? latinToKannadaFallback(p) : p)).join('');
+  }
+  return name;
+}
+
+const AYANAMSHA_DICT: Record<string, { en: string; iast: string; devanagari: string; kannada: string }> = {
+  raman: { en: 'B.V. Raman', iast: 'B.V. Raman', devanagari: 'बी.वी. रामन अयनांश', kannada: 'ಬಿ.ವಿ. ರಾಮನ್ ಅಯನಾಂಶ' },
+  lahiri: { en: 'Lahiri (Chitra Paksha)', iast: 'Lahiri (Citra Pakṣa)', devanagari: 'लहिरी (चित्रपक्ष) अयनांश', kannada: 'ಲಹಿರಿ (ಚಿತ್ರಪಕ್ಷ) ಅಯನಾಂಶ' },
+  krishnamurti: { en: 'Krishnamurti (KP)', iast: 'Kṛṣṇamūrti (KP)', devanagari: 'कृष्णमूर्ति (के.पी.) अयनांश', kannada: 'ಕೃಷ್ಣಮೂರ್ತಿ (ಕೆ.ಪಿ.) ಅಯನಾಂಶ' },
+  kp_old: { en: 'Krishnamurti (KP)', iast: 'Kṛṣṇamūrti (KP)', devanagari: 'कृष्णमूर्ति (के.पी.) अयनांश', kannada: 'ಕೃಷ್ಣಮೂರ್ತಿ (ಕೆ.ಪಿ.) ಅಯನಾಂಶ' },
+  fagan_bradley: { en: 'Fagan-Bradley', iast: 'Fagan-Bradley', devanagari: 'फ़ैगन-ब्रैडली अयनांश', kannada: 'ಫೇಗನ್-ಬ್ರಾಡ್ಲಿ ಅಯನಾಂಶ' },
+  yukteshwar: { en: 'Sri Yukteshwar', iast: 'Śrī Yukteśvara', devanagari: 'श्री युक्तेश्वर अयनांश', kannada: 'ಶ್ರೀ ಯುಕ್ತೇಶ್ವರ ಅಯನಾಂಶ' },
+  sayana: { en: 'Sayana (Tropical)', iast: 'Sāyana (Tropical)', devanagari: 'सायन (उष्णकटिबंधीय)', kannada: 'ಸಾಯನ (ಟ್ರಾಪಿಕಲ್)' },
+  tropical: { en: 'Sayana (Tropical)', iast: 'Sāyana (Tropical)', devanagari: 'सायन (उष्णकटिबंधीय)', kannada: 'ಸಾಯನ (ಟ್ರಾಪಿಕಲ್)' },
+};
+
+export function localizeAyanamshaName(mode: string | undefined, lang: Language): string {
+  const key = String(mode || 'raman').trim().toLowerCase();
+  const hit = AYANAMSHA_DICT[key];
+  if (hit) return hit[lang];
+  return String(mode || '').toUpperCase();
 }
 

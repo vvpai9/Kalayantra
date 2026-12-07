@@ -202,12 +202,12 @@ PAKSHAS = {
 }
 
 # ---------------------------------------------------------------------------
-# Vaaras — weekday names by traditional deity naming. Index 0 = Monday.
+# Vaaras — weekday names by traditional deity naming. Index 0 = Sunday.
 # ---------------------------------------------------------------------------
 VAARAS = {
-    "en": ["Indu", "Bhauma", "Saumya", "Guru", "Bhargava", "Sthira", "Bhanu"],
-    "iast": ["Indu", "Bhauma", "Saumya", "Guru", "Bhārgava", "Sthira", "Bhānu"],
-    "devanagari": ["इन्दु", "भौम", "सौम्य", "गुरु", "भार्गव", "स्थिर", "भानु"],
+    "en": ["Bhanu", "Indu", "Bhauma", "Saumya", "Guru", "Bhargava", "Sthira"],
+    "iast": ["Bhānu", "Indu", "Bhauma", "Saumya", "Guru", "Bhārgava", "Sthira"],
+    "devanagari": ["भानु", "इन्दु", "भौम", "सौम्य", "गुरु", "भार्गव", "स्थिर"],
 }
 
 # ---------------------------------------------------------------------------
@@ -239,7 +239,7 @@ KARAKA_MEANINGS = {
 #   maas      → index into MASAS (Chandra māsa that is harmful)
 #   tithis    → the three waxing tithis of the harmful group (the same three
 #               repeated +15 give the Kṛṣṇa pakṣa half)
-#   vaara     → index into VAARAS (Monday = 0 convention)
+#   vaara     → index into VAARAS (Sunday = 0 convention)
 #   nakshatra → index into NAKSHATRAS
 #   yoga      → index into YOGAS
 #   karana    → index into KARANAS
@@ -248,18 +248,18 @@ KARAKA_MEANINGS = {
 #               rashi (1 = same sign)
 # ---------------------------------------------------------------------------
 GHATA_CHAKRA = [
-    {"maas": 7,  "tithis": [1, 6, 11], "vaara": 6, "nakshatra": 9,  "yoga": 0,  "karana": 0,  "prahar": 1, "c_male": 1,  "c_female": 1},   # Mesha
-    {"maas": 8,  "tithis": [5, 10, 15], "vaara": 5, "nakshatra": 12, "yoga": 23, "karana": 7,  "prahar": 4, "c_male": 5,  "c_female": 8},   # Vrishabha
-    {"maas": 3,  "tithis": [2, 7, 12], "vaara": 0, "nakshatra": 14, "yoga": 18, "karana": 2,  "prahar": 3, "c_male": 9,  "c_female": 7},   # Mithuna
-    {"maas": 9,  "tithis": [2, 7, 12], "vaara": 2, "nakshatra": 16, "yoga": 12, "karana": 9,  "prahar": 1, "c_male": 2,  "c_female": 9},   # Karka
-    {"maas": 2,  "tithis": [3, 8, 13], "vaara": 5, "nakshatra": 18, "yoga": 7,  "karana": 0,  "prahar": 1, "c_male": 6,  "c_female": 4},   # Simha
-    {"maas": 5,  "tithis": [5, 10, 15], "vaara": 5, "nakshatra": 21, "yoga": 23, "karana": 2,  "prahar": 1, "c_male": 10, "c_female": 3},   # Kanya
-    {"maas": 10, "tithis": [4, 9, 14], "vaara": 3, "nakshatra": 23, "yoga": 23, "karana": 3,  "prahar": 4, "c_male": 3,  "c_female": 6},   # Tula
-    {"maas": 6,  "tithis": [1, 6, 11], "vaara": 4, "nakshatra": 26, "yoga": 16, "karana": 4,  "prahar": 1, "c_male": 7,  "c_female": 2},   # Vrischika
-    {"maas": 4,  "tithis": [3, 8, 13], "vaara": 4, "nakshatra": 1,  "yoga": 14, "karana": 3,  "prahar": 1, "c_male": 4,  "c_female": 10},  # Dhanu
-    {"maas": 1,  "tithis": [4, 9, 14], "vaara": 1, "nakshatra": 3,  "yoga": 26, "karana": 7,  "prahar": 4, "c_male": 8,  "c_female": 11},  # Makara
-    {"maas": 0,  "tithis": [3, 8, 13], "vaara": 3, "nakshatra": 5,  "yoga": 9,  "karana": 10, "prahar": 3, "c_male": 11, "c_female": 5},   # Kumbha
-    {"maas": 11, "tithis": [5, 10, 15], "vaara": 4, "nakshatra": 8,  "yoga": 14, "karana": 8,  "prahar": 4, "c_male": 12, "c_female": 12},  # Meena
+    {"maas": 7,  "tithis": [1, 6, 11], "vaara": 0, "nakshatra": 9,  "yoga": 0,  "karana": 0,  "prahar": 1, "c_male": 1,  "c_female": 1},   # Mesha
+    {"maas": 8,  "tithis": [5, 10, 15], "vaara": 6, "nakshatra": 12, "yoga": 23, "karana": 7,  "prahar": 4, "c_male": 5,  "c_female": 8},   # Vrishabha
+    {"maas": 3,  "tithis": [2, 7, 12], "vaara": 1, "nakshatra": 14, "yoga": 18, "karana": 2,  "prahar": 3, "c_male": 9,  "c_female": 7},   # Mithuna
+    {"maas": 9,  "tithis": [2, 7, 12], "vaara": 3, "nakshatra": 16, "yoga": 12, "karana": 9,  "prahar": 1, "c_male": 2,  "c_female": 9},   # Karka
+    {"maas": 2,  "tithis": [3, 8, 13], "vaara": 6, "nakshatra": 18, "yoga": 7,  "karana": 0,  "prahar": 1, "c_male": 6,  "c_female": 4},   # Simha
+    {"maas": 5,  "tithis": [5, 10, 15], "vaara": 6, "nakshatra": 21, "yoga": 23, "karana": 2,  "prahar": 1, "c_male": 10, "c_female": 3},   # Kanya
+    {"maas": 10, "tithis": [4, 9, 14], "vaara": 4, "nakshatra": 23, "yoga": 23, "karana": 3,  "prahar": 4, "c_male": 3,  "c_female": 6},   # Tula
+    {"maas": 6,  "tithis": [1, 6, 11], "vaara": 5, "nakshatra": 26, "yoga": 16, "karana": 4,  "prahar": 1, "c_male": 7,  "c_female": 2},   # Vrischika
+    {"maas": 4,  "tithis": [3, 8, 13], "vaara": 5, "nakshatra": 1,  "yoga": 14, "karana": 3,  "prahar": 1, "c_male": 4,  "c_female": 10},  # Dhanu
+    {"maas": 1,  "tithis": [4, 9, 14], "vaara": 2, "nakshatra": 3,  "yoga": 26, "karana": 7,  "prahar": 4, "c_male": 8,  "c_female": 11},  # Makara
+    {"maas": 0,  "tithis": [3, 8, 13], "vaara": 4, "nakshatra": 5,  "yoga": 9,  "karana": 10, "prahar": 3, "c_male": 11, "c_female": 5},   # Kumbha
+    {"maas": 11, "tithis": [5, 10, 15], "vaara": 5, "nakshatra": 8,  "yoga": 14, "karana": 8,  "prahar": 4, "c_male": 12, "c_female": 12},  # Meena
 ]
 
 # ---------------------------------------------------------------------------
@@ -282,9 +282,9 @@ CHOGHADIYA_NATURES = {
                    "अमृत": "शुभ", "काल": "अशुभ", "शुभ": "शुभ", "रोग": "अशुभ"},
 }
 
-# First choghadiya slice after sunrise / after sunset, keyed by vaara (0..6).
-CHOGHADIYA_DAY_START = {0: 3, 1: 6, 2: 2, 3: 5, 4: 1, 5: 4, 6: 0}
-CHOGHADIYA_NIGHT_START = {0: 5, 1: 4, 2: 0, 3: 1, 4: 6, 5: 3, 6: 2}
+# First choghadiya slice after sunrise / after sunset, keyed by vaara (0..6, Sunday=0).
+CHOGHADIYA_DAY_START = {0: 0, 1: 3, 2: 6, 3: 2, 4: 5, 5: 1, 6: 4}
+CHOGHADIYA_NIGHT_START = {0: 2, 1: 5, 2: 4, 3: 0, 4: 1, 5: 6, 6: 3}
 
 # ---------------------------------------------------------------------------
 # Sankranti festival names
@@ -538,8 +538,8 @@ NAKSHATRA_INITIALS = {
 # Saturn, Jupiter, Mars (the Chaldean order).
 HORA_ORDER = [0, 5, 3, 1, 6, 4, 2]
 
-# Lord planet of each weekday vaara (Monday=0 .. Sunday=6).
-WEEKDAY_LORD = [1, 2, 3, 4, 5, 6, 0]
+# Lord planet of each weekday vaara (Sunday=0 .. Saturday=6).
+WEEKDAY_LORD = [0, 1, 2, 3, 4, 5, 6]
 
 # ---------------------------------------------------------------------------
 # Muhurta names (15 day muhurtas) and status labels
@@ -1107,6 +1107,7 @@ FESTIVAL_LIST_META = {
         "en": "Common Festivals",
         "iast": "Sāmānya Utsava",
         "devanagari": "सामान्य उत्सव",
+        "kannada": "ಸಾಮಾನ್ಯ ಹಬ್ಬಗಳು",
         "color": "#2ecc71",
         "description": "All common Hindu festivals, Vratas, and Sankrantis.",
         "editable": False,
@@ -1117,6 +1118,7 @@ FESTIVAL_LIST_META = {
         "en": "My Custom Tithis",
         "iast": "Mama Tithi",
         "devanagari": "मेरी तिथियाँ",
+        "kannada": "ನನ್ನ ತಿಥಿಗಳು",
         "color": "#e91e63",
         "description": "Personal lunar observances: Janmadin, wedding anniversaries, and personal sankalpas.",
         "editable": True,
@@ -1127,6 +1129,7 @@ FESTIVAL_LIST_META = {
         "en": "Family Functions",
         "iast": "Kuṭumba Kāryakrama",
         "devanagari": "पारिवारिक उत्सव",
+        "kannada": "ಕುಟುಂಬ ಕಾರ್ಯಕ್ರಮಗಳು",
         "color": "#14b8a6",
         "description": "Family functions, Kuladevata pujas, and recurring family events concurrent with the Panchanga.",
         "editable": True,
@@ -1137,6 +1140,7 @@ FESTIVAL_LIST_META = {
         "en": "Private",
         "iast": "Gopya (Private)",
         "devanagari": "व्यक्तिगत (गोप्य)",
+        "kannada": "ಖಾಸಗಿ",
         "color": "#8e44ad",
         "description": "Private observances shown on the calendar view only — excluded when printing or exporting festival lists.",
         "editable": True,
@@ -1670,7 +1674,14 @@ def deva_to_kannada(text: str) -> str:
     """Transliterate Sanskrit/Devanagari strings cleanly into Kannada Unicode script."""
     if not isinstance(text, str):
         return text
-    return "".join(_DEVA_TO_KANNADA_MAP.get(ch, ch) for ch in text)
+    import re as _re
+    # Convert homorganic nasal + halant before a varga consonant to Devanagari anusvara (ं -> ಂ)
+    normalized = _re.sub(r"\u0919\u094D(?=[\u0915-\u0918])", "\u0902", text)
+    normalized = _re.sub(r"\u091E\u094D(?=[\u091A-\u091D])", "\u0902", normalized)
+    normalized = _re.sub(r"\u0923\u094D(?=[\u091F-\u0922])", "\u0902", normalized)
+    normalized = _re.sub(r"\u0928\u094D(?=[\u0924-\u0927])", "\u0902", normalized)
+    normalized = _re.sub(r"\u092E\u094D(?=[\u092A-\u092D])", "\u0902", normalized)
+    return "".join(_DEVA_TO_KANNADA_MAP.get(ch, ch) for ch in normalized)
 
 
 def _populate_kannada_tables():
@@ -1684,10 +1695,10 @@ def _populate_kannada_tables():
                 obj["kannada"] = {k: deva_to_kannada(v) for k, v in dev.items()}
             elif isinstance(dev, str):
                 obj["kannada"] = deva_to_kannada(dev)
-    # Authentic Kannada weekday names (Monday=0 .. Sunday=6, matching Python datetime.weekday() and VAARAS['en'])
+    # Authentic Kannada weekday names (Sunday=0 .. Saturday=6, matching VAARAS['en'])
     if "VAARAS" in g:
         g["VAARAS"]["kannada"] = [
-            "ಸೋಮವಾರ", "ಮಂಗಳವಾರ", "ಬುಧವಾರ", "ಗುರುವಾರ", "ಶುಕ್ರವಾರ", "ಶನಿವಾರ", "ಭಾನುವಾರ"
+            "ಭಾನುವಾರ", "ಸೋಮವಾರ", "ಮಂಗಳವಾರ", "ಬುಧವಾರ", "ಗುರುವಾರ", "ಶುಕ್ರವಾರ", "ಶನಿವಾರ"
         ]
     # Populate FESTIVAL_METADATA, EKADASHI_NAMES, FESTIVAL_LIST_META
     for tbl_name in ("FESTIVAL_METADATA", "EKADASHI_NAMES", "FESTIVAL_LIST_META"):

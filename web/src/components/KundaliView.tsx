@@ -10,7 +10,8 @@ import {
   Info,
   Calendar,
   Clock,
-  MapPin
+  MapPin,
+  FileDown
 } from 'lucide-react';
 import { 
   AyanamshaMode, 
@@ -22,8 +23,10 @@ import {
 } from '../types/kalayantra';
 import { calculateKundali } from '../engine/kundali';
 import { calculateShadbala, calculateBhavabala } from '../engine/shadbala';
+import { calculateAshtakavarga } from '../engine/ashtakavarga';
 import { RASHIS, NAKSHATRAS, GHATAKA_CHAKRA, GRAHAS, NATURAL_FRIENDS } from '../engine/kosha';
 import { formatDateFull } from '../engine/astronomy';
+import { downloadKundaliPDF } from '../engine/pdfExport';
 import { pickLang, tr } from '../engine/i18n';
 import { DatePickerField } from './DatePickerField';
 import { DashaView } from './DashaView';
@@ -57,7 +60,7 @@ export const KundaliView: React.FC<KundaliViewProps> = ({
   const [chartStyle, setChartStyle] = useState<ChartStyle>('north');
   const [selectedVarga, setSelectedVarga] = useState<DivisionalChartId>('D1');
   const [d1LagnaMode, setD1LagnaMode] = useState<'lagna' | 'chandra' | 'shukra' | 'surya'>('lagna');
-  const [subSection, setSubSection] = useState<'charts' | 'shadbala' | 'dasha' | 'gochara'>('charts');
+  const [subSection, setSubSection] = useState<'charts' | 'shadbala' | 'ashtakavarga' | 'dasha' | 'gochara'>('charts');
   const [birthDateTime, setBirthDateTime] = useState<Date>(currentDate);
   const [savedProfiles, setSavedProfiles] = useState<SavedProfile[]>([]);
   const [profileNameInput, setProfileNameInput] = useState('');
@@ -277,6 +280,16 @@ export const KundaliView: React.FC<KundaliViewProps> = ({
           {t('Shadbala')} &amp; {t('Bhavabala')}
         </button>
         <button
+          onClick={() => setSubSection('ashtakavarga')}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            subSection === 'ashtakavarga'
+              ? 'bg-amber-600 text-white shadow-sm'
+              : 'text-slate-300 hover:bg-slate-800 hover:text-amber-200'
+          }`}
+        >
+          {t('Ashtakavarga')}
+        </button>
+        <button
           onClick={() => setSubSection('dasha')}
           className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
             subSection === 'dasha'
@@ -296,7 +309,110 @@ export const KundaliView: React.FC<KundaliViewProps> = ({
         >
           {t('Gochara (Transits)')}
         </button>
+        <button
+          onClick={() =>
+            downloadKundaliPDF({
+              chartData,
+              birthDateTime,
+              city: selectedCity,
+              ayanamsha,
+              chartStyle,
+              varga: selectedVarga,
+            })
+          }
+          className="ml-auto px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 transition-all cursor-pointer flex items-center gap-1.5"
+        >
+          <FileDown className="w-3.5 h-3.5" />
+          Download PDF
+        </button>
       </div>
+
+      {subSection === 'ashtakavarga' && (() => {
+        const av = calculateAshtakavarga(d1ChartData);
+        return (
+          <div className="space-y-6">
+            <div className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-5 shadow-xl space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                <div>
+                  <h3 className="font-heading font-bold text-base text-amber-200">
+                    Sarvashtakavarga (SAV) — 12-Rashi House Strength
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Classical Parashara bindus across 12 signs (Total = {av.savTotal}). 30+ Strong · 25–29 Average · &lt;25 Weak.
+                  </p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+                {av.rashiSummaries.map((r) => (
+                  <div
+                    key={r.rashiIdx}
+                    className={`rounded-xl p-3 border text-xs ${
+                      r.strength === 'Strong'
+                        ? 'bg-emerald-950/25 border-emerald-500/40'
+                        : r.strength === 'Average'
+                          ? 'bg-amber-950/20 border-amber-500/30'
+                          : 'bg-rose-950/20 border-rose-500/30'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-slate-400 text-[10px]">
+                      <span>H{r.bhava}</span>
+                      <span>{r.strength}</span>
+                    </div>
+                    <div className="font-semibold text-slate-100 mt-0.5">{r.rashiName}</div>
+                    <div className={`text-lg font-bold font-mono mt-1 ${
+                      r.strength === 'Strong' ? 'text-emerald-300' : r.strength === 'Average' ? 'text-amber-300' : 'text-rose-300'
+                    }`}>
+                      {r.sav}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-5 shadow-xl space-y-4 overflow-x-auto">
+              <h3 className="font-heading font-bold text-base text-amber-200">
+                Bhinnashtakavarga (BAV) — Planet-wise Bindus by Rashi
+              </h3>
+              <table className="w-full text-xs border-collapse min-w-[680px]">
+                <thead>
+                  <tr className="bg-slate-950/80 text-amber-300 border-b border-slate-700">
+                    <th className="text-left py-2 px-2">Graha</th>
+                    {RASHIS.map((r, idx) => (
+                      <th key={idx} className="text-center py-2 px-1.5">{r.en.slice(0, 3)}</th>
+                    ))}
+                    <th className="text-right py-2 px-2">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {av.bav.map((row) => (
+                    <tr key={row.grahaId} className="border-b border-slate-800/70 hover:bg-slate-800/30">
+                      <td className="py-2 px-2 font-semibold text-slate-200">{row.name}</td>
+                      {row.bindusByRashi.map((b, i) => (
+                        <td
+                          key={i}
+                          className={`text-center py-2 px-1.5 font-mono ${
+                            b >= 5 ? 'text-emerald-300 font-semibold' : b <= 2 ? 'text-rose-400' : 'text-slate-300'
+                          }`}
+                        >
+                          {b}
+                        </td>
+                      ))}
+                      <td className="text-right py-2 px-2 font-mono font-bold text-amber-300">{row.total}</td>
+                    </tr>
+                  ))}
+                  <tr className="bg-slate-950/60 font-bold text-amber-200">
+                    <td className="py-2 px-2">SAV Total</td>
+                    {av.savByRashi.map((s, i) => (
+                      <td key={i} className="text-center py-2 px-1.5 font-mono">{s}</td>
+                    ))}
+                    <td className="text-right py-2 px-2 font-mono">{av.savTotal}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        );
+      })()}
 
       {subSection === 'shadbala' && (
         <div className="space-y-6">
@@ -1388,16 +1504,13 @@ export const KundaliView: React.FC<KundaliViewProps> = ({
               <span>Graha Maitrī Cakra (Planetary Friendship & Enmity Matrix)</span>
             </h3>
             <p className="text-[11px] text-slate-400 mt-0.5">
-              Based on classical Bṛhat Parāśara Horā Śāstra (BPHS Ch. 3) — Naisargika (Natural) & Pañcadhā Maitrī (5-fold Compound).
+              Based on classical Bṛhat Parāśara Horā Śāstra (BPHS Ch. 3) — Naisargika (Natural) &amp; Pañcadhā Maitrī (5-fold Compound).
             </p>
-          </div>
-          <div className="text-[11px] bg-amber-500/10 border border-amber-500/30 text-amber-300 px-2.5 py-1 rounded-lg">
-            Guru & Shukra = Classical Enemies (Śatru)
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs min-w-[750px]">
+          <table className="w-full text-left text-xs min-w-[650px]">
             <thead>
               <tr className="border-b border-slate-800 text-slate-400 uppercase text-[10px] tracking-wider">
                 <th className="py-2.5 px-3">Graha</th>
@@ -1405,7 +1518,6 @@ export const KundaliView: React.FC<KundaliViewProps> = ({
                 <th className="py-2.5 px-3">Naisargika Śatru (Enemies)</th>
                 <th className="py-2.5 px-3">Naisargika Sama (Neutrals)</th>
                 <th className="py-2.5 px-3">Tātkālika Mitra (in this Chart)</th>
-                <th className="py-2.5 px-3">Guru & Śukra Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 font-sans">
@@ -1432,16 +1544,6 @@ export const KundaliView: React.FC<KundaliViewProps> = ({
                   })
                   .map(other => other.en);
 
-                // Guru & Shukra relationship callout
-                let guruShukraNote = '—';
-                if (g.id === 4) {
-                  // Guru
-                  guruShukraNote = 'Considers Shukra an Enemy (Śatru)';
-                } else if (g.id === 5) {
-                  // Shukra
-                  guruShukraNote = 'Considers Guru an Enemy (Śatru)';
-                }
-
                 return (
                   <tr key={g.id} className="hover:bg-slate-800/40 transition-colors">
                     <td className="py-2.5 px-3 font-semibold text-slate-100 flex items-center gap-2">
@@ -1454,15 +1556,6 @@ export const KundaliView: React.FC<KundaliViewProps> = ({
                     <td className="py-2.5 px-3 text-rose-300 font-medium">{enemies || 'None'}</td>
                     <td className="py-2.5 px-3 text-slate-400">{neutrals || 'None'}</td>
                     <td className="py-2.5 px-3 text-blue-300">{tempFriendsList.join(', ') || 'None'}</td>
-                    <td className="py-2.5 px-3">
-                      {guruShukraNote !== '—' ? (
-                        <span className="bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">
-                          {guruShukraNote}
-                        </span>
-                      ) : (
-                        <span className="text-slate-500 text-[11px]">—</span>
-                      )}
-                    </td>
                   </tr>
                 );
               })}

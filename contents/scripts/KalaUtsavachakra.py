@@ -13,9 +13,189 @@ masa) and resolves named observances from KalaKosha metadata.
 """
 
 import datetime
+import re
 
 import KalaChakra
 import KalaKosha
+
+
+_CUSTOM_TERM_KN = {
+    "shraddha": "ಶ್ರಾದ್ಧ",
+    "vardhanti": "ವರ್ಧಂತಿ",
+    "punyatithi": "ಪುಣ್ಯತಿಥಿ",
+    "utsava": "ಉತ್ಸವ",
+    "rathotsava": "ರಥೋತ್ಸವ",
+    "deepotsava": "ದೀಪೋತ್ಸವ",
+    "jatre": "ಜಾತ್ರೆ",
+    "pooja": "ಪೂಜೆ",
+    "puja": "ಪೂಜೆ",
+    "gopooja": "ಗೋಪೂಜೆ",
+    "vanabhojana": "ವನಭೋಜನ",
+    "arambha": "ಆರಂಭ",
+    "ugadi": "ಯುಗಾದಿ",
+    "yugadi": "ಯುಗಾದಿ",
+    "navami": "ನವಮಿ",
+    "panchami": "ಪಂಚಮಿ",
+    "chaturthi": "ಚತುರ್ಥಿ",
+    "chaturdashi": "ಚತುರ್ದಶಿ",
+    "dashami": "ದಶಮಿ",
+    "saptami": "ಸಪ್ತಮಿ",
+    "ashtami": "ಅಷ್ಟಮಿ",
+    "ekadashi": "ಏಕಾದಶಿ",
+    "tritiya": "ತೃತೀಯಾ",
+    "dwitiya": "ದ್ವಿತೀಯಾ",
+    "hunnime": "ಹುಣ್ಣಿಮೆ",
+    "amavasya": "ಅಮಾವಾಸ್ಯೆ",
+    "mahalaya": "ಮಹಾಲಯ",
+    "navaratri": "ನವರಾತ್ರಿ",
+    "deepavali": "ದೀಪಾವಳಿ",
+    "janmashtami": "ಜನ್ಮಾಷ್ಟಮಿ",
+    "shivaratri": "ಶಿವರಾತ್ರಿ",
+    "shikhara": "ಶಿಖರ",
+    "kalasha": "ಕಲಶ",
+    "temple": "ದೇವಸ್ಥಾನ",
+    "devara": "ದೇವರ",
+    "swamiji": "ಸ್ವಾಮೀಜಿ",
+    "swamiji's": "ಸ್ವಾಮೀಜಿಯವರ",
+    "shreemad": "ಶ್ರೀಮದ್",
+    "teerth": "ತೀರ್ಥ",
+    "sri": "ಶ್ರೀ",
+    "shri": "ಶ್ರೀ",
+    "evening": "ಸಂಜೆ",
+    "night": "ರಾತ್ರಿ",
+    "masa": "ಮಾಸ",
+    "saturday": "ಶನಿವಾರ",
+    "marcel": "ಮಾಶೇಲ್",
+    "mashel": "ಮಾಶೇಲ್",
+    "padukuli": "ಪಡುಕುಳಿ",
+    "hosad": "ಹೊಸಾಡ",
+    "karikurve": "ಕರಿಕುರ್ವೆ",
+    "mavinkurve": "ಮಾವಿನಕುರ್ವೆ",
+    "dibbanagallu": "ದಿಬ್ಬಣಗಲ್ಲು",
+    "kolagadde": "ಕೋಳಗದ್ದೆ",
+    "tirupati": "ತಿರುಪತಿ",
+    "ganapati": "ಗಣಪತಿ",
+    "ganesh": "ಗಣೇಶ",
+    "krishna": "ಕೃಷ್ಣ",
+    "rama": "ರಾಮ",
+    "gauri": "ಗೌರಿ",
+    "sharada": "ಶಾರದಾ",
+    "vijaya": "ವಿಜಯ",
+    "naraka": "ನರಕ",
+    "tulasi": "ತುಳಸಿ",
+    "tulsi": "ತುಳಸಿ",
+    "vivaha": "ವಿವಾಹ",
+    "vaikuntha": "ವೈಕುಂಠ",
+    "ratha": "ರಥ",
+    "ananta": "ಅನಂತ",
+    "vrata": "ವ್ರತ",
+    "akshaya": "ಅಕ್ಷಯ",
+    "nagara": "ನಾಗರ",
+    "chamundi": "ಚಾಮುಂಡಿ",
+    "mahasati": "ಮಹಾಸತಿ",
+    "ashwattha": "ಅಶ್ವತ್ಥ",
+    "katte": "ಕಟ್ಟೆ",
+    "panaka": "ಪಾನಕ",
+    "devata": "ದೇವತಾ",
+    "karya": "ಕಾರ್ಯ",
+    "bhumika": "ಭೂಮಿಕಾ",
+    "mallinatha": "ಮಲ್ಲಿನಾಥ",
+    "gopalakrishna": "ಗೋಪಾಲಕೃಷ್ಣ",
+    "hasiru": "ಹಸಿರು",
+    "hoovina": "ಹೂವಿನ",
+    "kartika": "ಕಾರ್ತಿಕ",
+    "vaishakha": "ವೈಶಾಖ",
+    "shravana": "ಶ್ರಾವಣ",
+    "adhika": "ಅಧಿಕ",
+    "nool": "ನೂಲ್",
+    "rig": "ಋಗ್",
+    "upakarma": "ಉಪಾಕರ್ಮ",
+    "patni": "ಪತ್ನಿ",
+    "near": "ಹತ್ತಿರ",
+    "and": "ಮತ್ತು",
+}
+
+
+def _latin_word_to_kannada(word: str) -> str:
+    """Simple phonetic transliteration of an ASCII proper noun into Kannada script."""
+    w = word.lower()
+    if w in _CUSTOM_TERM_KN:
+        return _CUSTOM_TERM_KN[w]
+    cons = [
+        ("ksh", "ಕ್ಷ"), ("sh", "ಶ"), ("chh", "ಛ"), ("ch", "ಚ"),
+        ("th", "ಥ"), ("dh", "ಧ"), ("bh", "ಭ"), ("ph", "ಫ"),
+        ("kh", "ಖ"), ("gh", "ಘ"), ("jh", "ಝ"), ("ng", "ಙ"),
+        ("ny", "ಞ"), ("gn", "ಜ್ಞ"),
+        ("k", "ಕ"), ("g", "ಗ"), ("c", "ಕ"), ("j", "ಜ"),
+        ("t", "ತ"), ("d", "ದ"), ("n", "ನ"), ("p", "ಪ"),
+        ("b", "ಬ"), ("m", "ಮ"), ("y", "ಯ"), ("r", "ರ"),
+        ("l", "ಲ"), ("v", "ವ"), ("w", "ವ"), ("s", "ಸ"), ("h", "ಹ"),
+        ("f", "ಫ"), ("z", "ಜ"),
+    ]
+    vowels_init = [
+        ("aa", "ಆ"), ("ee", "ಈ"), ("oo", "ಊ"), ("ai", "ಐ"), ("au", "ಔ"),
+        ("a", "ಅ"), ("i", "ಇ"), ("u", "ಉ"), ("e", "ಎ"), ("o", "ಒ"),
+    ]
+    matras = [
+        ("aa", "ಾ"), ("ee", "ೀ"), ("oo", "ೂ"), ("ai", "ೈ"), ("au", "ೌ"),
+        ("a", ""), ("i", "ಿ"), ("u", "ು"), ("e", "ೆ"), ("o", "ೊ"),
+    ]
+    out = []
+    i = 0
+    n = len(w)
+    while i < n:
+        ch = w[i]
+        if not ("a" <= ch <= "z"):
+            out.append(word[i])
+            i += 1
+            continue
+        matched_c = None
+        for k, v in cons:
+            if w.startswith(k, i):
+                matched_c = (k, v)
+                break
+        if matched_c:
+            ck, cv = matched_c
+            i += len(ck)
+            matched_v = None
+            for vk, vv in matras:
+                if w.startswith(vk, i):
+                    matched_v = (vk, vv)
+                    break
+            if matched_v:
+                vk, vv = matched_v
+                i += len(vk)
+                out.append(cv + vv)
+            else:
+                out.append(cv + ("್" if i < n and "a" <= w[i] <= "z" else ""))
+        else:
+            matched_vi = None
+            for vk, vv in vowels_init:
+                if w.startswith(vk, i):
+                    matched_vi = (vk, vv)
+                    break
+            if matched_vi:
+                vk, vv = matched_vi
+                i += len(vk)
+                out.append(vv)
+            else:
+                i += 1
+    return "".join(out)
+
+
+def _localize_custom_obs_name(name: str, lang: str) -> str:
+    """Localize custom observance name for en (Mashel->Marcel) and kannada."""
+    if not name:
+        return name
+    if lang == "en":
+        return re.sub(r"\bMashel\b", "Marcel", name)
+    if lang == "kannada":
+        # If already contains Kannada characters, return as-is
+        if any("\u0c80" <= ch <= "\u0cff" for ch in name):
+            return name
+        parts = re.split(r"([A-Za-z']+)", name)
+        return "".join(_latin_word_to_kannada(p) if re.fullmatch(r"[A-Za-z']+", p) else p for p in parts)
+    return name
 
 
 def get_tithi_at_jd(jd: float) -> int:
@@ -75,7 +255,7 @@ def datetime_to_vaara_idx(date_str: str) -> int:
     """Weekday index (Monday=0) for a 'DD-MM-YYYY' date string."""
     parts = date_str.split('-')
     dt = datetime.date(int(parts[2]), int(parts[1]), int(parts[0]))
-    return dt.weekday()
+    return (dt.weekday() + 1) % 7
 
 
 # ---------------------------------------------------------------------------
@@ -189,8 +369,8 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
     if masa_idx == 5 and not is_krishna and (nak_sunrise == 12 or nak_noon == 12):
         festivals.append(resolve_festival_details("samaveda_upakarma", "samaveda_upakarma", lang))
 
-    # Varamahalakshmi Vrata: Friday preceding Shravana Purnima
-    if vaara_idx == 4 and masa_idx == 4 and not is_krishna:
+    # Varamahalakshmi Vrata: Friday (5 in Sun=0) preceding Shravana Purnima
+    if vaara_idx == 5 and masa_idx == 4 and not is_krishna:
         for d_ahead in range(1, 8):
             jd_fut = jd_calc + d_ahead
             if get_tithi_at_jd(jd_fut) == 14 and get_masa_at_jd(jd_fut) == 4:
@@ -355,7 +535,7 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
         festivals.append(resolve_festival_details("vishnu_pavitraropana", "vishnu_pavitraropana", lang))
 
     # --- Amritasiddhi Yoga (Vaara + Nakshatra Siddha Yoga) ---
-    vaara_sun0 = (vaara_idx + 1) % 7  # Python weekday (Mon=0..Sun=6) -> Sun=0..Sat=6
+    vaara_sun0 = vaara_idx  # Sun=0..Sat=6
     amrita_nak = KalaKosha.AMRITASIDDHI_PAIRS.get(vaara_sun0)
     if amrita_nak is not None and (nak_sunrise == amrita_nak or nak_noon == amrita_nak):
         festivals.append(resolve_festival_details("amritasiddhi_yoga", "amritasiddhi_yoga", lang))
@@ -575,17 +755,17 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
                 today_is_sank = (rashi_today != rashi_tomorrow) and ((rashi_tomorrow % 12) == target_r)
                 yest_r = _get_rashi_yesterday()
                 yest_was_sank = (yest_r != rashi_today) and ((rashi_today % 12) == target_r)
-                if today_is_sank and vaara_idx != 0:  # Not Monday
+                if today_is_sank and vaara_idx != 1:  # Not Monday
                     matched = True
-                elif yest_was_sank and vaara_idx == 1:  # Today is Tuesday -> yesterday was Monday
+                elif yest_was_sank and vaara_idx == 2:  # Today is Tuesday -> yesterday was Monday
                     matched = True
                     shraddha_shift_note = "Sankranti fell on Monday — shifted to Tuesday."
             elif match_type == "fixed_gregorian_no_monday":
                 fm = int(obs.get("fixed_month", 0))
                 fd = int(obs.get("fixed_day", 0))
-                if (greg_month, greg_day) == (fm, fd) and vaara_idx != 0:
+                if (greg_month, greg_day) == (fm, fd) and vaara_idx != 1:
                     matched = True
-                elif (yest_dt.month, yest_dt.day) == (fm, fd) and vaara_idx == 1:
+                elif (yest_dt.month, yest_dt.day) == (fm, fd) and vaara_idx == 2:
                     matched = True
                     shraddha_shift_note = f"{fd:02d}-{fm:02d} fell on Monday — shifted to Tuesday ({greg_day:02d}-{greg_month:02d})."
             elif match_type == "saura_lunar":
@@ -595,6 +775,10 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
             elif match_type == "adhika_masa":
                 target_tithi = obs_tithi or "dwitiya"
                 if day_is_adhika and paksha_en.lower() == "shukla" and tithi_en.lower() == target_tithi:
+                    matched = True
+            elif match_type == "masa_nakshatra":
+                target_nak = int(obs.get("nakshatra_idx", 21))
+                if obs_masa == target_masa and obs_paksha == paksha_en.lower() and (nak_sunrise == target_nak or nak_noon == target_nak):
                     matched = True
             else:
                 today_exact = (obs_masa == target_masa and obs_paksha == paksha_en.lower() and obs_tithi == tithi_en.lower())
@@ -661,9 +845,9 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
                     "en": obs.get("list_name") or obs_list_id.replace("_", " ").title(),
                     "color": "#e91e63",
                 })
-                list_label = list_meta.get(lang, list_meta.get("en", obs_list_id))
+                list_label = obs.get(f"list_name_{lang}") or list_meta.get(lang, list_meta.get("en", obs_list_id))
                 list_color = obs.get("color") or list_meta.get("color", "#e91e63")
-                notes = obs.get("notes") or ""
+                notes = obs.get(f"notes_{lang}") or obs.get("notes") or ""
                 if shraddha_shift_note:
                     if lang == "kannada":
                         if "Sankranti fell on Monday" in shraddha_shift_note:
@@ -688,7 +872,7 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
                     masa_suffix = "ಮಾಸ" if lang == "kannada" else ("मास" if lang == "devanagari" else "Masa")
                     tithi_label_val = f"{astro_data.get('masa', '')} {masa_suffix}".strip()
                 festivals.append({
-                    "name": obs.get("name", "My Tithi"),
+                    "name": obs.get(f"name_{lang}") or _localize_custom_obs_name(obs.get("name", "My Tithi"), lang),
                     "type": list_label,
                     "color": list_color,
                     "priority": 7 if obs_list_id == else 6,
@@ -747,9 +931,24 @@ def calculate_festivals(astro_data: dict, tz: float,
             astro_data_kshaya, tz, custom_observances, festival_rule, lang)
 
         existing_names = {f["name"] for f in festivals}
+        kshaya_msg = (
+            "ಕ್ಷಯ ತಿಥಿ — ಸೂರ್ಯೋದಯಕ್ಕೆ ಇಲ್ಲ. *ಅಂತಿಮ ದಿನಾಂಕಕ್ಕೆ ಪುರೋಹಿತರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+            if lang == "kannada"
+            else (
+                "क्षय तिथि — सूर्योदय पर लुप्त। *अंतिम तिथि हेतु पुरोहित से परामर्श करें।"
+                if lang == "devanagari"
+                else "Kshaya tithi — omitted at sunrise. *Consult Purohit for final date."
+            )
+        )
         for f in kshaya_fests:
             if f["name"] not in existing_names:
-                festivals.append(f)
+                f_copy = dict(f)
+                prev_desc = f_copy.get("description", "")
+                if prev_desc and "Recurring lunar observance" not in prev_desc:
+                    f_copy["description"] = f"{kshaya_msg} ({prev_desc})"
+                else:
+                    f_copy["description"] = kshaya_msg
+                festivals.append(f_copy)
 
     for f in festivals:
         lid = f.get("list_id")

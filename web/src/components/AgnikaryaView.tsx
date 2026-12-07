@@ -9,6 +9,7 @@ import {
   buildAgnivasaTable,
   buildTarabalaChakra,
   calculateAgnikaryaMuhurtas,
+  MuhurtaEventType,
   PARYAYA_NAMES,
 } from '../engine/agnikarya';
 
@@ -42,13 +43,17 @@ export const AgnikaryaView: React.FC<AgnikaryaViewProps> = ({
   language = 'en',
 }) => {
   const t = (s: string) => tr(s, language);
+  const [eventType, setEventType] = useState<MuhurtaEventType>('general');
   const [janmaRashi, setJanmaRashi] = useState<number>(0);
   const [janmaNakshatra, setJanmaNakshatra] = useState<number>(0);
+  const [partnerRashi, setPartnerRashi] = useState<number>(0);
+  const [partnerNakshatra, setPartnerNakshatra] = useState<number>(0);
   const [scanDays, setScanDays] = useState<number>(15);
   const [suitableOnly, setSuitableOnly] = useState<boolean>(false);
   const [subTab, setSubTab] = useState<'muhurta' | 'tarabala' | 'agnivasa'>('muhurta');
 
   const allowedNakshatras = RASHI_NAKSHATRAS[janmaRashi] || [0, 1, 2];
+  const allowedPartnerNakshatras = RASHI_NAKSHATRAS[partnerRashi] || [0, 1, 2];
 
   const handleRashiChange = (newRashi: number) => {
     setJanmaRashi(newRashi);
@@ -58,9 +63,28 @@ export const AgnikaryaView: React.FC<AgnikaryaViewProps> = ({
     }
   };
 
+  const handlePartnerRashiChange = (newRashi: number) => {
+    setPartnerRashi(newRashi);
+    const validNaks = RASHI_NAKSHATRAS[newRashi] || [0, 1, 2];
+    if (!validNaks.includes(partnerNakshatra)) {
+      setPartnerNakshatra(validNaks[0]);
+    }
+  };
+
   const scanResult = useMemo(
-    () => calculateAgnikaryaMuhurtas(currentDate, city, ayanamsha, janmaRashi, janmaNakshatra, scanDays),
-    [currentDate, city, ayanamsha, janmaRashi, janmaNakshatra, scanDays]
+    () =>
+      calculateAgnikaryaMuhurtas(
+        currentDate,
+        city,
+        ayanamsha,
+        janmaRashi,
+        janmaNakshatra,
+        scanDays,
+        eventType,
+        eventType === 'vivaha' ? partnerRashi : undefined,
+        eventType === 'vivaha' ? partnerNakshatra : undefined
+      ),
+    [currentDate, city, ayanamsha, janmaRashi, janmaNakshatra, scanDays, eventType, partnerRashi, partnerNakshatra]
   );
 
   const tarabalaChakra = useMemo(() => buildTarabalaChakra(janmaNakshatra), [janmaNakshatra]);
@@ -75,24 +99,40 @@ export const AgnikaryaView: React.FC<AgnikaryaViewProps> = ({
         <div className="flex items-center gap-2 mb-2">
           <span className="text-xs bg-amber-500/20 text-amber-300 font-semibold px-2.5 py-0.5 rounded-full border border-amber-500/40 flex items-center gap-1.5">
             <Flame className="w-3.5 h-3.5 text-orange-400" />
-            {t('Agnikarya / Homa Muhurta')}
+            {t('Muhurta Selector')}
           </span>
           <span className="text-xs text-slate-400">
-            {t('Tarabala Chakra')} · {t('Chandrabala')} · {t('Agnivasa')} ({city.name})
+            {t('Tarabala Chakra')} · {t('Chandrabala')} · {eventType === 'general' ? t('Agnivasa') : t('Gurubala')} ({city.name})
           </span>
         </div>
         <h2 className="font-heading text-xl font-bold text-amber-100">
-          {t('Yagna / Homa / Agnikarya Muhurta Selector')}
+          {t('Muhurta Selector')}
         </h2>
         <p className="text-xs text-slate-400 mt-1">
-          Enter your Janma Rāśi and Janma Nakṣatra to find auspicious dates and time windows for Yagnas, Homas, and Vedic Agnikāryas.
+          Select an event type, Janma Rāśi, and Janma Nakṣatra to find auspicious dates and time windows using classical Muhūrta rules (including Gurubala for Vivāha, Upanayana, and Gṛha Praveśa).
         </p>
 
         {/* Controls */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
           <div>
             <label className="block text-[11px] uppercase tracking-wider text-amber-300/80 mb-1">
-              {t('Janma Rashi')}
+              {t('Event Type')}
+            </label>
+            <select
+              value={eventType}
+              onChange={(e) => setEventType(e.target.value as MuhurtaEventType)}
+              className="w-full bg-slate-950/80 border border-amber-500/30 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-400"
+            >
+              <option value="general">General (Agnikarya / Homa)</option>
+              <option value="vivaha">Vivaha (Marriage)</option>
+              <option value="upanayana">Upanayana (Sacred Thread)</option>
+              <option value="griha_pravesha">Griha Pravesha (Housewarming)</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-[11px] uppercase tracking-wider text-amber-300/80 mb-1">
+              {eventType === 'vivaha' ? 'Vara (Groom) Rashi' : t('Janma Rashi')}
             </label>
             <select
               value={janmaRashi}
@@ -109,7 +149,7 @@ export const AgnikaryaView: React.FC<AgnikaryaViewProps> = ({
 
           <div>
             <label className="block text-[11px] uppercase tracking-wider text-amber-300/80 mb-1">
-              {t('Janma Nakshatra')} ({pickLang(RASHIS[janmaRashi], language)})
+              {eventType === 'vivaha' ? 'Vara (Groom) Nakshatra' : t('Janma Nakshatra')} ({pickLang(RASHIS[janmaRashi], language)})
             </label>
             <select
               value={janmaNakshatra}
@@ -144,6 +184,46 @@ export const AgnikaryaView: React.FC<AgnikaryaViewProps> = ({
             </select>
           </div>
         </div>
+
+        {eventType === 'vivaha' && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-3 border-t border-amber-500/20">
+            <div>
+              <label className="block text-[11px] uppercase tracking-wider text-rose-300/90 mb-1">
+                Vadhu (Bride) Rashi
+              </label>
+              <select
+                value={partnerRashi}
+                onChange={(e) => handlePartnerRashiChange(Number(e.target.value))}
+                className="w-full bg-slate-950/80 border border-rose-500/30 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-rose-400"
+              >
+                {RASHIS.map((r, idx) => (
+                  <option key={idx} value={idx}>
+                    {idx + 1}. {pickLang(r, language)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] uppercase tracking-wider text-rose-300/90 mb-1">
+                Vadhu (Bride) Nakshatra ({pickLang(RASHIS[partnerRashi], language)})
+              </label>
+              <select
+                value={partnerNakshatra}
+                onChange={(e) => setPartnerNakshatra(Number(e.target.value))}
+                className="w-full bg-slate-950/80 border border-rose-500/30 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-rose-400"
+              >
+                {allowedPartnerNakshatras.map((idx) => {
+                  const n = NAKSHATRAS[idx];
+                  return (
+                    <option key={idx} value={idx}>
+                      {idx + 1}. {pickLang(n, language)}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Sub-navigation */}
@@ -229,13 +309,29 @@ export const AgnikaryaView: React.FC<AgnikaryaViewProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                  <div className="bg-slate-950/60 rounded-xl p-3 border border-slate-800/80">
-                    <div className="text-slate-400 uppercase text-[10px] tracking-wider">Agnivāsa</div>
-                    <div className={`font-semibold mt-0.5 ${day.agnivasa.auspicious ? 'text-emerald-400' : 'text-rose-400'}`}>
-                      {day.agnivasa.locationLabel}
+                  {day.eventType === 'general' || !day.gurubala ? (
+                    <div className="bg-slate-950/60 rounded-xl p-3 border border-slate-800/80">
+                      <div className="text-slate-400 uppercase text-[10px] tracking-wider">Agnivāsa</div>
+                      <div className={`font-semibold mt-0.5 ${day.agnivasa.auspicious ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        {day.agnivasa.locationLabel}
+                      </div>
+                      <div className="text-slate-500 mt-0.5">{day.agnivasa.formula}</div>
                     </div>
-                    <div className="text-slate-500 mt-0.5">{day.agnivasa.formula}</div>
-                  </div>
+                  ) : (
+                    <div className="bg-slate-950/60 rounded-xl p-3 border border-slate-800/80">
+                      <div className="text-slate-400 uppercase text-[10px] tracking-wider">Gurubala</div>
+                      <div className={`font-semibold mt-0.5 ${
+                        day.gurubala.status === 'auspicious'
+                          ? 'text-emerald-400'
+                          : day.gurubala.status === 'remedy'
+                            ? 'text-amber-400'
+                            : 'text-rose-400'
+                      }`}>
+                        House {day.gurubala.house} ({day.gurubala.status})
+                      </div>
+                      <div className="text-slate-500 mt-0.5">Transit Guru in {day.gurubala.guruRashi}</div>
+                    </div>
+                  )}
 
                   <div className="bg-slate-950/60 rounded-xl p-3 border border-slate-800/80">
                     <div className="text-slate-400 uppercase text-[10px] tracking-wider">Tārābala</div>
@@ -255,6 +351,61 @@ export const AgnikaryaView: React.FC<AgnikaryaViewProps> = ({
                     <div className="text-slate-500 mt-0.5">Transit Moon in {day.moonRashi}</div>
                   </div>
                 </div>
+
+                {day.eventType === 'vivaha' && day.partnerGurubala && day.partnerTarabala && day.partnerChandrabala && (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div className="bg-slate-950/60 rounded-xl p-3 border border-rose-900/40">
+                      <div className="text-rose-300/80 uppercase text-[10px] tracking-wider">Vadhu Gurubala</div>
+                      <div className={`font-semibold mt-0.5 ${
+                        day.partnerGurubala.status === 'auspicious'
+                          ? 'text-emerald-400'
+                          : day.partnerGurubala.status === 'remedy'
+                            ? 'text-amber-400'
+                            : 'text-rose-400'
+                      }`}>
+                        House {day.partnerGurubala.house} ({day.partnerGurubala.status})
+                      </div>
+                      <div className="text-slate-500 mt-0.5">Transit Guru in {day.partnerGurubala.guruRashi}</div>
+                    </div>
+                    <div className="bg-slate-950/60 rounded-xl p-3 border border-rose-900/40">
+                      <div className="text-rose-300/80 uppercase text-[10px] tracking-wider">Vadhu Tārābala</div>
+                      <div className={`font-semibold mt-0.5 ${day.partnerTarabala.auspicious ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        {day.partnerTarabala.taraName} ({day.partnerTarabala.taraDevanagari})
+                      </div>
+                      <div className="text-slate-500 mt-0.5">{day.nakshatra} · {day.partnerTarabala.paryayaName}</div>
+                    </div>
+                    <div className="bg-slate-950/60 rounded-xl p-3 border border-rose-900/40">
+                      <div className="text-rose-300/80 uppercase text-[10px] tracking-wider">Vadhu Chandrabala</div>
+                      <div className={`font-semibold mt-0.5 ${day.partnerChandrabala.auspicious ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        House {day.partnerChandrabala.house} ({day.partnerChandrabala.status})
+                      </div>
+                      <div className="text-slate-500 mt-0.5">Transit Moon in {day.moonRashi}</div>
+                    </div>
+                  </div>
+                )}
+
+                {day.suitable && day.muhurtaLagnas && day.muhurtaLagnas.length > 0 && (
+                  <div className="bg-emerald-950/20 border border-emerald-500/30 rounded-xl p-3 space-y-1.5">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                      Exact Muhurta Lagna Windows (Rashi & Time)
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {day.muhurtaLagnas.map((lg, idx) => (
+                        <span
+                          key={idx}
+                          title={lg.note}
+                          className={`text-[11px] px-2.5 py-1 rounded-lg border ${
+                            lg.quality === 'uttama'
+                              ? 'bg-emerald-500/20 text-emerald-200 border-emerald-500/40'
+                              : 'bg-amber-500/15 text-amber-200 border-amber-500/30'
+                          }`}
+                        >
+                          <strong>{lg.rashiName}</strong> ({lg.rashiWestern}) · <span className="font-mono">{lg.startTime} – {lg.endTime}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {(day.blockingReasons.length > 0 || day.cautions.length > 0) && (
                   <div className="flex items-start gap-2 text-xs text-amber-300/90 bg-amber-950/30 border border-amber-500/20 rounded-xl p-2.5">

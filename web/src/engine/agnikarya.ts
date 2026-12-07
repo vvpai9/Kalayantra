@@ -3,11 +3,69 @@
  * Ported from Kalayantra's classical Muhurta Cintamani / Nirnayasindhu engine.
  */
 
+import * as Astronomy from 'astronomy-engine';
 import { AyanamshaMode, CityInfo } from '../types/kalayantra';
 import { NAKSHATRAS, RASHIS, TITHI_NAMES, VAARAS } from './kosha';
 import { calculatePanchanga } from './panchanga';
 import { calculateChoghadiyas, calculateMuhurtas } from './muhurta';
-import { formatCityTime } from './astronomy';
+import { calculateLagna, formatCityTime, getAyanamsha, getJulianDay, getTropicalLongitude, normalize360 } from './astronomy';
+
+export type MuhurtaEventType = 'general' | 'vivaha' | 'upanayana' | 'griha_pravesha';
+
+export interface GurubalaEvaluation {
+  janmaRashiIdx: number;
+  janmaRashi: string;
+  guruRashiIdx: number;
+  guruRashi: string;
+  house: number; // 1..12
+  status: 'auspicious' | 'remedy' | 'inauspicious';
+  auspicious: boolean;
+  effect: string;
+}
+
+export function calculateGurubala(
+  date: Date,
+  ayanamsha: AyanamshaMode,
+  janmaRashiIdx: number
+): GurubalaEvaluation {
+  const j = ((janmaRashiIdx % 12) + 12) % 12;
+  const time = Astronomy.MakeTime(date);
+  const jd = getJulianDay(date);
+  const ayan = getAyanamsha(jd, ayanamsha);
+  const guruTrop = getTropicalLongitude(Astronomy.Body.Jupiter, time);
+  const guruSid = normalize360(guruTrop.lon - ayan);
+  const guruRashiIdx = Math.floor(guruSid / 30) % 12;
+  const house = ((guruRashiIdx - j + 12) % 12) + 1;
+
+  let status: 'auspicious' | 'remedy' | 'inauspicious';
+  let auspicious: boolean;
+  let effect: string;
+
+  if ([2, 5, 7, 9, 11].includes(house)) {
+    status = 'auspicious';
+    auspicious = true;
+    effect = `Transit Guru in House ${house} from Janma Rashi — Strong Gurubala (Śubha).`;
+  } else if ([1, 3, 6, 10].includes(house)) {
+    status = 'remedy';
+    auspicious = false;
+    effect = `Transit Guru in House ${house} from Janma Rashi — Madhyama Gurubala (Guru Priti / Shanti recommended).`;
+  } else {
+    status = 'inauspicious';
+    auspicious = false;
+    effect = `Transit Guru in House ${house} from Janma Rashi — Weak Gurubala (avoid for Vivāha/Upanayana without Guru Śānti).`;
+  }
+
+  return {
+    janmaRashiIdx: j,
+    janmaRashi: RASHIS[j].en,
+    guruRashiIdx,
+    guruRashi: RASHIS[guruRashiIdx].en,
+    house,
+    status,
+    auspicious,
+    effect,
+  };
+}
 
 export type TaraStatus = 'excellent' | 'auspicious' | 'caution' | 'inauspicious';
 
@@ -274,6 +332,96 @@ export function buildAgnivasaTable(): AgnivasaTableRow[] {
   return rows;
 }
 
+export interface MuhurtaLagnaWindow {
+  rashiIdx: number;
+  rashiName: string;
+  rashiWestern: string;
+  startTime: string;
+  endTime: string;
+  quality: 'uttama' | 'madhyama';
+  note: string;
+}
+
+const VIVAHA_UTTAMA_LAGNAS = new Set([1, 2, 3, 5, 6, 8, 11]); // Vrishabha, Mithuna, Karka, Kanya, Tula, Dhanu, Meena
+const UPANAYANA_UTTAMA_LAGNAS = new Set([1, 2, 3, 4, 5, 6, 8, 11]); // + Simha
+const GRIHA_STHIRA_LAGNAS = new Set([1, 4, 7, 10]); // Vrishabha, Simha, Vrishchika, Kumbha
+const GRIHA_DWISWABHAVA_LAGNAS = new Set([2, 5, 8, 11]); // Mithuna, Kanya, Dhanu, Meena
+
+export function calculateMuhurtaLagnas(
+  sunrise: Date,
+  sunset: Date,
+  city: CityInfo,
+  ayanamsha: AyanamshaMode,
+  eventType: MuhurtaEventType,
+  janmaRashiIdx: number,
+  partnerRashiIdx?: number
+): MuhurtaLagnaWindow[] {
+  if (eventType === 'general') return [];
+  const jd = getJulianDay(sunrise);
+  const ayan = getAyanamsha(jd, ayanamsha);
+  const stepMs = 2 * 60 * 1000;
+  const spans: { rashiIdx: number; start: Date; end: Date }[] = [];
+
+  for (let ms = sunrise.getTime(); ms <= sunset.getTime(); ms += stepMs) {
+    const t = new Date(ms);
+    const { rashiIdx } = calculateLagna(t, city, ayan);
+    if (spans.length === 0 || spans[spans.length - 1].rashiIdx !== rashiIdx) {
+      spans.push({ rashiIdx, start: t, end: t });
+    } else {
+      spans[spans.length - 1].end = t;
+    }
+  }
+
+  const eighth1 = (janmaRashiIdx + 7) % 12;
+  const eighth2 = partnerRashiIdx !== undefined ? (partnerRashiIdx + 7) % 12 : -1;
+  const windows: MuhurtaLagnaWindow[] = [];
+
+  for (const sp of spans) {
+    if (sp.end.getTime() - sp.start.getTime() < 10 * 60 * 1000) continue;
+    if (sp.rashiIdx === eighth1 || sp.rashiIdx === eighth2) continue;
+
+    let quality: 'uttama' | 'madhyama' | null = null;
+    let note = '';
+
+    if (eventType === 'vivaha') {
+      if (VIVAHA_UTTAMA_LAGNAS.has(sp.rashiIdx)) {
+        quality = 'uttama';
+        note = 'Śubha Vivāha Lagna (Lagna Śuddhi verified)';
+      } else if (sp.rashiIdx === 0 || sp.rashiIdx === 4) {
+        quality = 'madhyama';
+        note = 'Madhyama Vivāha Lagna';
+      }
+    } else if (eventType === 'upanayana') {
+      if (UPANAYANA_UTTAMA_LAGNAS.has(sp.rashiIdx)) {
+        quality = 'uttama';
+        note = 'Śubha Upanayana Lagna (Lagna Śuddhi verified)';
+      }
+    } else if (eventType === 'griha_pravesha') {
+      if (GRIHA_STHIRA_LAGNAS.has(sp.rashiIdx)) {
+        quality = 'uttama';
+        note = 'Sthira Lagna (Best for permanent residence)';
+      } else if (GRIHA_DWISWABHAVA_LAGNAS.has(sp.rashiIdx)) {
+        quality = 'madhyama';
+        note = 'Dvisvabhāva Lagna (Acceptable for Gṛha Praveśa)';
+      }
+    }
+
+    if (quality) {
+      windows.push({
+        rashiIdx: sp.rashiIdx,
+        rashiName: RASHIS[sp.rashiIdx].en,
+        rashiWestern: RASHIS[sp.rashiIdx].western,
+        startTime: formatCityTime(sp.start, city.tz, false),
+        endTime: formatCityTime(sp.end, city.tz, false),
+        quality,
+        note,
+      });
+    }
+  }
+
+  return windows;
+}
+
 export interface AgnikaryaDayResult {
   dateStr: string;
   vaara: string;
@@ -282,9 +430,16 @@ export interface AgnikaryaDayResult {
   tithi: string;
   nakshatra: string;
   moonRashi: string;
+  eventType: MuhurtaEventType;
   agnivasa: AgnivasaEvaluation;
   tarabala: TarabalaEvaluation;
   chandrabala: ChandrabalaEvaluation;
+  gurubala?: GurubalaEvaluation;
+  partnerTarabala?: TarabalaEvaluation;
+  partnerChandrabala?: ChandrabalaEvaluation;
+  partnerGurubala?: GurubalaEvaluation;
+  muhurtaLagnas?: MuhurtaLagnaWindow[];
+  specificRulesSummary?: string;
   cautions: string[];
   blockingReasons: string[];
   score: number;
@@ -294,13 +449,23 @@ export interface AgnikaryaDayResult {
   recommendedWindows: { name: string; time: string }[];
 }
 
+const VIVAHA_MASAS = new Set(['Magha', 'Phalguna', 'Vaishakha', 'Jyeshtha', 'Margashirsha', 'Ashadha', 'Kartika']);
+const VIVAHA_NAKS = new Set([3, 4, 9, 11, 12, 14, 16, 18, 20, 25, 26]);
+const UPANAYANA_MASAS = new Set(['Magha', 'Phalguna', 'Chaitra', 'Vaishakha', 'Jyeshtha', 'Ashadha']);
+const UPANAYANA_NAKS = new Set([0, 3, 4, 6, 7, 11, 12, 13, 14, 16, 21, 22, 23, 25, 26]);
+const GRIHA_MASAS = new Set(['Magha', 'Phalguna', 'Vaishakha', 'Jyeshtha', 'Kartika', 'Margashirsha']);
+const GRIHA_NAKS = new Set([3, 4, 11, 13, 16, 20, 22, 23, 25, 26]);
+
 export function calculateAgnikaryaMuhurtas(
   startDate: Date,
   city: CityInfo,
   ayanamsha: AyanamshaMode,
   janmaRashiIdx: number,
   janmaNakshatraIdx: number,
-  days = 15
+  days = 15,
+  eventType: MuhurtaEventType = 'general',
+  partnerRashiIdx?: number,
+  partnerNakshatraIdx?: number
 ): {
   days: AgnikaryaDayResult[];
   suitableDays: AgnikaryaDayResult[];
@@ -317,49 +482,203 @@ export function calculateAgnikaryaMuhurtas(
     const tarabala = calculateTarabala(janmaNakshatraIdx, p.nakshatra.idx);
     const moonRashiIdx = Math.floor((p.nakshatra.idx * (360 / 27)) / 30) % 12;
     const chandrabala = calculateChandrabala(janmaRashiIdx, moonRashiIdx);
+    const gurubala = eventType === 'general' ? undefined : calculateGurubala(d, ayanamsha, janmaRashiIdx);
+    const hasPartner = eventType === 'vivaha' && partnerRashiIdx !== undefined && partnerNakshatraIdx !== undefined;
+    const partnerTarabala = hasPartner ? calculateTarabala(partnerNakshatraIdx!, p.nakshatra.idx) : undefined;
+    const partnerChandrabala = hasPartner ? calculateChandrabala(partnerRashiIdx!, moonRashiIdx) : undefined;
+    const partnerGurubala = hasPartner ? calculateGurubala(d, ayanamsha, partnerRashiIdx!) : undefined;
 
     const cautions: string[] = [];
-    if ([4, 9, 14].includes(p.tithi.tithiInPaksha)) {
-      cautions.push(`Rikta Tithi (${p.tithi.name}) — generally avoided for kāmya homas.`);
-    }
-    if (p.tithi.idx === 29) {
-      cautions.push('Amāvāsyā — avoid kāmya homas (suitable for Pitṛ kārya).');
-    }
-    if (p.karana.isBhadra) {
-      cautions.push('Bhadra (Viṣṭi Karaṇa) active — avoid initiating homa during Bhadra.');
-    }
-
-    let score = 0;
-    if (agnivasa.auspicious) score += 40;
-    if (tarabala.status === 'excellent') score += 30;
-    else if (tarabala.status === 'auspicious') score += 25;
-    else if (tarabala.status === 'caution') score += 10;
-    if (chandrabala.status === 'auspicious') score += 30;
-    else if (chandrabala.status === 'neutral') score += 18;
-    if (cautions.length) score = Math.max(0, score - 10 * cautions.length);
-
     const blockingReasons: string[] = [];
-    if (!agnivasa.auspicious) blockingReasons.push(`Agnivāsa in ${agnivasa.locationLabel}`);
-    if (!tarabala.auspicious) blockingReasons.push(`Tārābala is ${tarabala.taraName} (${tarabala.status})`);
-    if (!chandrabala.auspicious) blockingReasons.push(`Chandrabala weak (House ${chandrabala.house} — ${chandrabala.status})`);
-
+    let score = 0;
     let verdict: 'uttama' | 'madhyama' | 'varjya';
     let verdictLabel: string;
     let suitable: boolean;
+    let specificRulesSummary: string | undefined;
 
-    if (agnivasa.auspicious && tarabala.auspicious && chandrabala.status === 'auspicious' && cautions.length === 0) {
-      verdict = 'uttama';
-      verdictLabel = 'Uttama (Highly Suitable)';
-      suitable = true;
-    } else if (agnivasa.auspicious && tarabala.auspicious && chandrabala.auspicious) {
-      verdict = 'madhyama';
-      verdictLabel = cautions.length ? 'Madhyama (Suitable with Caution)' : 'Madhyama (Suitable)';
-      suitable = true;
+    if (eventType === 'general') {
+      if ([4, 9, 14].includes(p.tithi.tithiInPaksha)) {
+        cautions.push(`Rikta Tithi (${p.tithi.name}) — generally avoided for kāmya homas.`);
+      }
+      if (p.tithi.tithiInPaksha === 11) {
+        cautions.push(`Ekādaśī (${p.tithi.name}) — generally avoided for all agnikāryas.`);
+      }
+      if (p.tithi.idx === 29) {
+        cautions.push('Amāvāsyā — avoid kāmya homas (suitable for Pitṛ kārya).');
+      }
+      if (p.karana.isBhadra) {
+        cautions.push('Bhadra (Viṣṭi Karaṇa) active — avoid initiating homa during Bhadra.');
+      }
+
+      if (agnivasa.auspicious) score += 40;
+      if (tarabala.status === 'excellent') score += 30;
+      else if (tarabala.status === 'auspicious') score += 25;
+      else if (tarabala.status === 'caution') score += 10;
+      if (chandrabala.status === 'auspicious') score += 30;
+      else if (chandrabala.status === 'neutral') score += 18;
+      if (cautions.length) score = Math.max(0, score - 10 * cautions.length);
+
+      if (!agnivasa.auspicious) blockingReasons.push(`Agnivāsa in ${agnivasa.locationLabel}`);
+      if (!tarabala.auspicious) blockingReasons.push(`Tārābala is ${tarabala.taraName} (${tarabala.status})`);
+      if (!chandrabala.auspicious) blockingReasons.push(`Chandrabala weak (House ${chandrabala.house} — ${chandrabala.status})`);
+
+      if (agnivasa.auspicious && tarabala.auspicious && chandrabala.status === 'auspicious' && cautions.length === 0) {
+        verdict = 'uttama';
+        verdictLabel = 'Uttama (Highly Suitable)';
+        suitable = true;
+      } else if (agnivasa.auspicious && tarabala.auspicious && chandrabala.auspicious) {
+        verdict = 'madhyama';
+        verdictLabel = cautions.length ? 'Madhyama (Suitable with Caution)' : 'Madhyama (Suitable)';
+        suitable = true;
+      } else {
+        verdict = 'varjya';
+        verdictLabel = 'Varjya (Avoid for Agnikārya)';
+        suitable = false;
+      }
     } else {
-      verdict = 'varjya';
-      verdictLabel = 'Varjya (Avoid for Agnikārya)';
-      suitable = false;
+      // Specific Muhurta Rules: Vivaha, Upanayana, Griha Pravesha
+      const tInPaksha = p.tithi.tithiInPaksha; // 1..15
+      const isRikta = [4, 9, 14].includes(tInPaksha);
+      const isAshtamiOrChaturdashi = tInPaksha === 8 || tInPaksha === 14;
+      const isAmavasya = p.tithi.idx === 29;
+      const isShukla = p.paksha === 'Shukla';
+      const masaClean = p.lunarMonth.replace(/^Adhika\s+/i, '').trim();
+      const isAdhika = /^Adhika\s+/i.test(p.lunarMonth);
+      const timeSun = Astronomy.MakeTime(d);
+      const ayanSun = getAyanamsha(getJulianDay(d), ayanamsha);
+      const sunSid = normalize360(getTropicalLongitude(Astronomy.Body.Sun, timeSun).lon - ayanSun);
+      const isUttarayana = sunSid >= 270 || sunSid < 90;
+      const isChaturmasya =
+        (masaClean === 'Ashadha' && isShukla && tInPaksha >= 11) ||
+        masaClean === 'Shravana' ||
+        masaClean === 'Bhadrapada' ||
+        masaClean === 'Ashwina' ||
+        (masaClean === 'Kartika' && isShukla && tInPaksha <= 12);
+
+      let masaOk = false;
+      let vaaraOk = false;
+      let naksOk = false;
+      let tithiOk = false;
+
+      if (eventType === 'vivaha') {
+        masaOk = !isAdhika && !isChaturmasya && VIVAHA_MASAS.has(masaClean);
+        vaaraOk = [1, 3, 4, 5].includes(p.vaara.idx);
+        naksOk = VIVAHA_NAKS.has(p.nakshatra.idx);
+        tithiOk = !isRikta && !isAshtamiOrChaturdashi && !isAmavasya && (isShukla || tInPaksha <= 5);
+        if (isChaturmasya) {
+          blockingReasons.push('Chāturmāsya (Āṣāḍha Śukla Ekādaśī to Tulsi Vivāha) — Vivāha is prohibited');
+        } else if (!masaOk) {
+          blockingReasons.push(`Māsa (${p.lunarMonth}) is not prescribed for Vivāha`);
+        }
+        if (!isChaturmasya && !isUttarayana && masaOk) {
+          cautions.push('Dakṣiṇāyana (after Tulsi Vivāha) — permitted once Chāturmāsya ends, though Uttarāyaṇa is preferred.');
+        }
+        if (tInPaksha === 11) {
+          cautions.push(`Ekādaśī (${p.tithi.name}) — generally avoided for agnikārya-based rites.`);
+        }
+        if (p.vaara.idx === 2) blockingReasons.push('Maṅgalavāra (Tuesday) avoided for Vivāha');
+        else if (!vaaraOk) cautions.push(`${p.vaara.name} is secondary/Madhyama for Vivāha (Mon/Wed/Thu/Fri preferred).`);
+        if (!naksOk) blockingReasons.push(`Nakṣatra (${p.nakshatra.name}) is not in Vivāha Śubha Nakṣatras`);
+        if (!tithiOk) blockingReasons.push(`Tithi (${p.paksha} ${p.tithi.name}) is avoided for Vivāha`);
+        specificRulesSummary = 'Vivāha Muhūrta: Śubha Māsa · Tithi · Nakṣatra · Tārābala · Chandrabala · Gurubala';
+      } else if (eventType === 'upanayana') {
+        masaOk = !isAdhika && isUttarayana && UPANAYANA_MASAS.has(masaClean);
+        vaaraOk = [0, 1, 3, 4, 5].includes(p.vaara.idx);
+        naksOk = UPANAYANA_NAKS.has(p.nakshatra.idx);
+        tithiOk = isShukla && [2, 3, 5, 7, 10, 12, 13].includes(tInPaksha);
+        if (!isUttarayana) {
+          blockingReasons.push('Dakṣiṇāyana — Upanayana strictly requires Uttarāyaṇa (Makara to Karkataka Saṅkrānti)');
+        } else if (!masaOk) {
+          blockingReasons.push(`Māsa (${p.lunarMonth}) — Uttarāyaṇa Māgh–Jyeṣṭha required for Upanayana`);
+        }
+        if ([2, 6].includes(p.vaara.idx)) blockingReasons.push(`${p.vaara.name} avoided for Upanayana`);
+        if (!naksOk) blockingReasons.push(`Nakṣatra (${p.nakshatra.name}) is not in Upanayana Śubha Nakṣatras`);
+        if (!tithiOk) blockingReasons.push(`Tithi (${p.paksha} ${p.tithi.name}) — Śukla Pakṣa Śubha Tithi required (Ekādaśī avoided)`);
+        specificRulesSummary = 'Upanayana Muhūrta: Strictly Uttarāyaṇa · Śukla Tithi · Nakṣatra · Tārābala · Chandrabala · Gurubala';
+      } else {
+        // griha_pravesha
+        masaOk = !isAdhika && GRIHA_MASAS.has(masaClean);
+        vaaraOk = [1, 3, 4, 5, 6].includes(p.vaara.idx);
+        naksOk = GRIHA_NAKS.has(p.nakshatra.idx);
+        tithiOk = !isRikta && !isAshtamiOrChaturdashi && !isAmavasya && (isShukla || tInPaksha <= 5);
+        if (!masaOk) blockingReasons.push(`Māsa (${p.lunarMonth}) is not prescribed for Gṛha Praveśa`);
+        if ([0, 2].includes(p.vaara.idx)) blockingReasons.push(`${p.vaara.name} avoided for Gṛha Pravesha`);
+        if (!naksOk) blockingReasons.push(`Nakṣatra (${p.nakshatra.name}) is not in Gṛha Praveśa Śubha Nakṣatras`);
+        if (!tithiOk) blockingReasons.push(`Tithi (${p.paksha} ${p.tithi.name}) is avoided for Gṛha Praveśa`);
+        if (tInPaksha === 11) {
+          cautions.push(`Ekādaśī (${p.tithi.name}) — generally avoided for agnikārya-based rites.`);
+        }
+        specificRulesSummary = 'Gṛha Praveśa Muhūrta: Śubha Māsa · Tithi · Sthira/Śubha Nakṣatra · Tārābala · Chandrabala · Gurubala';
+      }
+
+      if (p.karana.isBhadra) {
+        cautions.push('Bhadra (Viṣṭi Karaṇa) active — avoid auspicious commencement during Bhadra.');
+      }
+      const pPrefix = hasPartner ? 'Vara ' : '';
+      if (!tarabala.auspicious) blockingReasons.push(`${pPrefix}Tārābala is ${tarabala.taraName} (${tarabala.status})`);
+      if (!chandrabala.auspicious) blockingReasons.push(`${pPrefix}Chandrabala weak (House ${chandrabala.house} — ${chandrabala.status})`);
+
+      if (gurubala) {
+        if (gurubala.status === 'inauspicious') {
+          if (eventType === 'vivaha' || eventType === 'upanayana') {
+            blockingReasons.push(`${pPrefix}Gurubala weak (Guru in House ${gurubala.house} — Guru Śānti needed)`);
+          } else {
+            cautions.push(`Gurubala weak (Guru in House ${gurubala.house}) — perform Guru Prīti if proceeding.`);
+          }
+        } else if (gurubala.status === 'remedy') {
+          cautions.push(`${pPrefix}Gurubala Madhyama (Guru in House ${gurubala.house} — Guru Śānti recommended).`);
+        }
+      }
+
+      if (hasPartner && partnerTarabala && partnerChandrabala && partnerGurubala) {
+        if (!partnerTarabala.auspicious) blockingReasons.push(`Vadhu Tārābala is ${partnerTarabala.taraName} (${partnerTarabala.status})`);
+        if (!partnerChandrabala.auspicious) blockingReasons.push(`Vadhu Chandrabala weak (House ${partnerChandrabala.house} — ${partnerChandrabala.status})`);
+        if (partnerGurubala.status === 'inauspicious') {
+          blockingReasons.push(`Vadhu Gurubala weak (Guru in House ${partnerGurubala.house} — Guru Śānti needed)`);
+        } else if (partnerGurubala.status === 'remedy') {
+          cautions.push(`Vadhu Gurubala Madhyama (Guru in House ${partnerGurubala.house} — Guru Śānti recommended).`);
+        }
+      }
+
+      if (masaOk) score += 20;
+      if (vaaraOk) score += 10;
+      if (tithiOk) score += 15;
+      if (naksOk) score += 20;
+      if (tarabala.auspicious) score += 15;
+      else if (tarabala.status === 'caution') score += 5;
+      if (chandrabala.status === 'auspicious') score += 10;
+      else if (chandrabala.status === 'neutral') score += 5;
+      if (gurubala?.status === 'auspicious') score += 10;
+      else if (gurubala?.status === 'remedy') score += 5;
+      if (hasPartner && (!partnerTarabala?.auspicious || !partnerChandrabala?.auspicious || partnerGurubala?.status === 'inauspicious')) {
+        score = Math.max(0, score - 20);
+      }
+      if (cautions.length) score = Math.max(0, score - 5 * cautions.length);
+
+      const partnerCoreOk = !hasPartner || (partnerTarabala!.auspicious && partnerChandrabala!.auspicious);
+      const partnerGuruOk = !hasPartner || partnerGurubala!.status === 'auspicious';
+      const partnerNotInausp = !hasPartner || partnerGurubala!.status !== 'inauspicious';
+
+      const coreOk = masaOk && naksOk && tithiOk && tarabala.auspicious && chandrabala.auspicious && partnerCoreOk && (eventType === 'vivaha' ? p.vaara.idx !== 2 : vaaraOk);
+      const guruOk = (!gurubala || gurubala.status === 'auspicious') && partnerGuruOk;
+      if (coreOk && guruOk && vaaraOk && cautions.length === 0) {
+        verdict = 'uttama';
+        verdictLabel = 'Uttama (Highly Suitable)';
+        suitable = true;
+      } else if (coreOk && (eventType === 'griha_pravesha' || (gurubala?.status !== 'inauspicious' && partnerNotInausp))) {
+        verdict = 'madhyama';
+        verdictLabel = cautions.length ? 'Madhyama (Suitable with Caution)' : 'Madhyama (Suitable)';
+        suitable = true;
+      } else {
+        verdict = 'varjya';
+        verdictLabel = 'Varjya (Avoid)';
+        suitable = false;
+      }
     }
+
+    const muhurtaLagnas = suitable && eventType !== 'general'
+      ? calculateMuhurtaLagnas(p.sunMoon.sunrise, p.sunMoon.sunset, city, ayanamsha, eventType, janmaRashiIdx, hasPartner ? partnerRashiIdx : undefined)
+      : undefined;
 
     const recommendedWindows: { name: string; time: string }[] = [];
     if (suitable) {
@@ -391,9 +710,16 @@ export function calculateAgnikaryaMuhurtas(
       tithi: p.tithi.name,
       nakshatra: p.nakshatra.name,
       moonRashi: RASHIS[moonRashiIdx].en,
+      eventType,
       agnivasa,
       tarabala,
       chandrabala,
+      gurubala,
+      partnerTarabala,
+      partnerChandrabala,
+      partnerGurubala,
+      muhurtaLagnas,
+      specificRulesSummary,
       cautions,
       blockingReasons,
       score,
