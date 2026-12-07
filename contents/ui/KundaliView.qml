@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "I18n.js" as I18n
 
 Item {
     id: view
@@ -69,8 +70,9 @@ Item {
     readonly property var vargaKeys: ["D1", "D2", "D3", "D4", "D7", "D8", "D9", "D10", "D11", "D12", "D16", "D20", "D24", "D27", "D30", "D40", "D45", "D60"]
 
     readonly property var rashisEn: ["Mesh", "Vrishabha", "Mithuna", "Karka", "Simha", "Kanya", "Tula", "Vrishchika", "Dhanu", "Makar", "Kumbha", "Meena"]
-    readonly property var rashisIast: ["Meṣa", "Vṛṣabha", "Mithuna", "Karka", "Siṃha", "Kanyā", "Tulā", "Vṛścika", "Dhanu", "Makara", "Kumbha", "Mīna"]
-    readonly property var rashisDev: ["मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुम्भ", "मीन"]
+    readonly property var rashisIast: ["Meṣa", "Vṛṣabha", "Mithuna", "Karkaṭa", "Siṁha", "Kanyā", "Tulā", "Vṛścika", "Dhanuḥ", "Makara", "Kumbha", "Mīna"]
+    readonly property var rashisSa: ["मेषः", "वृषभः", "मिथुनम्", "कर्कटः", "सिंहः", "कन्या", "तुला", "वृश्चिकः", "धनुः", "मकरः", "कुम्भः", "मीनः"]
+    readonly property var rashisKn: ["ಮೇಷ", "ವೃಷಭ", "ಮಿಥುನ", "ಕರ್ಕಾಟಕ", "ಸಿಂಹ", "ಕನ್ಯಾ", "ತುಲಾ", "ವೃಶ್ಚಿಕ", "ಧನು", "ಮಕರ", "ಕುಂಭ", "ಮೀನ"]
 
     readonly property var uiTxt: ({
         "en": {
@@ -199,35 +201,35 @@ Item {
             "title": "Kundalī (Janma Kuṇḍalī)",
             "compute": "Gaṇanā",
             "searchCity": "Nagara",
-            "searchPlaceholder": "Nagara khojeṁ…",
-            "searchBtn": "Khojeṁ",
-            "manualCrd": "Athavā nirdeśāṅka",
-            "actualCoords": "Janma sthāna",
-            "lat": "Akṣāṁśa",
-            "lon": "Reṣāṁśa",
-            "alt": "Ucchtā (m)",
-            "tzh": "Samaya (h)",
-            "date": "Dināṅka",
-            "month": "Māsa",
-            "year": "Varṣa",
-            "latLabel": "Akṣāṁśa",
-            "lonLabel": "Reṣāṁśa",
-            "altLabel": "Ucchtā (m)",
-            "tzLabel": "Samaya-kṣetra (h)",
+            "searchPlaceholder": "Nagaram anveṣaya…",
+            "searchBtn": "Anveṣaya",
+            "manualCrd": "Athavā nirdeśāṅkān likhatu",
+            "actualCoords": "Janma-sthānam",
+            "lat": "Akṣāṁśaḥ",
+            "lon": "Rekhāṁśaḥ",
+            "alt": "Unnatiḥ (m)",
+            "tzh": "Kāla-maṇḍalam (h)",
+            "date": "Dināṅkaḥ",
+            "month": "Māsaḥ",
+            "year": "Varṣam",
+            "latLabel": "Akṣāṁśaḥ",
+            "lonLabel": "Rekhāṁśaḥ",
+            "altLabel": "Unnatiḥ (m)",
+            "tzLabel": "Kāla-maṇḍalam (h)",
             "lagna": "Lagna:",
-            "nineGrahas": "Nava Graha",
-            "vargas": "Varga Kuṇḍalī",
-            "vargaChart": "Varga cakra",
-            "vimshottari": "Vimśottarī Daśā",
-            "balance": "śeṣa",
-            "ayanamsa": "Ayanāṁśa",
-            "noChart": "Abhī kuṇḍalī nahīṁ.",
-            "invalidDate": "Tithi DD-MM-YYYY deṁ.",
-            "computing": "Gaṇanā…",
-            "analysing": "Kundalī-viśleṣaṇam…",
-            "parseFail": "Uttara nahīṁ milā.",
-            "engineErr": "Yantra-truṭi (%1).",
-            "searchErr": "Nagara khoja truṭi (%1).",
+            "nineGrahas": "Nava Grahāḥ",
+            "vargas": "Varga-kuṇḍalyaḥ",
+            "vargaChart": "Varga-cakram",
+            "vimshottari": "Viṁśottarī Daśā",
+            "balance": "śeṣaḥ",
+            "ayanamsa": "Ayanāṁśaḥ",
+            "noChart": "Adhunā kuṇḍalī na gaṇitā.",
+            "invalidDate": "Dināṅkaṁ DD-MM-YYYY rūpeṇa likhatu.",
+            "computing": "Gaṇyate…",
+            "analysing": "Kuṇḍalī-viśleṣaṇam…",
+            "parseFail": "Uttaraṁ paṭhituṁ na śaktam.",
+            "engineErr": "Yantra-doṣaḥ (%1).",
+            "searchErr": "Nagarānveṣaṇe doṣaḥ (%1).",
             "housePrefix": "Bhāva",
             "houseHead": "Bhāva %1 · %2",
             "sayana": "Sāyana",
@@ -317,142 +319,270 @@ Item {
             "loaded": "'%1' uddhṛtam.",
             "profSummary": "%1 · %2:%3 · %4, %5 · %6"
         },
-        "devanagari": {
-            "title": "कुंडली (जन्म कुंडली)",
-            "compute": "गणना करें",
-            "searchCity": "शहर",
-            "searchPlaceholder": "शहर खोजें…",
-            "searchBtn": "खोजें",
-            "manualCrd": "या निर्देशांक भरें",
-            "actualCoords": "जन्म स्थान",
-            "lat": "अक्षांश",
-            "lon": "रेखांश",
-            "alt": "ऊँचाई (मी)",
-            "tzh": "समय (घं)",
-            "date": "दिनांक",
-            "month": "मास",
-            "year": "वर्ष",
-            "latLabel": "अक्षांश",
-            "lonLabel": "रेखांश",
-            "altLabel": "ऊँचाई (मी)",
-            "tzLabel": "समय क्षेत्र (घं)",
-            "lagna": "लग्न:",
-            "nineGrahas": "नव ग्रह",
-            "vargas": "वर्ग कुंडलियाँ (D चार्ट)",
-            "vargaChart": "वर्ग चक्र",
-            "vimshottari": "विमशोत्तरी दशा",
-            "balance": "शेष",
-            "ayanamsa": "अयनांश",
-            "noChart": "अभी कोई कुंडली गणना नहीं हुई।",
-            "invalidDate": "दिनांक DD-MM-YYYY प्रारूप में दर्ज करें।",
-            "computing": "गणना हो रही है…",
-            "analysing": "कुंडली विश्लेषण हो रहा है…",
-            "parseFail": "प्रतिक्रिया पार्स नहीं हुई।",
-            "engineErr": "इंजन त्रुटि (%1)।",
-            "searchErr": "शहर खोज विफल (%1)।",
-            "housePrefix": "भाव",
-            "houseHead": "भाव %1 · %2",
-            "sayana": "सायन",
-            "style": "चक्र शैली",
-            "north": "उत्तर भारतीय",
-            "south": "दक्षिण भारतीय",
-            "east": "पूर्व भारतीय",
-            "motion": "गति",
+        "sa": {
+            "title": "कुण्डली (जन्मकुण्डली)",
+            "compute": "गणयतु",
+            "searchCity": "नगरम्",
+            "searchPlaceholder": "नगरम् अन्वेषयतु…",
+            "searchBtn": "अन्वेषयतु",
+            "manualCrd": "अथवा निर्देशाङ्कान् लिखतु",
+            "actualCoords": "जन्मस्थानम्",
+            "lat": "अक्षांशः",
+            "lon": "रेखांशः",
+            "alt": "उन्नतिः (मी)",
+            "tzh": "कालमण्डलम् (हो)",
+            "date": "दिनाङ्कः",
+            "month": "मासः",
+            "year": "वर्षम्",
+            "latLabel": "अक्षांशः",
+            "lonLabel": "रेखांशः",
+            "altLabel": "उन्नतिः (मी)",
+            "tzLabel": "कालमण्डलम् (हो)",
+            "lagna": "लग्नम्:",
+            "nineGrahas": "नव ग्रहाः",
+            "vargas": "वर्गकुण्डल्यः (D चक्राणि)",
+            "vargaChart": "वर्गचक्रम्",
+            "vimshottari": "विंशोत्तरी दशा",
+            "balance": "शेषः",
+            "ayanamsa": "अयनांशः",
+            "noChart": "अधुना कुण्डली न गणिता।",
+            "invalidDate": "दिनाङ्कं DD-MM-YYYY रूपेण लिखतु।",
+            "computing": "गण्यते…",
+            "analysing": "कुण्डलीविश्लेषणं प्रचलति…",
+            "parseFail": "उत्तरं पठितुं न शक्तम्।",
+            "engineErr": "यन्त्रदोषः (%1)।",
+            "searchErr": "नगरान्वेषणे दोषः (%1)।",
+            "housePrefix": "भावः",
+            "houseHead": "भावः %1 · %2",
+            "sayana": "सायनम्",
+            "style": "चक्रशैली",
+            "north": "उत्तरभारतीयम्",
+            "south": "दक्षिणभारतीयम्",
+            "east": "पूर्वभारतीयम्",
+            "motion": "गतिः",
             "vakri": "वक्री",
             "maargi": "मार्गी",
-            "asta": "अस्त",
-            "vargottam": "वर्गोत्तम",
-            "dig": "स्थिति",
-            "deg": "अंश",
-            "nakCol": "नक्षत्र",
-            "rashiCol": "राशि #",
+            "asta": "अस्तः",
+            "vargottam": "वर्गोत्तमः",
+            "dig": "स्थितिः",
+            "deg": "अंशः",
+            "nakCol": "नक्षत्रम्",
+            "rashiCol": "राशिः #",
             "lord": "स्वामी",
-            "houses": "भाव",
-            "current": "वर्तमान",
+            "houses": "भावाः",
+            "current": "वर्तमाना",
             "md": "महादशा",
-            "ad": "अंतर्दशा",
-            "pd": "प्रत्यंतर्दशा",
-            "show": "विस्तार",
-            "dashaHeader": "9 महादशाएँ · वर्तमान स्वतः खुला",
-            "selectVarga": "वर्ग",
-            "digLegend": "<font color='#e67e22'><b>R</b></font> = ग्रह की राशि का क्रमांक · <b>ᴷ</b> = केंद्र (1/4/7/10) · <font color='#2ecc71'><b>V</b></font> = वर्गोत्तम (D1 व D9 में समान राशि) · <font color='#c0392b'><b>ᴿ</b></font>/लाल नाम = वक्री · <b>●</b> = अस्त",
-            "rTooltip": "R = राशि क्रमांक: यह ग्रह %1वीं राशि में स्थित है — %2। 1 = मेष, 12 = मीन। केंद्र (1/4/7/10) होने पर ᴷ जुड़ा है।",
-            "vTooltip": "V = वर्गोत्तम: यह ग्रह राशि (D1) और नवांश (D9) दोनों चार्ट में एक ही राशि में है — बलवान माना जाता है।",
-            "analyze": "विश्लेषण",
-            "analyzing": "विश्लेषण हो रहा है…",
-            "analysisYogas": "प्राप्त योग:",
-            "noYogas": "कोई संरचित योग प्राप्त नहीं हुआ।",
-            "formation": "गठन:",
-            "participants": "ग्रह:",
-            "effect": "फल:",
-            "source": "स्रोत:",
-            "moonSign": "चन्द्र राशि:",
-            "nakLord": "नक्षत्र स्वामी:",
-            "nameInitial": "नाम प्रारंभ:",
-            "upapada": "उपपद लग्न",
-            "shreeLagna": "श्री लग्न",
-            "induLagna": "इन्दु लग्न",
-            "specialLagnas": "विशेष लग्न",
-            "shadbala": "षड्बल (छह प्रकार का बल)",
+            "ad": "अन्तर्दशा",
+            "pd": "प्रत्यन्तर्दशा",
+            "show": "विस्तारः",
+            "dashaHeader": "९ महादशाः · वर्तमाना स्वतः उद्घाटिता",
+            "selectVarga": "वर्गः",
+            "digLegend": "<font color='#e67e22'><b>R</b></font> = ग्रहस्य राशिक्रमाङ्कः · <b>ᴷ</b> = केन्द्रम् (1/4/7/10) · <font color='#2ecc71'><b>V</b></font> = वर्गोत्तमः (D1 तथा D9 मध्ये समाना राशिः) · <font color='#c0392b'><b>ᴿ</b></font>/रक्तनाम = वक्री · <b>●</b> = अस्तः",
+            "rTooltip": "R = राशिक्रमाङ्कः: अयं ग्रहः %1-राशौ स्थितः — %2। 1 = मेषः, 12 = मीनः। केन्द्रे (1/4/7/10) सति ᴷ युज्यते।",
+            "vTooltip": "V = वर्गोत्तमः: अयं ग्रहः राशिचक्र (D1) नवांशचक्र (D9) च उभयोः एकस्यामेव राशौ स्थितः — बलवान् मन्यते।",
+            "analyze": "विश्लेषणम्",
+            "analyzing": "विश्लेषणं प्रचलति…",
+            "analysisYogas": "प्राप्ताः योगाः:",
+            "noYogas": "कोऽपि संरचितः योगः न प्राप्तः।",
+            "formation": "गठनम्:",
+            "participants": "ग्रहाः:",
+            "effect": "फलम्:",
+            "source": "स्रोतः:",
+            "moonSign": "चन्द्रराशिः:",
+            "nakLord": "नक्षत्रस्वामी:",
+            "nameInitial": "नामाक्षरम्:",
+            "upapada": "उपपदलग्नम्",
+            "shreeLagna": "श्रीलग्नम्",
+            "induLagna": "इन्दुलग्नम्",
+            "specialLagnas": "विशेषलग्नानि",
+            "shadbala": "षड्बलम् (षड्विधबलम्)",
             "strong": "बलवान्",
-            "weak": "दुर्बल",
-            "rupas": "रूप",
-            "required": "अपेक्षित",
-            "total": "योग",
-            "sbSthana": "स्थान",
+            "weak": "दुर्बलः",
+            "rupas": "रूपाणि",
+            "required": "अपेक्षितम्",
+            "total": "योगः",
+            "sbSthana": "स्थानम्",
             "sbDig": "दिक्",
-            "sbKala": "काल",
+            "sbKala": "कालः",
             "sbChesta": "चेष्टा",
-            "sbNaisargika": "नैसर्गिक",
-            "sbDrik": "दृष्टि",
-            "karakas": "चर कारक",
-            "scheme": "विधि",
-            "sevenKaraka": "7-कारक (राहु रहित)",
-            "eightKaraka": "8-कारक (राहु सहित)",
-            "karakaCol": "कारक",
-            "meaningCol": "अर्थ",
-            "graha": "ग्रह",
-            "sign": "राशि",
-            "ghatak": "घातक चक्र",
-            "ghatakIntro": "%1 (चंद्र) राशि वाले के अशुभ तत्व — इनके मिलने पर नया कार्य शुरू न करें।",
-            "ghatMaas": "घात मास",
-            "ghatTithi": "घात तिथि",
-            "ghatVaar": "घात वार",
-            "ghatNak": "घात नक्षत्र",
-            "ghatYoga": "घात योग",
-            "ghatKarana": "घात करण",
-            "prahar": "घात प्रहर",
-            "ghatChandraM": "घात चंद्र (पुरुष)",
-            "ghatChandraF": "घात चंद्र (स्त्री)",
-            "pos": "राशि से",
-            "saveKundali": "सहेजें",
-            "loadKundali": "लोड करें",
-            "saveTitle": "कुंडली सहेजें",
-            "savePrompt": "प्रोफ़ाइल नाम",
-            "saved": "'%1' सहेज ली गई।",
-            "savedFail": "सहेजने में त्रुटि (%1)।",
-            "listTitle": "कुंडली लोड करें",
-            "loadPrompt": "सहेजी गई प्रोफ़ाइलें:",
-            "noProfiles": "अभी कोई प्रोफ़ाइल सहेजी नहीं गई।",
-            "loadFail": "लोड करने में त्रुटि (%1)।",
-            "delProf": "हटाएँ",
-            "loaded": "'%1' लोड हो गई।",
+            "sbNaisargika": "नैसर्गिकम्",
+            "sbDrik": "दृष्टिः",
+            "karakas": "चरकारकाः",
+            "scheme": "विधिः",
+            "sevenKaraka": "७-कारकाः (राहुं विना)",
+            "eightKaraka": "८-कारकाः (राहुणा सह)",
+            "karakaCol": "कारकः",
+            "meaningCol": "अर्थः",
+            "graha": "ग्रहः",
+            "sign": "राशिः",
+            "ghatak": "घातकचक्रम्",
+            "ghatakIntro": "%1 (चन्द्र) राशौ जातस्य अशुभतत्त्वानि — एतेषां संयोगे नूतनं कार्यं न आरभेत।",
+            "ghatMaas": "घातमासः",
+            "ghatTithi": "घाततिथिः",
+            "ghatVaar": "घातवारः",
+            "ghatNak": "घातनक्षत्रम्",
+            "ghatYoga": "घातयोगः",
+            "ghatKarana": "घातकरणम्",
+            "prahar": "घातप्रहरः",
+            "ghatChandraM": "घातचन्द्रः (पुरुषः)",
+            "ghatChandraF": "घातचन्द्रः (स्त्री)",
+            "pos": "राशितः",
+            "saveKundali": "रक्षतु",
+            "loadKundali": "आरोपयतु",
+            "saveTitle": "कुण्डलीं रक्षतु",
+            "savePrompt": "नाम",
+            "saved": "'%1' रक्षिता।",
+            "savedFail": "रक्षणे दोषः (%1)।",
+            "listTitle": "कुण्डलीम् आरोपयतु",
+            "loadPrompt": "रक्षिताः कुण्डल्यः:",
+            "noProfiles": "अधुना कापि कुण्डली न रक्षिता।",
+            "loadFail": "आरोपणे दोषः (%1)।",
+            "delProf": "अपनयतु",
+            "loaded": "'%1' आरोपिता।",
+            "profSummary": "%1 · %2:%3 · %4, %5 · %6"
+        },
+        "kn": {
+            "title": "ಕುಂಡಲಿ (ಜನ್ಮ ಕುಂಡಲಿ)",
+            "compute": "ಲೆಕ್ಕಹಾಕಿ",
+            "searchCity": "ನಗರ",
+            "searchPlaceholder": "ನಗರ ಹುಡುಕಿ…",
+            "searchBtn": "ಹುಡುಕಿ",
+            "manualCrd": "ಅಥವಾ ನಿರ್ದೇಶಾಂಕಗಳನ್ನು ನಮೂದಿಸಿ",
+            "actualCoords": "ಜನ್ಮ ಸ್ಥಳ",
+            "lat": "ಅಕ್ಷಾಂಶ",
+            "lon": "ರೇಖಾಂಶ",
+            "alt": "ಎತ್ತರ (ಮೀ)",
+            "tzh": "ಸಮಯ ವಲಯ (ಗಂ)",
+            "date": "ದಿನಾಂಕ",
+            "month": "ತಿಂಗಳು",
+            "year": "ವರ್ಷ",
+            "latLabel": "ಅಕ್ಷಾಂಶ",
+            "lonLabel": "ರೇಖಾಂಶ",
+            "altLabel": "ಎತ್ತರ (ಮೀ)",
+            "tzLabel": "ಸಮಯ ವಲಯ (ಗಂ)",
+            "lagna": "ಲಗ್ನ:",
+            "nineGrahas": "ನವ ಗ್ರಹಗಳು",
+            "vargas": "ವರ್ಗ ಕುಂಡಲಿಗಳು",
+            "vargaChart": "ವರ್ಗ ಚಕ್ರ",
+            "vimshottari": "ವಿಂಶೋತ್ತರಿ ದಶಾ",
+            "balance": "ಶೇಷ",
+            "ayanamsa": "ಅಯನಾಂಶ",
+            "noChart": "ಇನ್ನೂ ಯಾವುದೇ ಕುಂಡಲಿ ಲೆಕ್ಕಹಾಕಲಾಗಿಲ್ಲ.",
+            "invalidDate": "ದಿನಾಂಕವನ್ನು DD-MM-YYYY ರೂಪದಲ್ಲಿ ನಮೂದಿಸಿ.",
+            "computing": "ಲೆಕ್ಕಹಾಕಲಾಗುತ್ತಿದೆ…",
+            "analysing": "ಕುಂಡಲಿ ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತಿದೆ…",
+            "parseFail": "ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಓದಲಾಗಲಿಲ್ಲ.",
+            "engineErr": "ಯಂತ್ರ ದೋಷ (%1). ಸೇವೆ ಚಾಲನೆಯಲ್ಲಿದೆಯೇ?",
+            "searchErr": "ನಗರ ಹುಡುಕಾಟ ವಿಫಲವಾಗಿದೆ (%1).",
+            "housePrefix": "ಭಾವ",
+            "houseHead": "ಭಾವ %1 · %2",
+            "sayana": "ಸಾಯನ",
+            "style": "ಚಕ್ರ ಶೈಲಿ",
+            "north": "ಉತ್ತರ ಭಾರತೀಯ",
+            "south": "ದಕ್ಷಿಣ ಭಾರತೀಯ",
+            "east": "ಪೂರ್ವ ಭಾರತೀಯ",
+            "motion": "ಗತಿ",
+            "vakri": "ವಕ್ರೀ",
+            "maargi": "ಮಾರ್ಗೀ",
+            "asta": "ಅಸ್ತ",
+            "vargottam": "ವರ್ಗೋತ್ತಮ",
+            "dig": "ಸ್ಥಿತಿ",
+            "deg": "ಅಂಶ",
+            "nakCol": "ನಕ್ಷತ್ರ",
+            "rashiCol": "ರಾಶಿ #",
+            "lord": "ಅಧಿಪತಿ",
+            "houses": "ಭಾವಗಳು",
+            "current": "ಪ್ರಸ್ತುತ",
+            "md": "ಮಹಾದಶಾ",
+            "ad": "ಅಂತರ್ದಶಾ",
+            "pd": "ಪ್ರತ್ಯಂತರ್ದಶಾ",
+            "show": "ವಿಸ್ತರಿಸಿ",
+            "dashaHeader": "9 ಮಹಾದಶೆಗಳು · ಪ್ರಸ್ತುತ ದಶಾ ತೆರೆಯಲಾಗಿದೆ",
+            "selectVarga": "ವರ್ಗ",
+            "digLegend": "<font color='#e67e22'><b>R</b></font> = ಗ್ರಹದ ರಾಶಿ ಸಂಖ್ಯೆ · <b>ᴷ</b> = ಕೇಂದ್ರ (1/4/7/10) · <font color='#2ecc71'><b>V</b></font> = ವರ್ಗೋತ್ತಮ (D1 ಮತ್ತು D9 ರಲ್ಲಿ ಒಂದೇ ರಾಶಿ) · <font color='#c0392b'><b>ᴿ</b></font>/ಕೆಂಪು ಹೆಸರು = ವಕ್ರೀ · <b>●</b> = ಅಸ್ತ",
+            "rTooltip": "R = ರಾಶಿ ಸಂಖ್ಯೆ: ಈ ಗ್ರಹವು %1ನೇ ರಾಶಿಯಲ್ಲಿದೆ — %2. 1 = ಮೇಷ, 12 = ಮೀನ. ಕೇಂದ್ರ (1/4/7/10) ಆಗಿದ್ದರೆ ᴷ ಸೇರಿಸಲಾಗುತ್ತದೆ.",
+            "vTooltip": "V = ವರ್ಗೋತ್ತಮ: ಈ ಗ್ರಹವು ರಾಶಿ (D1) ಮತ್ತು ನವಾಂಶ (D9) ಎರಡರಲ್ಲೂ ಒಂದೇ ರಾಶಿಯಲ್ಲಿದೆ — ಬಲಿಷ್ಠವೆಂದು ಪರಿಗಣಿಸಲಾಗುತ್ತದೆ.",
+            "analyze": "ವಿಶ್ಲೇಷಿಸಿ",
+            "analyzing": "ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತಿದೆ…",
+            "analysisYogas": "ಕಂಡುಬಂದ ಯೋಗಗಳು:",
+            "noYogas": "ಯಾವುದೇ ಪ್ರಮುಖ ಯೋಗಗಳು ಕಂಡುಬಂದಿಲ್ಲ.",
+            "formation": "ರಚನೆ:",
+            "participants": "ಗ್ರಹಗಳು:",
+            "effect": "ಫಲ:",
+            "source": "ಮೂಲ:",
+            "moonSign": "ಚಂದ್ರ ರಾಶಿ:",
+            "nakLord": "ನಕ್ಷತ್ರಾಧಿಪತಿ:",
+            "nameInitial": "ಹೆಸರಿನ ಅಕ್ಷರ:",
+            "upapada": "ಉಪಪದ ಲಗ್ನ",
+            "shreeLagna": "ಶ್ರೀ ಲಗ್ನ",
+            "induLagna": "ಇಂದು ಲಗ್ನ",
+            "specialLagnas": "ವಿಶೇಷ ಲಗ್ನಗಳು",
+            "shadbala": "ಷಡ್ಬಲ (ಆರು ವಿಧದ ಬಲ)",
+            "strong": "ಬಲಿಷ್ಠ",
+            "weak": "ದುರ್ಬಲ",
+            "rupas": "ರೂಪಗಳು",
+            "required": "ಅಪೇಕ್ಷಿತ",
+            "total": "ಒಟ್ಟು",
+            "sbSthana": "ಸ್ಥಾನ",
+            "sbDig": "ದಿಕ್",
+            "sbKala": "ಕಾಲ",
+            "sbChesta": "ಚೇಷ್ಟಾ",
+            "sbNaisargika": "ನೈಸರ್ಗಿಕ",
+            "sbDrik": "ದೃಕ್",
+            "karakas": "ಚರ ಕಾರಕಗಳು",
+            "scheme": "ವಿಧಾನ",
+            "sevenKaraka": "7-ಕಾರಕ (ರಾಹು ರಹಿತ)",
+            "eightKaraka": "8-ಕಾರಕ (ರಾಹು ಸಹಿತ)",
+            "karakaCol": "ಕಾರಕ",
+            "meaningCol": "ಅರ್ಥ",
+            "graha": "ಗ್ರಹ",
+            "sign": "ರಾಶಿ",
+            "ghatak": "ಘಾತಕ ಚಕ್ರ",
+            "ghatakIntro": "%1 (ಚಂದ್ರ) ರಾಶಿಯವರಿಗೆ ಅಶುಭಾಂಶಗಳು — ಇವು ಒಟ್ಟಿಗೆ ಬಂದಾಗ ಹೊಸ ಕಾರ್ಯ ಆರಂಭಿಸಬೇಡಿ.",
+            "ghatMaas": "ಘಾತ ಮಾಸ",
+            "ghatTithi": "ಘಾತ ತಿಥಿ",
+            "ghatVaar": "ಘಾತ ವಾರ",
+            "ghatNak": "ಘಾತ ನಕ್ಷತ್ರ",
+            "ghatYoga": "ಘಾತ ಯೋಗ",
+            "ghatKarana": "ಘಾತ ಕರಣ",
+            "prahar": "ಘಾತ ಪ್ರಹರ",
+            "ghatChandraM": "ಘಾತ ಚಂದ್ರ (ಪುರುಷ)",
+            "ghatChandraF": "ಘಾತ ಚಂದ್ರ (ಸ್ತ್ರೀ)",
+            "pos": "ರಾಶಿಯಿಂದ",
+            "saveKundali": "ಉಳಿಸಿ",
+            "loadKundali": "ಲೋಡ್ ಮಾಡಿ",
+            "saveTitle": "ಕುಂಡಲಿ ಉಳಿಸಿ",
+            "savePrompt": "ಹೆಸರು",
+            "saved": "'%1' ಉಳಿಸಲಾಗಿದೆ.",
+            "savedFail": "ಉಳಿಸುವಲ್ಲಿ ದೋಷ (%1).",
+            "listTitle": "ಕುಂಡಲಿ ಲೋಡ್ ಮಾಡಿ",
+            "loadPrompt": "ಉಳಿಸಿದ ಕುಂಡಲಿಗಳು:",
+            "noProfiles": "ಇನ್ನೂ ಯಾವುದೇ ಕುಂಡಲಿ ಉಳಿಸಿಲ್ಲ.",
+            "loadFail": "ಲೋಡ್ ಮಾಡುವಲ್ಲಿ ದೋಷ (%1).",
+            "delProf": "ಅಳಿಸಿ",
+            "loaded": "'%1' ಲೋಡ್ ಆಗಿದೆ.",
             "profSummary": "%1 · %2:%3 · %4, %5 · %6"
         }
     })
 
     function langKey() {
-        return (typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en";
+        var raw = (typeof root !== "undefined" && root.configLang)
+            ? root.configLang
+            : ((typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en");
+        return I18n.normalizeLang(raw);
     }
 
     function txt(key) {
-        var table = uiTxt[langKey()] || uiTxt["en"];
-        return table[key] !== undefined ? table[key] : key;
+        var lk = langKey();
+        var table = uiTxt[lk];
+        if (!table || table[key] === undefined) return "[MISSING:" + lk + ":" + key + "]";
+        return table[key];
     }
 
     function rashiName(idx) {
         switch (langKey()) {
-        case "devanagari": return rashisDev[idx];
+        case "sa": return rashisSa[idx];
+        case "kn": return rashisKn[idx];
         case "iast": return rashisIast[idx];
         default: return rashisEn[idx];
         }
@@ -480,8 +610,10 @@ Item {
 
     function monthNames() {
         switch (langKey()) {
-        case "devanagari":
-            return ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
+        case "sa":
+            return ["जनवरी", "फेब्रुवरी", "मार्च", "एप्रिल्", "मे", "जून्", "जुलै", "अगस्त्", "सितम्बर्", "अक्तूबर्", "नवम्बर्", "दिसम्बर्"];
+        case "kn":
+            return ["ಜನವರಿ", "ಫೆಬ್ರವರಿ", "ಮಾರ್ಚ್", "ಏಪ್ರಿಲ್", "ಮೇ", "ಜೂನ್", "ಜುಲೈ", "ಆಗಸ್ಟ್", "ಸೆಪ್ಟೆಂಬರ್", "ಅಕ್ಟೋಬರ್", "ನವೆಂಬರ್", "ಡಿಸೆಂಬರ್"];
         default:
             return ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
         }
@@ -643,8 +775,10 @@ Item {
 
     function grahaNames() {
         switch (langKey()) {
-        case "devanagari":
-            return ["सूर्य", "चन्द्र", "मङ्गल", "बुध", "गुरु", "शुक्र", "शनि", "राहु", "केतु"];
+        case "sa":
+            return ["सूर्यः", "चन्द्रः", "मङ्गलः", "बुधः", "गुरुः", "शुक्रः", "शनिः", "राहुः", "केतुः"];
+        case "kn":
+            return ["ಸೂರ್ಯ", "ಚಂದ್ರ", "ಮಂಗಳ", "ಬುಧ", "ಗುರು", "ಶುಕ್ರ", "ಶನಿ", "ರಾಹು", "ಕೇತು"];
         case "iast":
             return ["Sūrya", "Candra", "Maṅgala", "Budha", "Guru", "Śukra", "Śani", "Rāhu", "Ketu"];
         default:
@@ -979,9 +1113,13 @@ Item {
     }
 
     function vargaLabelFor(key) {
-        var dev = { "D1": "राशि", "D2": "होरा", "D3": "द्रेष्काण", "D4": "तुर्यांश", "D7": "सप्तांश", "D9": "नवांश", "D10": "दशांश", "D12": "द्वादशांश", "D16": "षोडशांश", "D20": "विंशांश", "D24": "चतुर्विंशांश", "D27": "सप्तविंशांश", "D30": "त्रिंशांश", "D40": "खवेदांश", "D45": "अक्षवेदांश", "D60": "षष्ट्यांश" };
-        var en = key;
-        if (langKey() === "devanagari") return `${key} · ${dev[key] || ""}`.trim();
+        var sa = { "D1": "राशिः", "D2": "होरा", "D3": "द्रेष्काणः", "D4": "तुर्यांशः", "D7": "सप्तांशः", "D9": "नवांशः", "D10": "दशांशः", "D12": "द्वादशांशः", "D16": "षोडशांशः", "D20": "विंशांशः", "D24": "चतुर्विंशांशः", "D27": "सप्तविंशांशः", "D30": "त्रिंशांशः", "D40": "खवेदांशः", "D45": "अक्षवेदांशः", "D60": "षष्ट्यांशः" };
+        var kn = { "D1": "ರಾಶಿ", "D2": "ಹೋರಾ", "D3": "ದ್ರೇಕ್ಕಾಣ", "D4": "ತುರ್ಯಾಂಶ", "D7": "ಸಪ್ತಾಂಶ", "D9": "ನವಾಂಶ", "D10": "ದಶಾಂಶ", "D12": "ದ್ವಾದಶಾಂಶ", "D16": "ಷೋಡಶಾಂಶ", "D20": "ವಿಂಶಾಂಶ", "D24": "ಚತುರ್ವಿಂಶಾಂಶ", "D27": "ಸಪ್ತವಿಂಶಾಂಶ", "D30": "ತ್ರಿಂಶಾಂಶ", "D40": "ಖವೇದಾಂಶ", "D45": "ಅಕ್ಷವೇದಾಂಶ", "D60": "ಷಷ್ಟ್ಯಾಂಶ" };
+        var iast = { "D1": "Rāśi", "D2": "Horā", "D3": "Dreṣkāṇa", "D4": "Turyāṁśa", "D7": "Saptāṁśa", "D9": "Navāṁśa", "D10": "Daśāṁśa", "D12": "Dvādaśāṁśa", "D16": "Ṣoḍaśāṁśa", "D20": "Viṁśāṁśa", "D24": "Caturviṁśāṁśa", "D27": "Saptaviṁśāṁśa", "D30": "Triṁśāṁśa", "D40": "Khavedāṁśa", "D45": "Akṣavedāṁśa", "D60": "Ṣaṣṭyāṁśa" };
+        var lk = langKey();
+        if (lk === "sa") return `${key} · ${sa[key] || ""}`.trim();
+        if (lk === "kn") return `${key} · ${kn[key] || ""}`.trim();
+        if (lk === "iast") return `${key} · ${iast[key] || ""}`.trim();
         return key;
     }
 
@@ -1247,7 +1385,7 @@ spacing: 4
                     to: 23
                     value: 10
                     editable: true
-                    textFromValue: function(v) { return v + i18n("h"); }
+                    textFromValue: function(v) { return v + (({ "en": "h", "iast": "h", "sa": "हो", "kn": "ಗಂ" })[view.langKey()]); }
                     valueFromText: function(t) { return Math.max(0, Math.min(23, parseInt(t) || 0)); }
                 }
 
@@ -1257,7 +1395,7 @@ spacing: 4
                     to: 59
                     value: 30
                     editable: true
-                    textFromValue: function(v) { return v + i18n("m"); }
+                    textFromValue: function(v) { return v + (({ "en": "m", "iast": "m", "sa": "नि", "kn": "ನಿ" })[view.langKey()]); }
                     valueFromText: function(t) { return Math.max(0, Math.min(59, parseInt(t) || 0)); }
                 }
 

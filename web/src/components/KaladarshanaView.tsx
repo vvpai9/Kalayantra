@@ -366,9 +366,9 @@ export const KaladarshanaView: React.FC<KaladarshanaViewProps> = ({
               const isSelected = inspectedDay?.toDateString() === date.toDateString();
               const isToday = new Date().toDateString() === date.toDateString();
               const isKrishna = panchanga.tithi.paksha === 'Krishna';
-              const pakshaAbbr = language === 'devanagari'
+              const pakshaAbbr = language === 'sa'
                 ? (isKrishna ? 'कृ.' : 'शु.')
-                : language === 'kannada'
+                : language === 'kn'
                 ? (isKrishna ? 'ಕೃ.' : 'ಶು.')
                 : isKrishna ? 'Kṛṣ' : 'Śuk';
               const gregDateFull = formatDateFull(date);

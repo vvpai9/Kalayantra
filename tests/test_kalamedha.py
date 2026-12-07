@@ -100,10 +100,10 @@ def test_strengths():
     check("reasons non-empty for all",
           all(r["reasons"] for r in ranks), "reasons missing for some graha")
 
-    kd_dev = sample_kundali(lang="devanagari")
-    swd = KM.strengths_weaknesses(kd_dev, lang="devanagari")
-    check("devanagari rankings", swd["rankings"][0]["name"] in
-          [KM.KalaKosha.GRAHAS["devanagari"][i] for i in range(9)])
+    kd_dev = sample_kundali(lang="sa")
+    swd = KM.strengths_weaknesses(kd_dev, lang="sa")
+    check("sa rankings", swd["rankings"][0]["name"] in
+          [KM.KalaKosha.GRAHAS["sa"][i] for i in range(9)])
 
 
 def test_questions():

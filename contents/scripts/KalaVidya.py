@@ -49,50 +49,56 @@ CATEGORIES = [
 CATEGORY_TITLES = {
     "panchanga":      {"en": "Panchanga (the five limbs)",
                        "iast": "Pañchāṅga",
-                       "devanagari": "पञ्चाङ्ग"},
+                       "sa": "पञ्चाङ्ग"},
     "time":           {"en": "Lunisolar calendar & time",
                        "iast": "Kāla",
-                       "devanagari": "काल"},
+                       "sa": "काल"},
     "sidereal":       {"en": "Sidereal astronomy",
                        "iast": "Siddhānta",
-                       "devanagari": "सिद्धान्त"},
+                       "sa": "सिद्धान्त"},
     "graha":          {"en": "The nine grahas",
                        "iast": "Navagraha",
-                       "devanagari": "नवग्रह"},
+                       "sa": "नवग्रह"},
     "lagna":          {"en": "The ascendant",
                        "iast": "Lagna",
-                       "devanagari": "लग्न"},
+                       "sa": "लग्न"},
     "varga":          {"en": "Divisional charts",
                        "iast": "Varga",
-                       "devanagari": "वर्ग"},
+                       "sa": "वर्ग"},
     "dasha":          {"en": "Period systems",
                        "iast": "Daśā",
-                       "devanagari": "दशा"},
+                       "sa": "दशा"},
     "gochara":        {"en": "Transits",
                        "iast": "Gocāra",
-                       "devanagari": "गोचर"},
+                       "sa": "गोचर"},
     "compatibility":  {"en": "Compatibility (Guna Milan)",
                        "iast": "Gūṇa Milana",
-                       "devanagari": "गुण मिलन"},
+                       "sa": "गुण मिलन"},
     "muhurta":        {"en": "Auspicious timing",
                        "iast": "Muhūrta",
-                       "devanagari": "मुहूर्त"},
+                       "sa": "मुहूर्त"},
     "festival":       {"en": "Festivals & observances",
                        "iast": "Utsava",
-                       "devanagari": "उत्सव"},
+                       "sa": "उत्सव"},
     "method":         {"en": "Engine operating modes",
                        "iast": "Paddhati",
-                       "devanagari": "पद्धति"},
+                       "sa": "पद्धति"},
     "reasoning":      {"en": "Reasoning layers",
                        "iast": "Vidyā",
-                       "devanagari": "विद्या"},
+                       "sa": "विद्या"},
 }
 
 
 def _L(text, lang):
-    """Localize a trilingual dict or pass a plain string through."""
+    """Localize a multilingual dict or pass a plain string through."""
+    import KalaI18n, KalaKosha
+    norm = KalaI18n.normalize_lang(lang)
     if isinstance(text, dict):
-        return text.get(lang) or text.get("en") or ""
+        if norm in text and str(text[norm]).strip():
+            return text[norm]
+        if norm == "kn" and "sa" in text:
+            return KalaKosha.deva_to_kannada(text["sa"])
+        return KalaI18n.pick(text, norm, "KalaVidya")
     return text
 
 
@@ -108,10 +114,10 @@ _CONCEPTS = [
         "category": "panchanga",
         "title": {"en": "Panchanga — the five limbs of a day",
                   "iast": "Pañchāṅga",
-                  "devanagari": "पञ्चाङ्ग"},
+                  "sa": "पञ्चाङ्ग"},
         "summary": {"en": "The five classical components that together describe a day.",
                     "iast": "The five classical components that together describe a day.",
-                    "devanagari": "पंचांग — दिन के पाँच अंग"},
+                    "sa": "पंचांग — दिन के पाँच अंग"},
         "detail": ("The Pañchāṅga ('five limbs') is the traditional Hindu almanac "
                    "compressed to five daily quantities: Tithi (lunar day), Nakshatra "
                    "(constellation of the Moon), Yoga (index of combined Sun–Moon "
@@ -139,10 +145,10 @@ _CONCEPTS = [
         "category": "panchanga",
         "title": {"en": "Tithi — the lunar day",
                   "iast": "Tithi",
-                  "devanagari": "तिथि"},
+                  "sa": "तिथि"},
         "summary": {"en": "A thirtieth of the synodic (lunar) month: 12° of Moon–Sun elongation.",
                     "iast": "A thirtieth of the synodic (lunar) month: 12° of Moon–Sun elongation.",
-                    "devanagari": "मास का तीसवाँ भाग — 12° चन्द्र-सूर्य वियोग"},
+                    "sa": "मास का तीसवाँ भाग — 12° चन्द्र-सूर्य वियोग"},
         "detail": ("One tithi is the time the Moon takes to gain 12° on the Sun in "
                    "elongation; thirty such steps complete the lunar month (360°/12°). "
                    "The first fifteen are the Shukla (waxing) fortnight ending in "
@@ -166,10 +172,10 @@ _CONCEPTS = [
         "category": "panchanga",
         "title": {"en": "Nakshatra — the lunar mansion",
                   "iast": "Nakṣatra",
-                  "devanagari": "नक्षत्र"},
+                  "sa": "नक्षत्र"},
         "summary": {"en": "One of 27 (or 28) fixed star mansions; 13°20′ of ecliptic longitude each.",
                     "iast": "One of 27 (or 28) fixed star mansions; 13°20′ of ecliptic longitude each.",
-                    "devanagari": "27 नक्षत्र — प्रत्येक 13°20′"},
+                    "sa": "27 नक्षत्र — प्रत्येक 13°20′"},
         "detail": ("The ecliptic is divided into 27 equal mansions of 360°/27 = "
                    "13°20′ = 800′ each, reckoned from Aśvinī. Every mansion is ruled "
                    "by one graha (the Nakṣatrādhipati) and is further split into four "
@@ -190,10 +196,10 @@ _CONCEPTS = [
         "category": "panchanga",
         "title": {"en": "Yoga (Panchanga) — the third limb",
                   "iast": "Yoga",
-                  "devanagari": "योग"},
+                  "sa": "योग"},
         "summary": {"en": "One of 27 daily yogas derived from the sum of the Sun's and Moon's longitudes.",
                     "iast": "One of 27 daily yogas derived from the sum of the Sun's and Moon's longitudes.",
-                    "devanagari": "सूर्य-चन्द्र योग से 27 योग"},
+                    "sa": "सूर्य-चन्द्र योग से 27 योग"},
         "detail": ("The daily (panchanga) yoga is unrelated to the Raja/Dhana yogas of "
                    "prognostication: it is a pure time-keeping index. Sun and Moon "
                    "longitudes are summed, reduced mod 360° and divided into 27 equal "
@@ -211,10 +217,10 @@ _CONCEPTS = [
         "category": "panchanga",
         "title": {"en": "Karana — the half-tithi",
                   "iast": "Karaṇa",
-                  "devanagari": "करण"},
+                  "sa": "करण"},
         "summary": {"en": "Half a tithi (6° of elongation); 11 karanas in 60 recurring slots.",
                     "iast": "Half a tithi (6° of elongation); 11 karaṇas in 60 recurring slots.",
-                    "devanagari": "तिथि का आधा — 60 करण"},
+                    "sa": "तिथि का आधा — 60 करण"},
         "detail": ("A karana is the time in which the Moon gains 6° on the Sun — half a "
                    "tithi — so each lunar month holds 60 karanas. Seven movable karanas "
                    "(Bava, Bālava, Kaulava, Taitila, Gara, Vaṇija, Vishti) repeat 8 "
@@ -233,10 +239,10 @@ _CONCEPTS = [
         "category": "panchanga",
         "title": {"en": "Vaara — the weekday",
                   "iast": "Vāra",
-                  "devanagari": "वार"},
+                  "sa": "वार"},
         "summary": {"en": "The seven-day cycle named after its ruling graha.",
                     "iast": "The seven-day cycle named after its ruling graha.",
-                    "devanagari": "ग्रहों के नाम पर सात वार"},
+                    "sa": "ग्रहों के नाम पर सात वार"},
         "detail": ("Weekdays are the one wholly secular limb of the pañchāṅga, named for "
                    "the graha ruling the first hour of the day: Ravivāra (Sun), "
                    "Somavāra (Moon), Maṅgalavāra (Mars), Budhavāra (Mercury), "
@@ -257,10 +263,10 @@ _CONCEPTS = [
         "category": "time",
         "title": {"en": "Masa — the lunar month",
                   "iast": "Māsa",
-                  "devanagari": "मास"},
+                  "sa": "मास"},
         "summary": {"en": "Lunar month named by the sankranti it contains (Chaitra … Phalguna).",
                     "iast": "Lunar month named by the sankranti it contains (Chaitra … Phalguna).",
-                    "devanagari": "संक्रांति से नामित चान्द्र मास"},
+                    "sa": "संक्रांति से नामित चान्द्र मास"},
         "detail": ("Twelve lunar months run from Chaitra to Phalguna. A lunar month is "
                    "named after the solar month that contains it — specifically the "
                    "synodic month in which the Sun's saṅkrānti (entry into a sign) "
@@ -284,10 +290,10 @@ _CONCEPTS = [
         "category": "time",
         "title": {"en": "Paksha — the fortnight",
                   "iast": "Pakṣa",
-                  "devanagari": "पक्ष"},
+                  "sa": "पक्ष"},
         "summary": {"en": "Shukla (waxing) or Krishna (waning) half of the lunar month.",
                     "iast": "Śukla / Kṛṣṇa pakṣa",
-                    "devanagari": "शुक्ल / कृष्ण पक्ष"},
+                    "sa": "शुक्ल / कृष्ण पक्ष"},
         "detail": ("Each lunar month is two fortnights: Śukla Pakṣa from Pratipadā to "
                    "Pūrṇimā (Moon waxing toward Sun opposition) and Kṛṣṇa Pakṣa to "
                    "Amāvasyā. Paksha is used by observance rules (Ekadaśī is always "
@@ -304,10 +310,10 @@ _CONCEPTS = [
         "category": "time",
         "title": {"en": "Ritu — the season",
                   "iast": "Ṛtu",
-                  "devanagari": "ऋतु"},
+                  "sa": "ऋतु"},
         "summary": {"en": "The six ritus: Vasanta, Grishma, Varsha, Sharad, Hemanta, Shishira.",
                     "iast": "The six ṛtus: Vasanta, Grīṣma, Varṣā, Śarad, Hemanta, Śiśira.",
-                    "devanagari": "छह ऋतु — वसंत, ग्रीष्म, वर्षा, शरद, हेमंत, शिशिर"},
+                    "sa": "छह ऋतु — वसंत, ग्रीष्म, वर्षा, शरद, हेमंत, शिशिर"},
         "detail": ("The Hindu year is six two-month seasons keyed to the lunar months: "
                    "Vasanta (Chaitra–Vaishakha), Grīṣma (Jyeshtha–Ashadha), Varṣā "
                    "(Shravana–Bhadrapada), Śarad (Ashvin–Kartika), Hemanta "
@@ -324,10 +330,10 @@ _CONCEPTS = [
         "category": "time",
         "title": {"en": "Ayana — the tropical half-year",
                   "iast": "Ayana",
-                  "devanagari": "अयन"},
+                  "sa": "अयन"},
         "summary": {"en": "Uttarayana (Sun northward) and Dakshinayana (Sun southward).",
                     "iast": "Uttarāyaṇa / Dakṣiṇāyana",
-                    "devanagari": "उत्तरायण / दक्षिणायण"},
+                    "sa": "उत्तरायण / दक्षिणायण"},
         "detail": ("The two ayanas mark the Sun's apparent travel in declination: "
                    "Uttarāyaṇa while the Sun moves north of its southernmost point "
                    "(sidereal roughly Makara → Mithuna), Dakṣiṇāyana the rest. The "
@@ -346,10 +352,10 @@ _CONCEPTS = [
         "category": "time",
         "title": {"en": "Samvatsara — the named year cycle",
                   "iast": "Saṁvatsara",
-                  "devanagari": "संवत्सर"},
+                  "sa": "संवत्सर"},
         "summary": {"en": "The 60-year cycle; each year has a name (e.g. Parabhava).",
                     "iast": "The 60-year saṁvatsara cycle.",
-                    "devanagari": "60 संवत्सर"},
+                    "sa": "60 संवत्सर"},
         "detail": ("Years are counted in a repeating cycle of 60 named saṁvatsaras "
                    "(Prabhava, Vibhava, Shukla, Pramoda, … Plava, Kilaka, Sorumana, "
                    "Sadharana, Virodhakrit, Parabhava …). The same date is expressed in "
@@ -368,10 +374,10 @@ _CONCEPTS = [
         "category": "time",
         "title": {"en": "Ghadi-Vipal — the traditional clock",
                   "iast": "Ghaṭī / Vikalā",
-                  "devanagari": "घड़ी-विपल"},
+                  "sa": "घड़ी-विपल"},
         "summary": {"en": "The 60-unit day: 1 ghadi = 24 minutes, 1 vipal = 24 seconds.",
                     "iast": "The 60-unit day: 1 ghaṭī = 24 minutes, 1 vikalā = 24 seconds.",
-                    "devanagari": "१ घड़ी = २४ मिनट, १ विपल = २४ सेकंड"},
+                    "sa": "१ घड़ी = २४ मिनट, १ विपल = २४ सेकंड"},
         "detail": ("Indian time reckoning divides the civil day into 60 ghaṭīs of 24 "
                    "minutes each, and each ghaṭī into 60 vikalās (vipals) of 24 seconds. "
                    "Brahma-muhurta and certain muhurta boundaries are expressed in "
@@ -389,10 +395,10 @@ _CONCEPTS = [
         "category": "time",
         "title": {"en": "Sunrise / Sunset computation",
                   "iast": "Udaya / Asta",
-                  "devanagari": "सूर्योदय-सूर्यास्त"},
+                  "sa": "सूर्योदय-सूर्यास्त"},
         "summary": {"en": "Rise and set instants from ephemeris geometry, refraction, and altitude.",
                     "iast": "Rise and set instants from ephemeris geometry, refraction, and altitude.",
-                    "devanagari": "ज्यामिति, अपवर्तन व ऊँचाई से सूर्योदय/अस्त"},
+                    "sa": "ज्यामिति, अपवर्तन व ऊँचाई से सूर्योदय/अस्त"},
         "detail": ("Rise/set events are computed with the Swiss Ephemeris rise/transit "
                    "routines using the astro-observation centre (location, altitude "
                    "above mean sea level) and the standard apparent horizon with a "
@@ -413,10 +419,10 @@ _CONCEPTS = [
         "category": "time",
         "title": {"en": "Brahma Muhurta",
                   "iast": "Brāhma Muhūrta",
-                  "devanagari": "ब्राह्म मुहूर्त"},
+                  "sa": "ब्राह्म मुहूर्त"},
         "summary": {"en": "The ~96-minute auspicious span ending just before sunrise.",
                     "iast": "The ~96-minute auspicious span ending just before sunrise.",
-                    "devanagari": "सूर्योदय से पूर्व ~96 मिनट"},
+                    "sa": "सूर्योदय से पूर्व ~96 मिनट"},
         "detail": ("Brahma-muhūrta is the period roughly 96 minutes before sunrise, "
                    "traditionally the finest time for meditation, study and new "
                    "beginnings. KālaYantra computes it as sunrise minus 96 minutes and "
@@ -435,10 +441,10 @@ _CONCEPTS = [
         "category": "sidereal",
         "title": {"en": "Ayanamsa — sidereal precession offset",
                   "iast": "Ayanāṁśa",
-                  "devanagari": "अयनांश"},
+                  "sa": "अयनांश"},
         "summary": {"en": "The offset between tropical and sidereal longitudes caused by precession.",
                     "iast": "The offset between tropical and sidereal longitudes caused by precession.",
-                    "devanagari": "अयनांश — विषुव चलन से अंतर"},
+                    "sa": "अयनांश — विषुव चलन से अंतर"},
         "detail": ("Vedic astronomy counts the zodiac from a fixed starry frame, whereas "
                    "the 'tropical' zodiac starts at the equinox. Equinox precession "
                    "(~50.3″ per year) means the two frames drift; the difference at any "
@@ -459,10 +465,10 @@ _CONCEPTS = [
         "category": "sidereal",
         "title": {"en": "Sidereal longitude & rashi",
                   "iast": "Nirayana longitude; rāśi",
-                  "devanagari": "निरयण देशान्तर; राशि"},
+                  "sa": "निरयण देशान्तर; राशि"},
         "summary": {"en": "Position of a graha in the fixed zodiac; 30° rashi bands from Mesha.",
                     "iast": "Position of a graha in the fixed zodiac; 30° rāśi bands.",
-                    "devanagari": "नक्षत्र-राशि में ग्रह स्थिति"},
+                    "sa": "नक्षत्र-राशि में ग्रह स्थिति"},
         "detail": ("Every graha's sidereal longitude is its ecliptic position measured "
                    "from the ayanāṁśa-corrected zero point. The 360° belt is divided "
                    "into 12 rāśis of 30°: Mesha, Vrishabha, Mithuna, Karka, Simha, "
@@ -482,10 +488,10 @@ _CONCEPTS = [
         "category": "sidereal",
         "title": {"en": "Swiss Ephemeris engine",
                   "iast": "Swiss Ephemeris",
-                  "devanagari": "स्विस एफ़ेमेरिस"},
+                  "sa": "स्विस एफ़ेमेरिस"},
         "summary": {"en": "The high-precision astronomical library powering all geometry.",
                     "iast": "The high-precision astronomical library powering all geometry.",
-                    "devanagari": "सटीक खगोलीय गणना के लिए पुस्तकालय"},
+                    "sa": "सटीक खगोलीय गणना के लिए पुस्तकालय"},
         "detail": ("KālaYantra performs all astronomical computation through the Swiss "
                    "Ephemeris (pyswisseph): planetary positions, rise/set events, "
                    "retrograde detection via the speed vector, house cusps "
@@ -509,10 +515,10 @@ _CONCEPTS = [
         "category": "graha",
         "title": {"en": "Graha — the nine planets",
                   "iast": "Graha / Navagraha",
-                  "devanagari": "ग्रह / नवग्रह"},
+                  "sa": "ग्रह / नवग्रह"},
         "summary": {"en": "Surya, Chandra, Mangala, Budha, Guru, Shukra, Shani, Rahu, Ketu.",
                     "iast": "Sūrya, Chandra, Maṅgala, Budha, Guru, Śukra, Śani, Rāhu, Ketu.",
-                    "devanagari": "सूर्य, चन्द्र, मंगल, बुध, गुरु, शुक्र, शनि, राहु, केतु"},
+                    "sa": "सूर्य, चन्द्र, मंगल, बुध, गुरु, शुक्र, शनि, राहु, केतु"},
         "detail": ("Jyotiṣa works with nine grahas: the seven classical planets plus the "
                    "two lunar nodes Rāhu and Ketu (modeled as the mean lunar nodes; Ketu "
                    "is always 180° from Rāhu). Grahas carry longitude, rāśi, nakṣatra "
@@ -532,10 +538,10 @@ _CONCEPTS = [
         "category": "graha",
         "title": {"en": "Dignity — strength of placement",
                   "iast": "Balāvasthā / Dignity",
-                  "devanagari": "बल / उच्च-नीच"},
+                  "sa": "बल / उच्च-नीच"},
         "summary": {"en": "Exalted, debilitated, own-sign, moolatrikona, friendly, enemy, neutral.",
                     "iast": "Uccha, Nīcha, Sva-kṣetra, Mūlatrikoṇa, Mitra, Śatru, Sama.",
-                    "devanagari": "उच्च, नीच, स्वक्षेत्र, मूलत्रिकोण, मित्र, शत्रु, सम"},
+                    "sa": "उच्च, नीच, स्वक्षेत्र, मूलत्रिकोण, मित्र, शत्रु, सम"},
         "detail": ("A graha's dignity rates how comfortably it sits in its rāśi: "
                    "Uccha (exalted), Nīcha (debilitated, the opposite sign), "
                    "Svakṣetra (own sign), Mūlatrikoṇa (its strongest own area), or "
@@ -556,10 +562,10 @@ _CONCEPTS = [
         "category": "graha",
         "title": {"en": "Combustion (Asta)",
                   "iast": "Asta",
-                  "devanagari": "अस्त (दाह)"},
+                  "sa": "अस्त (दाह)"},
         "summary": {"en": "A planet is 'burnt' when it lies within the Sun's influence orb.",
                     "iast": "A graha is asta (burnt) when too close to the Sun.",
-                    "devanagari": "सूर्य के निकट ग्रह अस्त होता है"},
+                    "sa": "सूर्य के निकट ग्रह अस्त होता है"},
         "detail": ("A graha near the Sun is considered combust (asta) — weakened or "
                    "outshone — within a graha-specific orb. The engine uses the "
                    "classical elongation orbs per planet to flag combustion, which "
@@ -577,10 +583,10 @@ _CONCEPTS = [
         "category": "graha",
         "title": {"en": "Retrograde (Vakri)",
                   "iast": "Vakrī",
-                  "devanagari": "वक्री"},
+                  "sa": "वक्री"},
         "summary": {"en": "Apparent backward motion of a graha relative to the stars.",
                     "iast": "Apparent backward motion of a graha relative to the stars.",
-                    "devanagari": "ग्रह की प्रतीत प्रतिगामी गति"},
+                    "sa": "ग्रह की प्रतीत प्रतिगामी गति"},
         "detail": ("From Earth a planet can appear to move backward (vakrī) against the "
                    "fixed zodiac near its station points. Jyotiṣa gives retrograde "
                    "grahas special strength and a behavior reversal. The engine detects "
@@ -598,10 +604,10 @@ _CONCEPTS = [
         "category": "graha",
         "title": {"en": "Drishti — planetary aspects",
                   "iast": "Dṛṣṭi",
-                  "devanagari": "दृष्टि"},
+                  "sa": "दृष्टि"},
         "summary": {"en": "The houses a graha 'looks at'; special aspects for Shani, Guru, Mangala.",
                     "iast": "The houses a graha 'looks at'; special aspects for Śani, Guru, Maṅgala.",
-                    "devanagari": "ग्रहों की दृष्टियाँ"},
+                    "sa": "ग्रहों की दृष्टियाँ"},
         "detail": ("Dṛṣṭi is how grahas interact at distance. All grahas aspect the 7th "
                    "house; Shani adds 3rd and 10th; Guru adds 5th and 9th; Mangala adds "
                    "4th and 8th; the nodes use the Jaimini system (5th/9th). KalaBodha "
@@ -620,10 +626,10 @@ _CONCEPTS = [
         "category": "graha",
         "title": {"en": "Graha Yuddha — planetary war",
                   "iast": "Graha Yuddha",
-                  "devanagari": "ग्रह युद्ध"},
+                  "sa": "ग्रह युद्ध"},
         "summary": {"en": "When two grahas occupy the same sign within 1°, the higher latitude wins.",
                     "iast": "Same-sign conjunction within 1°; the higher ecliptic latitude wins.",
-                    "devanagari": "एक राशि में दो ग्रह — युद्ध"},
+                    "sa": "एक राशि में दो ग्रह — युद्ध"},
         "detail": ("When two grahas conjoin in the same rāśi within 1° of longitude a "
                    "'planetary war' is declared and the winner's result is delivered "
                    "while the loser's is cancelled (Bṛhat Jātaka rule). The engine "
@@ -644,10 +650,10 @@ _CONCEPTS = [
         "category": "graha",
         "title": {"en": "Conjunction (Yuti)",
                   "iast": "Yuti",
-                  "devanagari": "युति"},
+                  "sa": "युति"},
         "summary": {"en": "Two or more grahas in the same sign blend their results.",
                     "iast": "Two or more grahas in the same sign blend their results.",
-                    "devanagari": "एक ही राशि में ग्रहों का मिलन"},
+                    "sa": "एक ही राशि में ग्रहों का मिलन"},
         "detail": ("Same-rāśi placement is read as a conjunction (yuti); the joined "
                    "grahas exchange results and, in the same nakṣatra, blend on the "
                    "pada level. KalaBodha groups same-sign grahas, flags those sharing "
@@ -667,10 +673,10 @@ _CONCEPTS = [
         "category": "lagna",
         "title": {"en": "Lagna — the ascendant",
                   "iast": "Lagna",
-                  "devanagari": "लग्न"},
+                  "sa": "लग्न"},
         "summary": {"en": "The sign rising on the eastern horizon at the birth moment.",
                     "iast": "The sign rising on the eastern horizon at the birth moment.",
-                    "devanagari": "जन्म के समय पूर्व क्षितिज पर उदित राशि"},
+                    "sa": "जन्म के समय पूर्व क्षितिज पर उदित राशि"},
         "detail": ("The lagna is the rāśi rising over the eastern horizon at the moment "
                    "of interest, and the whole-sign house system then numbers houses "
                    "from it. Its lord (lagnesh) colours the entire chart. The engine "
@@ -692,10 +698,10 @@ _CONCEPTS = [
         "category": "varga",
         "title": {"en": "Varga — divisional charts (D1–D60)",
                   "iast": "Varga",
-                  "devanagari": "वर्ग"},
+                  "sa": "वर्ग"},
         "summary": {"en": "Sixteen harmonic charts exposing different realms of life.",
                     "iast": "Sixteen harmonic charts exposing different realms of life.",
-                    "devanagari": "सोलह वर्ग — जीवन के विभिन्न क्षेत्र"},
+                    "sa": "सोलह वर्ग — जीवन के विभिन्न क्षेत्र"},
         "detail": ("The sixteen vargas divide the zodiac into divisions: D1 "
                    "(rashi), D2–D12 and beyond each emphasise a specific life area "
                    "(D9 navāṁśa for the spouse, D10 karma, D3 siblings/Drekkana, etc.). "
@@ -719,10 +725,10 @@ _CONCEPTS = [
         "category": "varga",
         "title": {"en": "Navamsa (D9)",
                   "iast": "Navāṁśa",
-                  "devanagari": "नवांश"},
+                  "sa": "नवांश"},
         "summary": {"en": "The ninth-harmonic chart: spouse, dharma and inner strength.",
                     "iast": "The ninth-harmonic chart: spouse, dharma and inner strength.",
-                    "devanagari": "नवांश — जीवनसाथी व धर्म"},
+                    "sa": "नवांश — जीवनसाथी व धर्म"},
         "detail": ("Each 30° sign is split into nine 3°20′ parts; the navāṁśa sign is "
                    "counted from the sign of the same element as the natal sign "
                    "(the classical allocation: from Mesha for fire, etc.). The engine "
@@ -741,10 +747,10 @@ _CONCEPTS = [
         "category": "varga",
         "title": {"en": "Drekkana (D3)",
                   "iast": "Drekkāṇa",
-                  "devanagari": "द्रेक्काण"},
+                  "sa": "द्रेक्काण"},
         "summary": {"en": "The third-harmonic chart: courage, siblings and initiative.",
                     "iast": "The third-harmonic chart: courage, siblings and initiative.",
-                    "devanagari": "द्रेक्काण — भाई-बहन व साहस"},
+                    "sa": "द्रेक्काण — भाई-बहन व साहस"},
         "detail": ("Each sign divides into three 10° drekkāṇas, counted from the rashi "
                    "itself: the 1st maps to the natal sign, the 2nd to the 4th sign from "
                    "it, and the 3rd to the 8th sign from it. D3 is a classical varga for "
@@ -763,10 +769,10 @@ _CONCEPTS = [
         "category": "dasha",
         "title": {"en": "Vimshottari — the 120-year dasha cycle",
                   "iast": "Vimśottarī",
-                  "devanagari": "विंशोत्तरी"},
+                  "sa": "विंशोत्तरी"},
         "summary": {"en": "The most-used period system: 120 years shared by nine grahas.",
                     "iast": "The most-used period system: 120 years shared by nine grahas.",
-                    "devanagari": "120-वर्षीय महादशा चक्र"},
+                    "sa": "120-वर्षीय महादशा चक्र"},
         "detail": ("Vimśottarī runs a fixed 120-year cycle of nine mahādashās whose "
                    "lord sequence starts from the nakṣatra occupied by the Moon at "
                    "birth: Ketu 7, Shukra 20, Surya 6, Chandra 10, Mangala 7, Rahu 18, "
@@ -788,10 +794,10 @@ _CONCEPTS = [
         "category": "dasha",
         "title": {"en": "Mahadasha / Antardasha hierarchy",
                   "iast": "Mahādaśā / Antar-daśā",
-                  "devanagari": "महादशा / अंतर्दशा"},
+                  "sa": "महादशा / अंतर्दशा"},
         "summary": {"en": "Sub-periods inside each mahadasha, proportionally subdivided.",
                     "iast": "Sub-periods inside each mahadasha, proportionally subdivided.",
-                    "devanagari": "महादशा के भीतर उप-अवधियाँ"},
+                    "sa": "महादशा के भीतर उप-अवधियाँ"},
         "detail": ("Each mahādashā is further divided into antardashās whose lengths are "
                    "proportional to the mahādashā years: antardashā length = "
                    "(sub-lord years / 120) × parent years. Pratyantardashās subdivide "
@@ -811,10 +817,10 @@ _CONCEPTS = [
         "category": "gochara",
         "title": {"en": "Gochara — current transits",
                   "iast": "Gocāra",
-                  "devanagari": "गोचर"},
+                  "sa": "गोचर"},
         "summary": {"en": "Where the grahas are now, against the natal chart.",
                     "iast": "Where the grahas are now, against the natal chart.",
-                    "devanagari": "वर्तमान में ग्रहों की स्थिति"},
+                    "sa": "वर्तमान में ग्रहों की स्थिति"},
         "detail": ("Gocāra compares the current (transit) zodiac against a natal chart: "
                    "each transit graha's rāśi, bhāva from the natal lagna, dignity and "
                    "retrogression, plus the houses it aspects from its transit sign. "
@@ -834,10 +840,10 @@ _CONCEPTS = [
         "category": "gochara",
         "title": {"en": "Sade Sati — the seven-and-a-half years of Shani",
                   "iast": "Sāḍhe Sātī",
-                  "devanagari": "साढ़े साती"},
+                  "sa": "साढ़े साती"},
         "summary": {"en": "Shani transiting the 12th, 1st and 2nd from the natal Moon ≈ 7.5 years.",
                     "iast": "Śani transiting the 12th, 1st and 2nd from the natal Moon.",
-                    "devanagari": "जन्म चन्द्र से १२वें, १ वें व २वें घर में शनि"},
+                    "sa": "जन्म चन्द्र से १२वें, १ वें व २वें घर में शनि"},
         "detail": ("When Śani transits the house before, on, and after the natal Moon in "
                    "sequence, the classic Sāḍhe Sātī window (~seven and a half years) "
                    "is in force. KālaYantra detects all three phases and names each, "
@@ -856,10 +862,10 @@ _CONCEPTS = [
         "category": "gochara",
         "title": {"en": "Guru Gochara — Jupiter's transit",
                   "iast": "Guru Gocāra",
-                  "devanagari": "गुरु गोचर"},
+                  "sa": "गुरु गोचर"},
         "summary": {"en": "Guru's transit relative to its natal place and the lagna.",
                     "iast": "Guru's transit relative to its natal place and the lagna.",
-                    "devanagari": "जन्म गुरु व लग्न से गुरु की स्थिति"},
+                    "sa": "जन्म गुरु व लग्न से गुरु की स्थिति"},
         "detail": ("Guru Gocāra measures Jupiter's current sign against both the natal "
                    "Guru (its own return) and the natal lagna — the Gocara ladder of "
                    "good (5th/7th/9th), neutral and hard houses. KālaYantra's special "
@@ -880,10 +886,10 @@ _CONCEPTS = [
         "category": "compatibility",
         "title": {"en": "Ashtakoota — Guna Milan (36 points)",
                   "iast": "Aṣṭakūṭa",
-                  "devanagari": "अष्टकूट"},
+                  "sa": "अष्टकूट"},
         "summary": {"en": "The eight-fold compatibility score out of 36 used in marriage matching.",
                     "iast": "The eight-fold compatibility score out of 36 used in marriage matching.",
-                    "devanagari": "36 गुणों में विवाह-मिलान"},
+                    "sa": "36 गुणों में विवाह-मिलान"},
         "detail": ("Guna Milan compares a bride and groom across eight kootas, each "
                    "carrying points that sum to 36: Varna (1), Vashya (2), Tara (3), "
                    "Yoni (4), Graha Maitri (5), Gana (6), Bhakoot (7) and Nadi (8). "
@@ -907,10 +913,10 @@ _CONCEPTS = [
         "category": "muhurta",
         "title": {"en": "Hora — hourly lords",
                   "iast": "Horā",
-                  "devanagari": "होरा"},
+                  "sa": "होरा"},
         "summary": {"en": "The 24 Chaldean hours ruled in turn by the seven grahas.",
                     "iast": "The 24 Chaldean hours ruled in turn by the seven grahas.",
-                    "devanagari": "24 घंटों पर ग्रह स्वामित्व"},
+                    "sa": "24 घंटों पर ग्रह स्वामित्व"},
         "detail": ("The day is divided into 12 daytime (sunrise to sunset) and 12 "
                    "nighttime horas, named in the Chaldean order. The first hour of "
                    "Sunday belongs to the Sun, Monday to the Moon, and so on; each "
@@ -930,10 +936,10 @@ _CONCEPTS = [
         "category": "muhurta",
         "title": {"en": "Muhurta — the 30 auspicious timings",
                   "iast": "Muhūrta",
-                  "devanagari": "मुहूर्त"},
+                  "sa": "मुहूर्त"},
         "summary": {"en": "Fifteen daytime and fifteen nighttime muhurtas of the day.",
                     "iast": "Fifteen daytime and fifteen nighttime muhūrtas of the day.",
-                    "devanagari": "दिन-रात के 30 मुहूर्त"},
+                    "sa": "दिन-रात के 30 मुहूर्त"},
         "detail": ("Each half-day is split into fifteen muhūrtas of about 48 minutes. "
                    "Each carries a name (Rudra, Ahi, Mitra, Pitri, Vasu, …) and an "
                    "auspiciousness class. KālaYantra flags each as Abhijit / "
@@ -952,10 +958,10 @@ _CONCEPTS = [
         "category": "muhurta",
         "title": {"en": "Rahu Kala, Yamaghanta & Gulika",
                   "iast": "Rāhu Kāla / Yamaghānṭa / Gulikā",
-                  "devanagari": "राहु काल / यमघंट / गुलिक"},
+                  "sa": "राहु काल / यमघंट / गुलिक"},
         "summary": {"en": "The daily inauspicious windows ruled by the shadow grahas.",
                     "iast": "The daily inauspicious windows ruled by the shadow grahas.",
-                    "devanagari": "प्रतिदिन के अशुभ काल"},
+                    "sa": "प्रतिदिन के अशुभ काल"},
         "detail": ("Each weekday holds fixed inauspicious spans: Rāhu Kāla (the "
                    "eighth part of the day belonging to Rāhu), Yamaghānṭa and Gulikā "
                    "(segments of the day ruled by the shadow timings). Starting "
@@ -975,10 +981,10 @@ _CONCEPTS = [
         "category": "muhurta",
         "title": {"en": "Choghadiya — the eight day-segments",
                   "iast": "Choghadiyā",
-                  "devanagari": "चौघड़िया"},
+                  "sa": "चौघड़िया"},
         "summary": {"en": "Day divided into 8 segments with alternating auspiciousness.",
                     "iast": "Day divided into 8 segments with alternating auspiciousness.",
-                    "devanagari": "दिन के 8 वर्ग"},
+                    "sa": "दिन के 8 वर्ग"},
         "detail": ("Choghadiya splits the day (and separately the night) into eight "
                    "sections each ruled in turn by a graha, giving a repeating "
                    "auspicious/normal/inauspicious pattern widely used for travel and "
@@ -997,10 +1003,10 @@ _CONCEPTS = [
         "category": "muhurta",
         "title": {"en": "Abhijit Muhurta",
                   "iast": "Abhijit Muhūrta",
-                  "devanagari": "अभिजित मुहूर्त"},
+                  "sa": "अभिजित मुहूर्त"},
         "summary": {"en": "The nigh-noon muhurta that is almost always auspicious.",
                     "iast": "The nigh-noon muhūrta that is almost always auspicious.",
-                    "devanagari": "मध्याह्न का शुभ मुहूर्त"},
+                    "sa": "मध्याह्न का शुभ मुहूर्त"},
         "detail": ("Abhijit is the eighth muhūrta of the day, the ~48 minutes spanning "
                    "local midday, and is blessed — so it is exempt from most "
                    "inauspicious checks. KālaYantra reports its window on every day "
@@ -1019,10 +1025,10 @@ _CONCEPTS = [
         "category": "festival",
         "title": {"en": "Ekadashi — Smarta vs Vaishnava rules",
                   "iast": "Ekādaśī",
-                  "devanagari": "एकादशी"},
+                  "sa": "एकादशी"},
         "summary": {"en": "The 11th-tithi fast, with two observance traditions.",
                     "iast": "The 11th-tithi fast, with two observance traditions.",
-                    "devanagari": "ग्यारहवीं तिथि का व्रत"},
+                    "sa": "ग्यारहवीं तिथि का व्रत"},
         "detail": ("Ekādaśī is a fast kept on the 11th tithi, but the two traditions "
                    "differ on edge cases. Smārta follows the udaya-vyāpinī rule: the "
                    "day on which Ekādaśī is running at sunrise (and for a two-sunrise "
@@ -1045,10 +1051,10 @@ _CONCEPTS = [
         "category": "festival",
         "title": {"en": "Kshaya Tithi — the lost lunar day",
                   "iast": "Kṣaya Tithi",
-                  "devanagari": "क्षय तिथि"},
+                  "sa": "क्षय तिथि"},
         "summary": {"en": "A tithi that is skipped because two successive days pass.",
                     "iast": "A tithi skipped when the Moon crosses it between sunrises.",
-                    "devanagari": "छूटी हुई तिथि"},
+                    "sa": "छूटी हुई तिथि"},
         "detail": ("When the Moon gains more than 24° between two consecutive sunrise "
                    "readings, a whole tithi is skipped — the 'lost' (kṣaya) tithi. "
                    "Observances that fall on it are merged into the surrounding "
@@ -1068,10 +1074,10 @@ _CONCEPTS = [
         "category": "festival",
         "title": {"en": "Sankranti — the Sun's sign entry",
                   "iast": "Saṅkrānti",
-                  "devanagari": "संक्रांति"},
+                  "sa": "संक्रांति"},
         "summary": {"en": "The moment the Sun steps into the next rashi; basis of solar months.",
                     "iast": "The moment the Sun steps into the next rāśi; basis of solar months.",
-                    "devanagari": "सूर्य का राशि-प्रवेश"},
+                    "sa": "सूर्य का राशि-प्रवेश"},
         "detail": ("A saṅkrānti is the exact instant the Sun's sidereal longitude "
                    "crosses into a new 30° sign. These moments name the solar months "
                    "(Saura), trigger festivals such as Makara Saṅkrānti, and bracket "
@@ -1091,10 +1097,10 @@ _CONCEPTS = [
         "category": "festival",
         "title": {"en": "Festival engine (KalaUtsavachakra)",
                   "iast": "Utsavachakra",
-                  "devanagari": "उत्सव चक्र"},
+                  "sa": "उत्सव चक्र"},
         "summary": {"en": "The Dharmaśāstra rule engine that decides which festival a day is.",
                     "iast": "The Dharmaśāstra rule engine that decides which festival a day is.",
-                    "devanagari": "त्योहारों का नियम-इंजन"},
+                    "sa": "त्योहारों का नियम-इंजन"},
         "detail": ("KalaUtsavachakra evaluates a library of festival definitions "
                    "against the daily pañchāṅga: fixed tithis with optional masa and "
                    "paksha, complex dates (e.g. Vaishnava Ekādaśī with the pushing "
@@ -1115,10 +1121,10 @@ _CONCEPTS = [
         "category": "festival",
         "title": {"en": "Saura (solar) calendar",
                   "iast": "Saura māsa",
-                  "devanagari": "सौर मास"},
+                  "sa": "सौर मास"},
         "summary": {"en": "Solar months from Mesha to Meena bounded by sankrantis.",
                     "iast": "Solar months from Mesha to Meena bounded by saṅkrāntis.",
-                    "devanagari": "सूर्य-मास — मेष से मीन"},
+                    "sa": "सूर्य-मास — मेष से मीन"},
         "detail": ("The Saura system counts the year by the Sun alone: each solar month "
                    "runs from one saṅkrānti to the next, named Mesha … Meena, with the "
                    "Shaka era incrementing at Mesha Saṅkrānti. In this mode pakshas are "
@@ -1141,10 +1147,10 @@ _CONCEPTS = [
         "category": "method",
         "title": {"en": "Traditional vs Astronomical pañchāṅga mode",
                   "iast": "Udaya-ādi vs current",
-                  "devanagari": "परम्परागत / खगोलीय मोड"},
+                  "sa": "परम्परागत / खगोलीय मोड"},
         "summary": {"en": "Two ways to anchor which pañchāṅga element a day shows.",
                     "iast": "Two ways to anchor which pañchāṅga element a day shows.",
-                    "devanagari": "दिन के पंचांग-अंग चुनने के दो तरीके"},
+                    "sa": "दिन के पंचांग-अंग चुनने के दो तरीके"},
         "detail": ("Traditional mode reads the five elements at sunrise (udaya-ādi) and "
                    "keeps that element for the civil day; if it survives past the next "
                    "sunrise only the surviving element is shown, otherwise sunrise and "
@@ -1167,10 +1173,10 @@ _CONCEPTS = [
         "category": "reasoning",
         "title": {"en": "KalaBodha evidence graph",
                   "iast": "Pramāṇa",
-                  "devanagari": "प्रमाण"},
+                  "sa": "प्रमाण"},
         "summary": {"en": "Every conclusion carries its factors, rule and source.",
                     "iast": "Every conclusion carries its factors, rule and source.",
-                    "devanagari": "हर निष्कर्ष के साथ कारण व स्रोत"},
+                    "sa": "हर निष्कर्ष के साथ कारण व स्रोत"},
         "detail": ("KalaBodha builds a machine-readable reasoning graph over the "
                    "kundali: graha facts (dignity, status markers, conjunctions, "
                    "yuddhas), drishti maps, a curated yoga engine and the evidence set "
@@ -1191,10 +1197,10 @@ _CONCEPTS = [
         "category": "reasoning",
         "title": {"en": "KalaMedha strengths & answers",
                   "iast": "Bala-krama",
-                  "devanagari": "बल-क्रम"},
+                  "sa": "बल-क्रम"},
         "summary": {"en": "Ranked graha strength with reasons, plus natural-language Q&A.",
                     "iast": "Ranked graha strength with reasons, plus natural-language Q&A.",
-                    "devanagari": "ग्रह-बल क्रम व प्रश्नोत्तर"},
+                    "sa": "ग्रह-बल क्रम व प्रश्नोत्तर"},
         "detail": ("KalaMedha turns the evidence graph into human language: a ranked, "
                    "explainable strength score for all nine grahas (based on house, "
                    "relationship to the Moon, yoga membership, dignity and status), "
@@ -1217,10 +1223,10 @@ _CONCEPTS = [
         "category": "reasoning",
         "title": {"en": "Birth-time sensitivity",
                   "iast": "Janma-kāla sūkṣmatā",
-                  "devanagari": "जन्म-समय सूक्ष्मता"},
+                  "sa": "जन्म-समय सूक्ष्मता"},
         "summary": {"en": "How much the chart changes if the birth time is uncertain.",
                     "iast": "How much the chart changes if the birth time is uncertain.",
-                    "devanagari": "जन्म-समय में त्रुटि से कुंडली में अंतर"},
+                    "sa": "जन्म-समय में त्रुटि से कुंडली में अंतर"},
         "detail": ("A birth moment recorded to the minute can be off by several "
                    "minutes, and the lagna moves about 1° every four minutes. "
                    "KālaYantra's sensitivity report re-computes the chart over a "
@@ -1242,10 +1248,10 @@ _CONCEPTS = [
         "category": "muhurta",
         "title": {"en": "Tarabala Chakra (ninefold nakshatra strength)",
                   "iast": "Tārābala Cakra",
-                  "devanagari": "ताराबल चक्र"},
+                  "sa": "ताराबल चक्र"},
         "summary": {"en": "Ninefold auspiciousness of a day's nakshatra counted from the native's Janma Nakshatra.",
                     "iast": "Ninefold auspiciousness of a day's nakṣatra counted from the native's Janma Nakṣatra.",
-                    "devanagari": "जन्म नक्षत्र से गोचर नक्षत्र की ९-तारा शुभता"},
+                    "sa": "जन्म नक्षत्र से गोचर नक्षत्र की ९-तारा शुभता"},
         "detail": ("Counting inclusively from the native's Janma Nakshatra to the day's "
                    "Chandra Nakshatra (1..27) and dividing by 9 assigns one of nine Taras: "
                    "1 Janma, 2 Sampat, 3 Vipat, 4 Kshema, 5 Pratyak, 6 Sadhaka, 7 Vadha, "
@@ -1264,10 +1270,10 @@ _CONCEPTS = [
         "category": "muhurta",
         "title": {"en": "Chandrabala (lunar transit strength)",
                   "iast": "Candrabala",
-                  "devanagari": "चन्द्रबल"},
+                  "sa": "चन्द्रबल"},
         "summary": {"en": "Strength of the day's transit Moon sign counted from the native's Janma Rashi.",
                     "iast": "Strength of the day's transit Moon rāśi counted from the native's Janma Rāśi.",
-                    "devanagari": "जन्म राशि से गोचर चन्द्रमा का बल"},
+                    "sa": "जन्म राशि से गोचर चन्द्रमा का बल"},
         "detail": ("Counted from the native's Janma Rashi (1..12), transit Moon in houses "
                    "1, 3, 6, 7, 10, or 11 grants strong Chandrabala. Houses 2, 5, and 9 are "
                    "moderate; houses 4 and 12 are weak; and the 8th house is Chandrashtama, "
@@ -1284,10 +1290,10 @@ _CONCEPTS = [
         "category": "muhurta",
         "title": {"en": "Agnivasa (abode of Agni for Homa & Yagna)",
                   "iast": "Agnivāsa",
-                  "devanagari": "अग्निवास"},
+                  "sa": "अग्निवास"},
         "summary": {"en": "Determines whether sacred Agni resides on Prithivi (auspicious), Akasha, or Patala.",
                     "iast": "Determines whether sacred Agni resides on Pṛthivī (auspicious), Ākāśa, or Pātāla.",
-                    "devanagari": "हवन व यज्ञ हेतु अग्नि का पृथ्वी, आकाश या पाताल वास"},
+                    "sa": "हवन व यज्ञ हेतु अग्नि का पृथ्वी, आकाश या पाताल वास"},
         "detail": ("Before performing any kamya homa, yagna, or agnikarya, classical "
                    "Dharmashastra requires verifying Agnivasa — the realm where Agni "
                    "resides on that day. When the remainder is 0 or 3, Agni resides on "
@@ -1420,7 +1426,7 @@ def validate() -> list:
             problems.append(f"{c.get('id', '?')}: missing {sorted(missing)}")
         if c.get("category") not in valid_categories:
             problems.append(f"{c.get('id', '?')}: bad category {c.get('category')!r}")
-        for lang in ("en", "iast", "devanagari"):
+        for lang in ("en", "iast", "sa", "kn"):
             if not _L(c.get("title", {}), lang):
                 problems.append(f"{c.get('id', '?')}: empty {lang} title")
             if not _L(c.get("summary", {}), lang):

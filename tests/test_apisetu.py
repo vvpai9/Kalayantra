@@ -246,7 +246,7 @@ def run_cli(subcommand, *args):
 
 def test_cli():
     print("\n4. kalayantra-cli subcommand coverage")
-    rc, out, err = run_cli("day", "--date", "12-09-2026", "--lang", "devanagari")
+    rc, out, err = run_cli("day", "--date", "12-09-2026", "--lang", "sa")
     check("cli day exits 0 and returns JSON", rc == 0 and json.loads(out).get("tithi"),
           f"rc={rc} err={err[:120]}")
 

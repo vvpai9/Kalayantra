@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "I18n.js" as I18n
 
 Item {
     id: view
@@ -47,77 +48,117 @@ Item {
             "occDignity": "%1 (%2)"
         },
         "iast": {
-            "title": "Kuṇḍalī Vicāra (KalaMedha)",
-            "compute": "Vicāretu",
-            "searchCity": "Nagara",
-            "searchPlaceholder": "Nagara khojeṁ…",
-            "searchBtn": "Khojeṁ",
-            "lat": "Akṣāṁśa",
-            "lon": "Reṣāṁśa",
-            "alt": "Ucchtā (m)",
-            "tzh": "Samaya (h)",
-            "invalidDate": "Tithi DD-MM-YYYY deṁ.",
-            "computing": "Gaṇanā…",
-            "parseFail": "Uttara nahīṁ milā.",
-            "engineErr": "Yantra-truṭi (%1).",
-            "searchErr": "Nagara khoja truṭi (%1).",
+            "title": "Kuṇḍalī-viśleṣaṇam (KālaMedhā)",
+            "compute": "Viśleṣaya",
+            "searchCity": "Nagaram",
+            "searchPlaceholder": "Nagaram anveṣaya…",
+            "searchBtn": "Anveṣaya",
+            "lat": "Akṣāṁśaḥ",
+            "lon": "Rekhāṁśaḥ",
+            "alt": "Unnatiḥ (m)",
+            "tzh": "Kāla-maṇḍalam (h)",
+            "invalidDate": "Dināṅkaṁ DD-MM-YYYY rūpeṇa likhatu.",
+            "computing": "Gaṇyate…",
+            "parseFail": "Uttaraṁ paṭhituṁ na śaktam.",
+            "engineErr": "Yantra-doṣaḥ (%1). Kiṁ sevā pravartate?",
+            "searchErr": "Nagarānveṣaṇe doṣaḥ (%1).",
             "sayana": "Sāyana",
-            "noResult": "Vicāretu iti press kuru.",
+            "noResult": "Viśleṣaṇāya Viśleṣaya iti nudatu.",
             "lagnaSection": "Lagna",
-            "grahasSection": "Graha Sthiti",
-            "yogasSection": "Yoga",
-            "dashaSection": "Vartamāna Daśā",
-            "strengthsSection": "Bala–Durbala Rankings",
-            "evidenceSection": "Sākṣya",
-            "housesSection": "Bhāva-vār Vicāra",
-            "houseHead": "Bhāva %1 · %2",
+            "grahasSection": "Graha-sthitiḥ",
+            "yogasSection": "Yogāḥ",
+            "dashaSection": "Vartamānā Daśā",
+            "strengthsSection": "Balābala-kramaḥ",
+            "evidenceSection": "Pramāṇāni",
+            "housesSection": "Bhāvaśaḥ phalam",
+            "houseHead": "Bhāvaḥ %1 · %2",
             "lordNote": "Svāmī: %1",
-            "emptyHouse": "Rikta bhāva — kāryāṇi svāmi-dvārā sādhyante.",
-            "occupants": "Sthita grahāḥ:",
-            "conj": "Yutī:",
-            "aspection": "Dṛṣṭi:"
+            "emptyHouse": "Rikta-bhāvaḥ — kāryāṇi bhāveśena sādhyante.",
+            "occupants": "Sthita-grahāḥ:",
+            "conj": "Yutiḥ:",
+            "aspection": "Dṛṣṭiḥ:",
+            "occDignity": "%1 (%2)"
         },
-        "devanagari": {
-            "title": "कुंडली विश्लेषण (कालमेध)",
-            "compute": "विश्लेषण करें",
-            "searchCity": "शहर",
-            "searchPlaceholder": "शहर खोजें…",
-            "searchBtn": "खोजें",
-            "lat": "अक्षांश",
-            "lon": "रेखांश",
-            "alt": "ऊँचाई (मी)",
-            "tzh": "समय (घं)",
-            "invalidDate": "दिनांक DD-MM-YYYY प्रारूप में दर्ज करें।",
-            "computing": "गणना हो रही है…",
-            "parseFail": "प्रतिक्रिया पार्स नहीं हुई।",
-            "engineErr": "इंजन त्रुटि (%1)।",
-            "searchErr": "शहर खोज विफल (%1)।",
-            "sayana": "सायन",
-            "noResult": "विश्लेषण हेतु विश्लेषण दबाएँ।",
-            "lagnaSection": "लग्न",
-            "grahasSection": "ग्रह स्थिति",
-            "yogasSection": "योग",
-            "dashaSection": "वर्तमान दशा",
-            "strengthsSection": "बल–दुर्बल क्रम",
-            "evidenceSection": "साक्ष्य",
-            "housesSection": "भाव-वार विचार",
-            "houseHead": "भाव %1 · %2",
+        "sa": {
+            "title": "कुण्डलीविश्लेषणम् (कालमेधा)",
+            "compute": "विश्लेषयतु",
+            "searchCity": "नगरम्",
+            "searchPlaceholder": "नगरम् अन्वेषयतु…",
+            "searchBtn": "अन्वेषयतु",
+            "lat": "अक्षांशः",
+            "lon": "रेखांशः",
+            "alt": "उन्नतिः (मी)",
+            "tzh": "कालमण्डलम् (हो)",
+            "invalidDate": "दिनाङ्कं DD-MM-YYYY रूपेण लिखतु।",
+            "computing": "गण्यते…",
+            "parseFail": "उत्तरं पठितुं न शक्तम्।",
+            "engineErr": "यन्त्रदोषः (%1)। किं सेवा प्रवर्तते?",
+            "searchErr": "नगरान्वेषणे दोषः (%1)।",
+            "sayana": "सायनम्",
+            "noResult": "विश्लेषणार्थं विश्लेषयतु इति नुदतु।",
+            "lagnaSection": "लग्नम्",
+            "grahasSection": "ग्रहस्थितिः",
+            "yogasSection": "योगाः",
+            "dashaSection": "वर्तमाना दशा",
+            "strengthsSection": "बलाबलक्रमः",
+            "evidenceSection": "प्रमाणानि",
+            "housesSection": "भावशः फलम्",
+            "houseHead": "भावः %1 · %2",
             "lordNote": "स्वामी: %1",
-            "emptyHouse": "रिक्त भाव — कार्य स्वामी द्वारा सँभाले जाते हैं।",
-            "occupants": "स्थित ग्रह:",
-            "conj": "युति:",
-            "aspection": "दृष्टि:"
+            "emptyHouse": "रिक्तभावः — कार्याणि भावेशेन साध्यन्ते।",
+            "occupants": "स्थितग्रहाः:",
+            "conj": "युतिः:",
+            "aspection": "दृष्टिः:",
+            "occDignity": "%1 (%2)"
+        },
+        "kn": {
+            "title": "ಕುಂಡಲಿ ವಿಶ್ಲೇಷಣೆ (ಕಾಲಮೇಧಾ)",
+            "compute": "ವಿಶ್ಲೇಷಿಸಿ",
+            "searchCity": "ನಗರ",
+            "searchPlaceholder": "ನಗರ ಹುಡುಕಿ…",
+            "searchBtn": "ಹುಡುಕಿ",
+            "lat": "ಅಕ್ಷಾಂಶ",
+            "lon": "ರೇಖಾಂಶ",
+            "alt": "ಎತ್ತರ (ಮೀ)",
+            "tzh": "ಸಮಯ ವಲಯ (ಗಂ)",
+            "invalidDate": "ದಿನಾಂಕವನ್ನು DD-MM-YYYY ರೂಪದಲ್ಲಿ ನಮೂದಿಸಿ.",
+            "computing": "ಲೆಕ್ಕಹಾಕಲಾಗುತ್ತಿದೆ…",
+            "parseFail": "ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಓದಲಾಗಲಿಲ್ಲ.",
+            "engineErr": "ಯಂತ್ರ ದೋಷ (%1). ಸೇವೆ ಚಾಲನೆಯಲ್ಲಿದೆಯೇ?",
+            "searchErr": "ನಗರ ಹುಡುಕಾಟ ವಿಫಲವಾಗಿದೆ (%1).",
+            "sayana": "ಸಾಯನ",
+            "noResult": "ವಿಶ್ಲೇಷಣೆಗಾಗಿ ವಿಶ್ಲೇಷಿಸಿ ಬಟನ್ ಒತ್ತಿರಿ.",
+            "lagnaSection": "ಲಗ್ನ",
+            "grahasSection": "ಗ್ರಹ ಸ್ಥಿತಿ",
+            "yogasSection": "ಯೋಗಗಳು",
+            "dashaSection": "ಪ್ರಸ್ತುತ ದಶಾ",
+            "strengthsSection": "ಬಲಾಬಲ ಶ್ರೇಣಿ",
+            "evidenceSection": "ಆಧಾರ ಪ್ರಮಾಣಗಳು",
+            "housesSection": "ಭಾವವಾರು ಫಲ",
+            "houseHead": "ಭಾವ %1 · %2",
+            "lordNote": "ಅಧಿಪತಿ: %1",
+            "emptyHouse": "ಖಾಲಿ ಭಾವ — ಇದರ ಫಲಗಳು ಭಾವಾಧಿಪತಿಯ ಮೂಲಕ ನಡೆಯುತ್ತವೆ.",
+            "occupants": "ಸ್ಥಿತ ಗ್ರಹಗಳು:",
+            "conj": "ಯುತಿ:",
+            "aspection": "ದೃಷ್ಟಿ:",
+            "occDignity": "%1 (%2)"
         }
     })
 
     function langKey() {
-        if (view.langOverride) return view.langOverride;
-        return (typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en";
+        var raw = view.langOverride
+            ? view.langOverride
+            : ((typeof root !== "undefined" && root.configLang)
+                ? root.configLang
+                : ((typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en"));
+        return I18n.normalizeLang(raw);
     }
 
     function txt(key) {
-        var t = uiTxt[langKey()] || uiTxt["en"];
-        return t[key] !== undefined ? t[key] : key;
+        var lk = langKey();
+        var t = uiTxt[lk];
+        if (!t || t[key] === undefined) return "[MISSING:" + lk + ":" + key + "]";
+        return t[key];
     }
 
     function cfg(key, dflt) {
@@ -251,8 +292,8 @@ Item {
                 Layout.fillWidth: true
                 validator: RegularExpressionValidator { regularExpression: /^\d{2}-\d{2}-\d{4}$/ }
             }
-            SpinBox { id: hourSpin; from: 0; to: 23; value: 10; editable: true; textFromValue: function(v) { return v + i18n("h"); }; valueFromText: function(t) { return Math.max(0, Math.min(23, parseInt(t) || 0)); } }
-            SpinBox { id: minuteSpin; from: 0; to: 59; value: 30; editable: true; textFromValue: function(v) { return v + i18n("m"); }; valueFromText: function(t) { return Math.max(0, Math.min(59, parseInt(t) || 0)); } }
+            SpinBox { id: hourSpin; from: 0; to: 23; value: 10; editable: true; textFromValue: function(v) { return v + (({ "en": "h", "iast": "h", "sa": "हो", "kn": "ಗಂ" })[view.langKey()]); }; valueFromText: function(t) { return Math.max(0, Math.min(23, parseInt(t) || 0)); } }
+            SpinBox { id: minuteSpin; from: 0; to: 59; value: 30; editable: true; textFromValue: function(v) { return v + (({ "en": "m", "iast": "m", "sa": "नि", "kn": "ನಿ" })[view.langKey()]); }; valueFromText: function(t) { return Math.max(0, Math.min(59, parseInt(t) || 0)); } }
             Button { text: view.txt("compute"); icon.name: "view-refresh"; onClicked: view.analyze() }
         }
 

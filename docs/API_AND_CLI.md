@@ -17,7 +17,7 @@ Key endpoints:
 - `custom_cities.json`: User-added locations.
 - `festival_lists/`:
   - `_meta.json`: Display names (including `kannada` and `devanagari` translations), colors, and hidden lists.
-  - `<list_id>.json`: Custom observance lists (e.g., `custom.json`, `family.json`, `custom.json`). Each item supports `name`, `name_kannada`, `notes`, `notes_kannada`, `match_type`, `undated`, and `system`.
+  - `<list_id>.json`: Custom observance lists (e.g., `family.json`, `custom.json`). Each item supports `name`, `name_kannada`, `notes`, `notes_kannada`, `match_type`, `undated`, and `system`.
 - `cache/`: Disk cache (`fest_*.json`) automatically invalidated when any file in `festival_lists/` changes.
 
 ## 3. CLI (`contents/scripts/kalayantra-cli.py`)

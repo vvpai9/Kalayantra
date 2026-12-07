@@ -9,6 +9,7 @@ import {
   CalendarSystem
 } from './types/kalayantra';
 import { DEFAULT_CITY, BUILTIN_CITIES } from './engine/kosha';
+import { normalizeLanguage } from './engine/i18n';
 import { calculatePanchanga } from './engine/panchanga';
 import { Navbar, AppTab } from './components/Navbar';
 import { HeaderControls } from './components/HeaderControls';
@@ -199,8 +200,8 @@ export default function App() {
         if (cfg.month_system === 'amavasyanta' || cfg.month_system === 'purnimanta') {
           setMonthSystem(cfg.month_system);
         }
-        if (cfg.lang === 'en' || cfg.lang === 'iast' || cfg.lang === 'devanagari' || cfg.lang === 'kannada') {
-          setLanguage(cfg.lang);
+        if (cfg.lang) {
+          setLanguage(normalizeLanguage(cfg.lang));
         }
         if (cfg.ayanamsa) {
           const a = cfg.ayanamsa === 'sayana' ? 'tropical' : (cfg.ayanamsa === 'kp_old' ? 'krishnamurti' : cfg.ayanamsa);

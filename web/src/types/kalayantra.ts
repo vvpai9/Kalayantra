@@ -2,7 +2,7 @@
  * Core type definitions for Kālayantra (कालयन्त्र)
  */
 
-export type Language = 'en' | 'iast' | 'devanagari' | 'kannada';
+export type Language = 'en' | 'iast' | 'sa' | 'kn';
 
 export type AyanamshaMode = 'lahiri' | 'krishnamurti' | 'kp_new' | 'raman' | 'true_citra' | 'true_revati' | 'fagan_bradley' | 'tropical';
 

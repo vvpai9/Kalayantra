@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "I18n.js" as I18n
 
 Item {
     id: view
@@ -30,46 +31,67 @@ Item {
             "detailNotNeeded": "Select a concept for details."
         },
         "iast": {
-            "title": "KālaVidyā — Jñāna-kośa",
+            "title": "KālaVidyā — Jñāna-kośaḥ",
             "all": "Sarve viṣayāḥ",
-            "searchPlaceholder": "Khojeṁ…",
-            "searchBtn": "Khojeṁ",
-            "source": "Srotra",
-            "formula": "Sūtra",
-            "example": "Udāharaṇa",
-            "seeAlso": "Dṛśyatu api",
-            "category": "Varga",
+            "searchPlaceholder": "Viṣayān anveṣaya…",
+            "searchBtn": "Anveṣaya",
+            "source": "Srotaḥ",
+            "formula": "Sūtram",
+            "example": "Udāharaṇam",
+            "seeAlso": "Etad api paśyatu",
+            "category": "Vargaḥ",
             "topic": "Viṣayaḥ:",
-            "loading": "Pūraṇaṁ…",
-            "parseFail": "Uttara nahīṁ milā.",
-            "engineErr": "Yantra-truṭi (%1).",
-            "detailNotNeeded": "Vivaraṇa hṛdayaṁ pātu."
+            "loading": "Āropayate…",
+            "parseFail": "Uttaraṁ paṭhituṁ na śaktam.",
+            "engineErr": "Yantra-doṣaḥ (%1). Kiṁ sevā pravartate?",
+            "detailNotNeeded": "Vivaraṇāya viṣayaṁ cinotu."
         },
-        "devanagari": {
-            "title": "कालविद्या — ज्ञान कोश",
-            "all": "सभी विषय",
-            "searchPlaceholder": "अवधारणा खोजें…",
-            "searchBtn": "खोजें",
-            "source": "स्रोत",
-            "formula": "सूत्र",
-            "example": "उदाहरण",
-            "seeAlso": "इन्हें भी देखें",
-            "category": "श्रेणी",
-            "topic": "विषय:",
-            "loading": "लोड हो रहा है…",
-            "parseFail": "प्रतिक्रिया पार्स नहीं हुई।",
-            "engineErr": "इंजन त्रुटि (%1)।",
-            "detailNotNeeded": "विवरण के लिए अवधारणा चुनें।"
+        "sa": {
+            "title": "कालविद्या — ज्ञानकोशः",
+            "all": "सर्वे विषयाः",
+            "searchPlaceholder": "विषयान् अन्वेषयतु…",
+            "searchBtn": "अन्वेषयतु",
+            "source": "स्रोतः",
+            "formula": "सूत्रम्",
+            "example": "उदाहरणम्",
+            "seeAlso": "एतदपि पश्यतु",
+            "category": "वर्गः",
+            "topic": "विषयः:",
+            "loading": "आरोप्यते…",
+            "parseFail": "उत्तरं पठितुं न शक्तम्।",
+            "engineErr": "यन्त्रदोषः (%1)। किं सेवा प्रवर्तते?",
+            "detailNotNeeded": "विवरणाय विषयं चिनोतु।"
+        },
+        "kn": {
+            "title": "ಕಾಲವಿದ್ಯಾ — ಜ್ಞಾನ ಕೋಶ",
+            "all": "ಎಲ್ಲಾ ವಿಷಯಗಳು",
+            "searchPlaceholder": "ಪರಿಕಲ್ಪನೆಗಳನ್ನು ಹುಡುಕಿ…",
+            "searchBtn": "ಹುಡುಕಿ",
+            "source": "ಮೂಲ",
+            "formula": "ಸೂತ್ರ",
+            "example": "ಉದಾಹರಣೆ",
+            "seeAlso": "ಇದನ್ನೂ ನೋಡಿ",
+            "category": "ವರ್ಗ",
+            "topic": "ವಿಷಯ:",
+            "loading": "ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+            "parseFail": "ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಓದಲಾಗಲಿಲ್ಲ.",
+            "engineErr": "ಯಂತ್ರ ದೋಷ (%1). ಸೇವೆ ಚಾಲನೆಯಲ್ಲಿದೆಯೇ?",
+            "detailNotNeeded": "ವಿವರಗಳಿಗಾಗಿ ಒಂದು ವಿಷಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ."
         }
     })
 
     function langKey() {
-        return (typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en";
+        var raw = (typeof root !== "undefined" && root.configLang)
+            ? root.configLang
+            : ((typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en");
+        return I18n.normalizeLang(raw);
     }
 
     function txt(key) {
-        var t = uiTxt[langKey()] || uiTxt["en"];
-        return t[key] !== undefined ? t[key] : key;
+        var lk = langKey();
+        var t = uiTxt[lk];
+        if (!t || t[key] === undefined) return "[MISSING:" + lk + ":" + key + "]";
+        return t[key];
     }
 
     function fetchUrl(url, onOk) {

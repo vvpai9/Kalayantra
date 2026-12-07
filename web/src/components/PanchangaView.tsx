@@ -33,7 +33,7 @@ import {
 } from '../engine/bookmarks';
 
 import { BackendDayData, BackendFestivalItem } from '../engine/backendApi';
-import { getUiStrings, localizeAstroName } from '../engine/i18n';
+import { getUiStrings, localizeAstroName, pickLang } from '../engine/i18n';
 
 interface PanchangaViewProps {
   panchanga: PanchangaDay;
@@ -403,10 +403,10 @@ export const PanchangaView: React.FC<PanchangaViewProps> = ({
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <span className="text-xs bg-amber-500/20 text-amber-300 font-semibold px-2.5 py-0.5 rounded-full border border-amber-500/40">
-                {localizeAstroName(panchanga.lunarMonth, language)} {language === 'iast' ? 'Māsa' : 'Masa'} ({panchanga.monthSystem === 'amavasyanta' ? (language === 'iast' ? 'Amāvāsyānta' : 'Amavasyanta') : (language === 'iast' ? 'Pūrṇimānta' : 'Purnimanta')})
+                {localizeAstroName(panchanga.lunarMonth, language)} {pickLang({ en: 'Masa', iast: 'Māsaḥ', sa: 'मासः', kn: 'ಮಾಸ' }, language)} ({panchanga.monthSystem === 'amavasyanta' ? pickLang({ en: 'Amavasyanta', iast: 'Amāvāsyāntaḥ', sa: 'अमावास्यान्तः', kn: 'ಅಮಾವಾಸ್ಯಾಂತ' }, language) : pickLang({ en: 'Purnimanta', iast: 'Pūrṇimāntaḥ', sa: 'पूर्णिमान्तः', kn: 'ಪೂರ್ಣಿಮಾಂತ' }, language)})
               </span>
               <span className="text-xs bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full border border-slate-700">
-                {localizeAstroName(tithi.paksha, language)} {language === 'iast' ? 'Pakṣa' : 'Paksha'}
+                {localizeAstroName(tithi.paksha, language)} {pickLang({ en: 'Paksha', iast: 'Pakṣaḥ', sa: 'पक्षः', kn: 'ಪಕ್ಷ' }, language)}
               </span>
               <span className="text-xs bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full border border-slate-700">
                 {solar.ayana}
@@ -416,12 +416,12 @@ export const PanchangaView: React.FC<PanchangaViewProps> = ({
               </span>
               {tithi.isVriddhi && (
                 <span className="text-xs bg-emerald-500/20 text-emerald-300 font-bold px-2.5 py-0.5 rounded-full border border-emerald-500/40 animate-pulse">
-                  {language === 'iast' ? 'Vṛddhi Tithi (वृद्धि)' : 'Vriddhi Tithi'}
+                  {pickLang({ en: 'Vriddhi Tithi', iast: 'Vṛddhi-tithiḥ', sa: 'वृद्धितिथिः', kn: 'ವೃದ್ಧಿ ತಿಥಿ' }, language)}
                 </span>
               )}
               {tithi.isKshaya && (
                 <span className="text-xs bg-rose-500/20 text-rose-300 font-bold px-2.5 py-0.5 rounded-full border border-rose-500/40">
-                  {language === 'iast' ? 'Kṣaya' : 'Kshaya'}: {localizeAstroName(tithi.kshayaTithiName, language)}
+                  {pickLang({ en: 'Kshaya', iast: 'Kṣayaḥ', sa: 'क्षयः', kn: 'ಕ್ಷಯ' }, language)}: {localizeAstroName(tithi.kshayaTithiName, language)}
                 </span>
               )}
             </div>

@@ -16,7 +16,7 @@ Indexing conventions (documented in the module docstring):
     Vara      (weekday)   : 0..6  = Monday .. Sunday
 
 All multilingual tables share the shape {"en": [...], "iast": [...],
-"devanagari": [...]} unless noted otherwise.
+"sa": [...]} unless noted otherwise.
 """
 
 # ---------------------------------------------------------------------------
@@ -47,7 +47,7 @@ SAMVATSARAS = {
              "Paridhāvi", "Pramādi", "Ānanda", "Rākṣasa", "Anala",
              "Piṅgala", "Kālayukta", "Siddhārthi", "Raudra", "Durmati",
              "Dundubhi", "Rudhirodgāri", "Raktākṣa", "Krodhana", "Kṣaya"],
-    "devanagari": ["प्रभव", "विभव", "शुक्ल", "प्रमोद", "प्रजापति",
+    "sa": ["प्रभव", "विभव", "शुक्ल", "प्रमोद", "प्रजापति",
                    "अङ्गिरस", "श्रीमुख", "भाव", "युव", "धातु",
                    "ईश्वर", "बहुधान्य", "प्रमाथि", "विक्रम", "वृष",
                    "चित्रभानु", "स्वभानु", "तारण", "पार्थिव", "व्यय",
@@ -78,7 +78,7 @@ TITHIS = {
              "Pratipadā", "Dvitīyā", "Tṛtīyā", "Caturthī", "Pañcamī",
              "Ṣaṣṭhī", "Saptamī", "Aṣṭamī", "Navamī", "Daśamī",
              "Ekādaśī", "Dvādaśī", "Trayodaśī", "Caturdaśī", "Amāvasyā"],
-    "devanagari": ["प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी", "पञ्चमी",
+    "sa": ["प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी", "पञ्चमी",
                    "षष्ठी", "सप्तमी", "अष्टमी", "नवमी", "दशमी",
                    "एकादशी", "द्वादशी", "त्रयोदशी", "चतुर्दशी", "पूर्णिमा",
                    "प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी", "पञ्चमी",
@@ -102,7 +102,7 @@ NAKSHATRAS = {
              "Viśākhā", "Anurādhā", "Jyeṣṭhā", "Mūla", "Pūrvāṣāḍhā",
              "Uttarāṣāḍhā", "Śravaṇa", "Dhanīṣṭhā", "Śatabhiṣā",
              "Pūrva Bhādrapadā", "Uttara Bhādrapadā", "Revatī"],
-    "devanagari": ["अश्विनी", "भरणी", "कृत्तिका", "रोहिणी", "मृगशिर",
+    "sa": ["अश्विनी", "भरणी", "कृत्तिका", "रोहिणी", "मृगशिर",
                    "आर्द्रा", "पुनर्वसु", "पुष्य", "आश्लेषा", "मघा",
                    "पूर्व फाल्गुनी", "उत्तर फाल्गुनी", "हस्त", "चित्रा", "स्वाती",
                    "विशाखा", "अनुराधा", "ज्येष्ठा", "मूल", "पूर्वाषाढा",
@@ -126,7 +126,7 @@ YOGAS = {
              "Siddhi", "Vyatīpāta", "Variyān", "Parigha", "Śiva",
              "Siddha", "Sādhya", "Śubha", "Śukla", "Brahma",
              "Indra", "Vaidhṛti"],
-    "devanagari": ["विष्कम्भ", "प्रीति", "आयुष्मान्", "सौभाग्य", "शोभन",
+    "sa": ["विष्कम्भ", "प्रीति", "आयुष्मान्", "सौभाग्य", "शोभन",
                    "अतिगण्ड", "सुकर्मा", "धृति", "शूल", "गण्ड",
                    "वृद्धि", "ध्रुव", "व्याघात", "हर्षण", "वज्र",
                    "सिद्धि", "व्यतीपात", "वरियान्", "परिघ", "शिव",
@@ -145,7 +145,7 @@ KARANAS = {
            "Vanija", "Vishti", "Shakuni", "Chatushpada", "Naga", "Kimstughna"],
     "iast": ["Bāva", "Bālava", "Kaulava", "Taitila", "Garoja",
              "Vaṇija", "Vishti", "Śakuni", "Catuṣpāda", "Nāga", "Kimstughna"],
-    "devanagari": ["बाव", "बालव", "कौलव", "तैतिल", "गरोज",
+    "sa": ["बाव", "बालव", "कौलव", "तैतिल", "गरोज",
                    "वणिज", "विष्टि", "शकुनि", "चतुष्पाद", "नाग", "किंस्तुघ्न"],
 }
 
@@ -159,7 +159,7 @@ MASAS = {
     "iast": ["Caitra", "Vaiśākha", "Jyeṣṭha", "Āṣāḍha", "Śrāvaṇa",
              "Bhādrapada", "Āśvina", "Kārtika", "Mārgaśīrṣa", "Puṣya",
              "Māgha", "Phālguna"],
-    "devanagari": ["चैत्र", "वैशाख", "ज्येष्ठ", "आषाढ", "श्रावण",
+    "sa": ["चैत्र", "वैशाख", "ज्येष्ठ", "आषाढ", "श्रावण",
                    "भाद्रपद", "आश्विन", "कार्तिक", "मार्गशीर्ष", "पुष्य",
                    "माघ", "फाल्गुन"],
 }
@@ -174,7 +174,7 @@ SAURA_MASAS = {
     "iast": ["Meṣa", "Vṛṣabha", "Mithuna", "Karkaṭa", "Siṁha",
              "Kanyā", "Tulā", "Vṛścika", "Dhanu", "Makara",
              "Kumbha", "Mīna"],
-    "devanagari": ["मेष", "वृषभ", "मिथुन", "कर्कट", "सिंह",
+    "sa": ["मेष", "वृषभ", "मिथुन", "कर्कट", "सिंह",
                    "कन्या", "तुला", "वृश्चिक", "धनु", "मकर",
                    "कुम्भ", "मीन"],
 }
@@ -186,19 +186,19 @@ RITUS = {
     "en": ["Vasanta (Spring)", "Grishma (Summer)", "Varsha (Monsoon)",
            "Sharad (Autumn)", "Hemanta (Pre-winter)", "Shishira (Winter)"],
     "iast": ["Vasanta", "Grīṣma", "Varṣā", "Śarad", "Hemanta", "Śiśira"],
-    "devanagari": ["वसन्त", "ग्रीष्म", "वर्षा", "शरद्", "हेमन्त", "शिशिर"],
+    "sa": ["वसन्त", "ग्रीष्म", "वर्षा", "शरद्", "हेमन्त", "शिशिर"],
 }
 
 AYANAS = {
     "en": ["Uttarayana", "Dakshinayana"],
     "iast": ["Uttarāyaṇa", "Dakṣiṇāyana"],
-    "devanagari": ["उत्तरायण", "दक्षिणायन"],
+    "sa": ["उत्तरायण", "दक्षिणायन"],
 }
 
 PAKSHAS = {
     "en": ["Shukla", "Krishna"],
     "iast": ["Śukla", "Kṛṣṇa"],
-    "devanagari": ["शुक्ल", "कृष्ण"],
+    "sa": ["शुक्ल", "कृष्ण"],
 }
 
 # ---------------------------------------------------------------------------
@@ -207,7 +207,7 @@ PAKSHAS = {
 VAARAS = {
     "en": ["Bhanu", "Indu", "Bhauma", "Saumya", "Guru", "Bhargava", "Sthira"],
     "iast": ["Bhānu", "Indu", "Bhauma", "Saumya", "Guru", "Bhārgava", "Sthira"],
-    "devanagari": ["भानु", "इन्दु", "भौम", "सौम्य", "गुरु", "भार्गव", "स्थिर"],
+    "sa": ["भानु", "इन्दु", "भौम", "सौम्य", "गुरु", "भार्गव", "स्थिर"],
 }
 
 # ---------------------------------------------------------------------------
@@ -220,7 +220,7 @@ KARAKAS = {
            "Pitrukaraka", "Putrakaraka", "Gnatikaraka", "Darakaraka"],
     "iast": ["Ātmakāraka", "Amātyakāraka", "Bhrātṛkāraka", "Mātṛkāraka",
              "Pitṛkāraka", "Putrakāraka", "Jñātikāraka", "Dārakāraka"],
-    "devanagari": ["आत्मकारक", "अमात्यकारक", "भ्रातृकारक", "मातृकारक",
+    "sa": ["आत्मकारक", "अमात्यकारक", "भ्रातृकारक", "मातृकारक",
                    "पितृकारक", "पुत्रकारक", "ज्ञातिकारक", "दारकारक"],
 }
 
@@ -228,7 +228,7 @@ KARAKA_MEANINGS = {
     "en": ["Soul · self", "Career · counsel", "Siblings · courage",
            "Mother · home", "Father · dharma", "Children · devotion",
            "Kin · obstacles", "Spouse · partnership"],
-    "devanagari": ["आत्मा · स्वयं", "कर्म · मंत्री", "भ्राता · साहस",
+    "sa": ["आत्मा · स्वयं", "कर्म · मंत्री", "भ्राता · साहस",
                    "माता · गृह", "पिता · धर्म", "पुत्र · भक्ति",
                    "ज्ञाति · विघ्न", "दार · साझेदारी"],
 }
@@ -268,7 +268,7 @@ GHATA_CHAKRA = [
 CHOGHADIYAS = {
     "en": ["Udveg", "Chal", "Labh", "Amrit", "Kaal", "Shubh", "Rog"],
     "iast": ["Udvega", "Chala", "Lābha", "Amṛta", "Kāla", "Śubha", "Roga"],
-    "devanagari": ["उद्वेग", "चल", "लाभ", "अमृत", "काल", "शुभ", "रोग"],
+    "sa": ["उद्वेग", "चल", "लाभ", "अमृत", "काल", "शुभ", "रोग"],
 }
 
 CHOGHADIYA_NATURES = {
@@ -278,7 +278,7 @@ CHOGHADIYA_NATURES = {
     "iast": {"Udvega": "Inauspicious", "Chala": "Neutral", "Lābha": "Auspicious",
              "Amṛta": "Auspicious", "Kāla": "Inauspicious", "Śubha": "Auspicious",
              "Roga": "Inauspicious"},
-    "devanagari": {"उद्वेग": "अशुभ", "चल": "शुभ/अशुभ मध्यम", "लाभ": "शुभ",
+    "sa": {"उद्वेग": "अशुभ", "चल": "शुभ/अशुभ मध्यम", "लाभ": "शुभ",
                    "अमृत": "शुभ", "काल": "अशुभ", "शुभ": "शुभ", "रोग": "अशुभ"},
 }
 
@@ -298,7 +298,7 @@ SANKRANTIS = {
              "Karkaṭa Saṅkrānti", "Siṁha Saṅkrānti", "Kanyā Saṅkrānti",
              "Tulā Saṅkrānti", "Vṛścika Saṅkrānti", "Dhanu Saṅkrānti",
              "Makara Saṅkrānti", "Kumbha Saṅkrānti", "Mīna Saṅkrānti"],
-    "devanagari": ["मेष संक्रान्ति", "वृषभ संक्रान्ति", "मिथुन संक्रान्ति",
+    "sa": ["मेष संक्रान्ति", "वृषभ संक्रान्ति", "मिथुन संक्रान्ति",
                    "कर्कट संक्रान्ति", "सिंह संक्रान्ति", "कन्या संक्रान्ति",
                    "तुला संक्रान्ति", "वृश्चिक संक्रान्ति", "धनु संक्रान्ति",
                    "मकर संक्रान्ति", "कुम्भ संक्रान्ति", "मीन संक्रान्ति"],
@@ -310,44 +310,44 @@ SANKRANTIS = {
 # ---------------------------------------------------------------------------
 EKADASHI_NAMES = {
     # Chaitra
-    (0, False): {"en": "Kamada Ekadashi", "iast": "Kāmadā Ekādaśī", "devanagari": "कामदा एकादशी"},
-    (0, True): {"en": "Varuthini Ekadashi", "iast": "Varūthinī Ekādaśī", "devanagari": "वरूथिनी एकादशी"},
+    (0, False): {"en": "Kamada Ekadashi", "iast": "Kāmadā Ekādaśī", "sa": "कामदा एकादशी"},
+    (0, True): {"en": "Varuthini Ekadashi", "iast": "Varūthinī Ekādaśī", "sa": "वरूथिनी एकादशी"},
     # Vaishakha
-    (1, False): {"en": "Mohini Ekadashi", "iast": "Mohinī Ekādaśī", "devanagari": "मोहिनी एकादशी"},
-    (1, True): {"en": "Apara Ekadashi", "iast": "Aparā Ekādaśī", "devanagari": "अपरा एकादशी"},
+    (1, False): {"en": "Mohini Ekadashi", "iast": "Mohinī Ekādaśī", "sa": "मोहिनी एकादशी"},
+    (1, True): {"en": "Apara Ekadashi", "iast": "Aparā Ekādaśī", "sa": "अपरा एकादशी"},
     # Jyeshtha
-    (2, False): {"en": "Nirjala Ekadashi", "iast": "Nirjalā Ekādaśī", "devanagari": "निर्जला एकादशी"},
-    (2, True): {"en": "Yogini Ekadashi", "iast": "Yoginī Ekādaśī", "devanagari": "योगिनी एकादशी"},
+    (2, False): {"en": "Nirjala Ekadashi", "iast": "Nirjalā Ekādaśī", "sa": "निर्जला एकादशी"},
+    (2, True): {"en": "Yogini Ekadashi", "iast": "Yoginī Ekādaśī", "sa": "योगिनी एकादशी"},
     # Ashadha
-    (3, False): {"en": "Devashayani Ekadashi", "iast": "Devaśayanī Ekādaśī", "devanagari": "देवशयनी एकादशी"},
-    (3, True): {"en": "Kamika Ekadashi", "iast": "Kāmikā Ekādaśī", "devanagari": "कामिका एकादशी"},
+    (3, False): {"en": "Devashayani Ekadashi", "iast": "Devaśayanī Ekādaśī", "sa": "देवशयनी एकादशी"},
+    (3, True): {"en": "Kamika Ekadashi", "iast": "Kāmikā Ekādaśī", "sa": "कामिका एकादशी"},
     # Shravana
-    (4, False): {"en": "Shravana Putrada Ekadashi", "iast": "Śrāvaṇa Putradā Ekādaśī", "devanagari": "पुत्रदा एकादशी"},
-    (4, True): {"en": "Aja Ekadashi", "iast": "Ajā Ekādaśī", "devanagari": "अजा एकादशी"},
+    (4, False): {"en": "Shravana Putrada Ekadashi", "iast": "Śrāvaṇa Putradā Ekādaśī", "sa": "पुत्रदा एकादशी"},
+    (4, True): {"en": "Aja Ekadashi", "iast": "Ajā Ekādaśī", "sa": "अजा एकादशी"},
     # Bhadrapada
-    (5, False): {"en": "Parsva Ekadashi", "iast": "Pārśva Ekādaśī", "devanagari": "पार्श्व एकादशी"},
-    (5, True): {"en": "Indira Ekadashi", "iast": "Indirā Ekādaśī", "devanagari": "इन्दिरा एकादशी"},
+    (5, False): {"en": "Parsva Ekadashi", "iast": "Pārśva Ekādaśī", "sa": "पार्श्व एकादशी"},
+    (5, True): {"en": "Indira Ekadashi", "iast": "Indirā Ekādaśī", "sa": "इन्दिरा एकादशी"},
     # Ashvina
-    (6, False): {"en": "Papankusha Ekadashi", "iast": "Pāpāṅkuśā Ekādaśī", "devanagari": "पापांकुशा एकादशी"},
-    (6, True): {"en": "Rama Ekadashi", "iast": "Ramā Ekādaśī", "devanagari": "रमा एकादशी"},
+    (6, False): {"en": "Papankusha Ekadashi", "iast": "Pāpāṅkuśā Ekādaśī", "sa": "पापांकुशा एकादशी"},
+    (6, True): {"en": "Rama Ekadashi", "iast": "Ramā Ekādaśī", "sa": "रमा एकादशी"},
     # Kartika
-    (7, False): {"en": "Devutthana Ekadashi", "iast": "Devutthāna Ekādaśī", "devanagari": "प्रबोधिनी एकादशी"},
-    (7, True): {"en": "Utpanna Ekadashi", "iast": "Utpannā Ekādaśī", "devanagari": "उत्पन्ना एकादशी"},
+    (7, False): {"en": "Devutthana Ekadashi", "iast": "Devutthāna Ekādaśī", "sa": "प्रबोधिनी एकादशी"},
+    (7, True): {"en": "Utpanna Ekadashi", "iast": "Utpannā Ekādaśī", "sa": "उत्पन्ना एकादशी"},
     # Margashirsha
-    (8, False): {"en": "Mokshada Ekadashi", "iast": "Mokṣadā Ekādaśī", "devanagari": "मोक्षदा एकादशी"},
-    (8, True): {"en": "Saphala Ekadashi", "iast": "Saphalā Ekādaśī", "devanagari": "सफला एकादशी"},
+    (8, False): {"en": "Mokshada Ekadashi", "iast": "Mokṣadā Ekādaśī", "sa": "मोक्षदा एकादशी"},
+    (8, True): {"en": "Saphala Ekadashi", "iast": "Saphalā Ekādaśī", "sa": "सफला एकादशी"},
     # Pausha
-    (9, False): {"en": "Pausha Putrada Ekadashi", "iast": "Pauṣa Putradā Ekādaśī", "devanagari": "पुत्रदा एकादशी"},
-    (9, True): {"en": "Shattila Ekadashi", "iast": "Ṣaṭtilā Ekādaśī", "devanagari": "षट्तिला एकादशी"},
+    (9, False): {"en": "Pausha Putrada Ekadashi", "iast": "Pauṣa Putradā Ekādaśī", "sa": "पुत्रदा एकादशी"},
+    (9, True): {"en": "Shattila Ekadashi", "iast": "Ṣaṭtilā Ekādaśī", "sa": "षट्तिला एकादशी"},
     # Magha
-    (10, False): {"en": "Jaya Ekadashi", "iast": "Jayā Ekādaśī", "devanagari": "जया एकादशी"},
-    (10, True): {"en": "Vijaya Ekadashi", "iast": "Vijayā Ekādaśī", "devanagari": "विजया एकादशी"},
+    (10, False): {"en": "Jaya Ekadashi", "iast": "Jayā Ekādaśī", "sa": "जया एकादशी"},
+    (10, True): {"en": "Vijaya Ekadashi", "iast": "Vijayā Ekādaśī", "sa": "विजया एकादशी"},
     # Phalguna
-    (11, False): {"en": "Amalaki Ekadashi", "iast": "Āmalakī Ekādaśī", "devanagari": "आमलकी एकादशी"},
-    (11, True): {"en": "Papamochani Ekadashi", "iast": "Pāpamocanī Ekādaśī", "devanagari": "पापमोचनी एकादशी"},
+    (11, False): {"en": "Amalaki Ekadashi", "iast": "Āmalakī Ekādaśī", "sa": "आमलकी एकादशी"},
+    (11, True): {"en": "Papamochani Ekadashi", "iast": "Pāpamocanī Ekādaśī", "sa": "पापमोचनी एकादशी"},
     # Adhika Masa
-    ("adhika", False): {"en": "Padmini Ekadashi", "iast": "Padminī Ekādaśī", "devanagari": "पद्मिनी एकादशी"},
-    ("adhika", True): {"en": "Parama Ekadashi", "iast": "Paramā Ekādaśī", "devanagari": "परमा एकादशी"},
+    ("adhika", False): {"en": "Padmini Ekadashi", "iast": "Padminī Ekādaśī", "sa": "पद्मिनी एकादशी"},
+    ("adhika", True): {"en": "Parama Ekadashi", "iast": "Paramā Ekādaśī", "sa": "परमा एकादशी"},
 }
 
 # ---------------------------------------------------------------------------
@@ -358,7 +358,7 @@ RASIS = {
            "Tula", "Vrischika", "Dhanu", "Makara", "Kumbha", "Meena"],
     "iast": ["Meṣa", "Vṛṣabha", "Mithuna", "Karkaṭa", "Siṁha", "Kanyā",
              "Tulā", "Vṛścika", "Dhanu", "Makara", "Kumbha", "Mīna"],
-    "devanagari": ["मेष", "वृषभ", "मिथुन", "कर्कट", "सिंह", "कन्या",
+    "sa": ["मेष", "वृषभ", "मिथुन", "कर्कट", "सिंह", "कन्या",
                    "तुला", "वृश्चिक", "धनु", "मकर", "कुम्भ", "मीन"],
 }
 
@@ -369,7 +369,7 @@ GRAHAS = {
     "iast": ["Sūrya", "Candra", "Maṅgala", "Budha", "Guru",
              "Śukra", "Śani", "Rāhu", "Ketu",
              "Aruna", "Varuṇa", "Yama", "Māndi"],
-    "devanagari": ["सूर्य", "चन्द्र", "मङ्गल", "बुध", "गुरु",
+    "sa": ["सूर्य", "चन्द्र", "मङ्गल", "बुध", "गुरु",
                    "शुक्र", "शनि", "राहु", "केतु",
                    "अरुण", "वरुण", "यम", "मान्दि"],
 }
@@ -382,7 +382,7 @@ GRAHA_LONG_NAMES = {
     "iast": ["Sūrya", "Candra", "Maṅgala", "Budha", "Guru",
              "Śukra", "Śani", "Rāhu", "Ketu",
              "Aruna (Uranus)", "Varuṇa (Neptune)", "Yama (Pluto)", "Māndi"],
-    "devanagari": ["सूर्य", "चन्द्र", "मङ्गल", "बुध", "गुरु",
+    "sa": ["सूर्य", "चन्द्र", "मङ्गल", "बुध", "गुरु",
                    "शुक्र", "शनि", "राहु", "केतु",
                    "अरुण (यूरेनस)", "वरुण (नेपच्यून)", "यम (प्लूटो)", "मान्दि"],
 }
@@ -392,7 +392,7 @@ RASHI_GLYPHS = {
            "Lib", "Sco", "Sag", "Cap", "Aqu", "Pis"],
     "iast": ["Me", "Vṛ", "Mi", "Ka", "Si", "Ka",
              "Tu", "Vṙ", "Dhu", "Ma", "Ku", "Mi"],
-    "devanagari": ["मेष", "वृष", "मिथु", "कर्क", "सिंह", "कन्या",
+    "sa": ["मेष", "वृष", "मिथु", "कर्क", "सिंह", "कन्या",
                    "तुला", "वृश्चिक", "धनु", "मकर", "कुम्भ", "मीन"],
 }
 
@@ -401,7 +401,7 @@ GRAHA_GLYPHS = {
            "Ur", "Ne", "Pl", "Md"],
     "iast": ["Su", "Ca", "Ma", "Bu", "Gu", "Śu", "Śa", "Rā", "Ke",
              "Ar", "Va", "Pl", "Mā"],
-    "devanagari": ["सू", "चं", "मं", "बु", "गु", "शु", "श", "रा", "के",
+    "sa": ["सू", "चं", "मं", "बु", "गु", "शु", "श", "रा", "के",
                    "अ", "व", "प्लू", "मा"],
 }
 
@@ -502,7 +502,7 @@ NAKSHATRA_INITIALS = {
              "Se", "So", "Dā", "Dī",
              "Dū", "Thā", "Jha", "Ña",
              "De", "Do", "Chā", "Chī"],
-    "devanagari": ["चु", "चे", "चो", "ला",
+    "sa": ["चु", "चे", "चो", "ला",
                    "ली", "लू", "ले", "लो",
                    "अ", "इ", "उ", "ए",
                    "ओ", "वा", "वि", "वु",
@@ -551,7 +551,7 @@ MUHURTA_NAMES = {
     "iast": ["Raudra", "Ahi", "Mitra", "Pitṛ", "Vasu",
              "Vara", "Viśvadeva", "Vidhi", "Śatamukhī", "Puruhūta",
              "Vāhinī", "Naktanakā", "Tvaṣṭṛ", "Savitā", "Viśvadeva"],
-    "devanagari": ["रौद्र", "अहि", "मित्र", "पितृ", "वसु",
+    "sa": ["रौद्र", "अहि", "मित्र", "पितृ", "वसु",
                    "वार", "विश्वदेव", "विधि", "शतमुखी", "पुरुहूत",
                    "वाहिनी", "नक्तनका", "त्वष्टृ", "सविता", "विश्वदेव"],
 }
@@ -561,7 +561,7 @@ MUHURTA_STATUSES = {
            "Inauspicious": "Inauspicious", "Neutral": "Neutral"},
     "iast": {"Abhijit": "Abhijit", "Auspicious": "Maṅgala",
              "Inauspicious": "Amaṅgala", "Neutral": "Madhyama"},
-    "devanagari": {"Abhijit": "अभिजित", "Auspicious": "मङ्गल",
+    "sa": {"Abhijit": "अभिजित", "Auspicious": "मङ्गल",
                    "Inauspicious": "अमङ्गल", "Neutral": "मध्यम"},
 }
 
@@ -572,373 +572,373 @@ FESTIVAL_METADATA = {
     "ugadi": {
         "priority": 8, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Chaitra Shukla Pratipada at Udaya",
-        "en": "Ugadi", "iast": "Ugādi", "devanagari": "उगादि",
+        "en": "Ugadi", "iast": "Ugādi", "sa": "उगादि",
         "description": "New Year of the lunar calendar (amavasyanta tradition).",
     },
     "gudi_padwa": {
         "priority": 8, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Chaitra Shukla Pratipada at Udaya",
-        "en": "Gudi Padwa", "iast": "Guḍī Pāḍavā", "devanagari": "गुड़ी पाडवा",
+        "en": "Gudi Padwa", "iast": "Guḍī Pāḍavā", "sa": "गुड़ी पाडवा",
         "description": "New Year observed in Maharashtra (Shalivahana era).",
     },
     "rama_navami": {
         "priority": 7, "type": "Maha", "color": "#2ecc71", "notify": "normal",
         "rule": "Chaitra Shukla Navami at Udaya",
-        "en": "Rama Navami", "iast": "Rāma Navamī", "devanagari": "राम नवमी",
+        "en": "Rama Navami", "iast": "Rāma Navamī", "sa": "राम नवमी",
         "description": "Birth anniversary of Sri Rama.",
     },
     "hanuman_janmotsav": {
         "priority": 7, "type": "Maha", "color": "#2ecc71", "notify": "normal",
         "rule": "Chaitra Shukla Purnima at Udaya",
         "en": "Hanuman Janmotsav", "iast": "Hanumān Janmotsava",
-        "devanagari": "हनुमान जन्मोत्सव",
+        "sa": "हनुमान जन्मोत्सव",
         "description": "Birth anniversary of Hanuman.",
     },
     "parashurama_jayanti": {
         "priority": 6, "type": "Maha", "color": "#2ecc71", "notify": "normal",
         "rule": "Vaishakha Shukla Tritiya at Udaya",
         "en": "Parashurama Jayanti", "iast": "Paraśurāma Jayantī",
-        "devanagari": "परशुराम जयन्ती",
+        "sa": "परशुराम जयन्ती",
         "description": "Birth anniversary of Parashurama.",
     },
     "akshaya_tritiya": {
         "priority": 8, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Vaishakha Shukla Tritiya (Akshaya)",
         "en": "Akshaya Tritiya", "iast": "Akṣaya Tṛtīyā",
-        "devanagari": "अक्षय तृतीया",
+        "sa": "अक्षय तृतीया",
         "description": "Immutable day, auspicious for beginnings.",
     },
     "narasimha_jayanti": {
         "priority": 6, "type": "Maha", "color": "#2ecc71", "notify": "normal",
         "rule": "Vaishakha Shukla Chaturdashi at Nishita",
         "en": "Narasimha Jayanti", "iast": "Narasiṁha Jayantī",
-        "devanagari": "नरसिंह जयन्ती",
+        "sa": "नरसिंह जयन्ती",
         "description": "Appearance day of Narasimha.",
     },
     "vat_savitri_amavasya": {
         "priority": 6, "type": "Vrata", "color": "#2ecc71", "notify": "normal",
         "rule": "Jyeshtha Krishna Amavasya at Udaya",
         "en": "Vat Savitri Amavasya", "iast": "Vaṭa Sāvitrī Amāvasyā",
-        "devanagari": "वट सावित्री अमावस्या",
+        "sa": "वट सावित्री अमावस्या",
         "description": "Wife's observance for husband's longevity.",
     },
     "vat_savitri_purnima": {
         "priority": 6, "type": "Vrata", "color": "#2ecc71", "notify": "normal",
         "rule": "Jyeshtha Shukla Purnima at Udaya",
         "en": "Vat Savitri Purnima", "iast": "Vaṭa Sāvitrī Pūrṇimā",
-        "devanagari": "वट सावित्री पूर्णिमा",
+        "sa": "वट सावित्री पूर्णिमा",
         "description": "Vat Savitri observance in western traditions.",
     },
     "guru_purnima": {
         "priority": 9, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Ashadha Shukla Purnima at Udaya",
-        "en": "Guru Purnima", "iast": "Guru Pūrṇimā", "devanagari": "गुरु पूर्णिमा",
+        "en": "Guru Purnima", "iast": "Guru Pūrṇimā", "sa": "गुरु पूर्णिमा",
         "description": "Day of reverence for one's guru; Vyasa Purnima.",
     },
     "nag_panchami": {
         "priority": 8, "type": "Vrata", "color": "#2ecc71", "notify": "normal",
         "rule": "Shravana Shukla Panchami at Udaya",
-        "en": "Nag Panchami", "iast": "Nāga Pañcamī", "devanagari": "नाग पञ्चमी",
+        "en": "Nag Panchami", "iast": "Nāga Pañcamī", "sa": "नाग पञ्चमी",
         "description": "Worship of the naga deities.",
     },
     "raksha_bandhan": {
         "priority": 9, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Shravana Shukla Purnima (Rakhi)",
-        "en": "Raksha Bandhan", "iast": "Rakṣā Bandhana", "devanagari": "रक्षा बन्धन",
+        "en": "Raksha Bandhan", "iast": "Rakṣā Bandhana", "sa": "रक्षा बन्धन",
         "description": "Protective thread festival of brothers and sisters.",
     },
     "varamahalakshmi_vrata": {
         "priority": 8, "type": "Vrata", "color": "#2ecc71", "notify": "normal",
         "rule": "Friday before/on Shravana Purnima",
         "en": "Varamahalakshmi Vrata", "iast": "Varamahālakṣmī Vrata",
-        "devanagari": "वरमहालक्ष्मी व्रत",
+        "sa": "वरमहालक्ष्मी व्रत",
         "description": "Observance for the grace of Mahalakshmi.",
     },
     "krishna_janmashtami": {
         "priority": 10, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Shravana Krishna Ashtami at Nishita",
         "en": "Krishna Janmashtami", "iast": "Kṛṣṇa Janmāṣṭamī",
-        "devanagari": "कृष्ण जन्माष्टमी",
+        "sa": "कृष्ण जन्माष्टमी",
         "description": "Birth of Sri Krishna at midnight.",
     },
     "swarna_gauri": {
         "priority": 6, "type": "Vrata", "color": "#2ecc71", "notify": "normal",
         "rule": "Bhadrapada Shukla Tritiya at Udaya",
-        "en": "Swarna Gauri", "iast": "Svarṇa Gaurī", "devanagari": "स्वर्ण गौरी",
+        "en": "Swarna Gauri", "iast": "Svarṇa Gaurī", "sa": "स्वर्ण गौरी",
         "description": "Gauri puja for conjugal happiness.",
     },
     "ganesh_chaturthi": {
         "priority": 10, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Bhadrapada Shukla Chaturthi at Udaya",
         "en": "Ganesh Chaturthi", "iast": "Gaṇeśa Caturthī",
-        "devanagari": "गणेश चतुर्थी",
+        "sa": "गणेश चतुर्थी",
         "description": "Appearance day of Ganesha.",
     },
     "rishi_panchami": {
         "priority": 5, "type": "Vrata", "color": "#2ecc71", "notify": "normal",
         "rule": "Bhadrapada Shukla Panchami at Udaya",
-        "en": "Rishi Panchami", "iast": "Ṛṣi Pañcamī", "devanagari": "ऋषि पञ्चमी",
+        "en": "Rishi Panchami", "iast": "Ṛṣi Pañcamī", "sa": "ऋषि पञ्चमी",
         "description": "Veneration of the seven rishis.",
     },
     "ananta_chaturdashi": {
         "priority": 6, "type": "Vrata", "color": "#2ecc71", "notify": "normal",
         "rule": "Bhadrapada Shukla Chaturdashi at Udaya",
         "en": "Ananta Chaturdashi", "iast": "Ananta Caturdaśī",
-        "devanagari": "अनन्त चतुर्दशी",
+        "sa": "अनन्त चतुर्दशी",
         "description": "Worship of Ananta (Vishnu).",
     },
     "mahalaya_amavasya": {
         "priority": 7, "type": "Ritual", "color": "#2ecc71", "notify": "normal",
         "rule": "Ashwina Krishna Amavasya (beginning of Pitru Paksha)",
         "en": "Mahalaya Amavasya", "iast": "Mahālayā Amāvasyā",
-        "devanagari": "महालया अमावस्या",
+        "sa": "महालया अमावस्या",
         "description": "Conclusion of Pitru Paksha; offerings to ancestors.",
     },
     "mahanavami": {
         "priority": 8, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Ashwina Shukla Navami at Udaya",
-        "en": "Mahanavami", "iast": "Mahānavamī", "devanagari": "महानवमी",
+        "en": "Mahanavami", "iast": "Mahānavamī", "sa": "महानवमी",
         "description": "Final day of worship before Vijayadashami.",
     },
     "vijayadashami": {
         "priority": 10, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Ashwina Shukla Dashami at Udaya",
-        "en": "Vijayadashami", "iast": "Vijayādaśamī", "devanagari": "विजयादशमी",
+        "en": "Vijayadashami", "iast": "Vijayādaśamī", "sa": "विजयादशमी",
         "description": "Celebration of victory of dharma; Dusshera.",
     },
     "kojagari_purnima": {
         "priority": 8, "type": "Maha", "color": "#2ecc71", "notify": "normal",
         "rule": "Ashwina Shukla Purnima",
         "en": "Kojagari Purnima", "iast": "Ko-jāgarī Pūrṇimā",
-        "devanagari": "कोजागरी पूर्णिमा",
+        "sa": "कोजागरी पूर्णिमा",
         "description": "Lakshmi puja on Sharad Purnima night.",
     },
     "naraka_chaturdashi": {
         "priority": 8, "type": "Maha", "color": "#2ecc71", "notify": "normal",
         "rule": "Kartika Krishna Chaturdashi at Udaya",
         "en": "Naraka Chaturdashi", "iast": "Naraka Caturdaśī",
-        "devanagari": "नरक चतुर्दशी",
+        "sa": "नरक चतुर्दशी",
         "description": "Day before Deepavali; defeat of Narakasura.",
     },
     "deepavali": {
         "priority": 10, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Kartika Krishna Amavasya (Diwali)",
-        "en": "Deepavali", "iast": "Dīpāvalī", "devanagari": "दीपावली",
+        "en": "Deepavali", "iast": "Dīpāvalī", "sa": "दीपावली",
         "description": "Festival of lights.",
     },
     "bali_pratipada": {
         "priority": 6, "type": "Maha", "color": "#2ecc71", "notify": "normal",
         "rule": "Kartika Shukla Pratipada at Udaya",
-        "en": "Bali Pratipada", "iast": "Bali Pratipadā", "devanagari": "बलि प्रतिपदा",
+        "en": "Bali Pratipada", "iast": "Bali Pratipadā", "sa": "बलि प्रतिपदा",
         "description": "Homage to King Bali on the first day of Kartika.",
     },
     "tulsi_vivah": {
         "priority": 7, "type": "Ritual", "color": "#2ecc71", "notify": "normal",
         "rule": "Kartika Shukla Ekadashi to Purnima (commence day)",
-        "en": "Tulsi Vivah", "iast": "Tulasī Vivāha", "devanagari": "तुलसी विवाह",
+        "en": "Tulsi Vivah", "iast": "Tulasī Vivāha", "sa": "तुलसी विवाह",
         "description": "Symbolic marriage of Tulsi to Vishnu.",
     },
     "champa_shashthi": {
         "priority": 5, "type": "Vrata", "color": "#2ecc71", "notify": "normal",
         "rule": "Margashirsha Shukla Shashthi at Udaya",
-        "en": "Champa Shashthi", "iast": "Champā Ṣaṣṭhī", "devanagari": "चम्पा षष्ठी",
+        "en": "Champa Shashthi", "iast": "Champā Ṣaṣṭhī", "sa": "चम्पा षष्ठी",
         "description": "Regional festival honouring Khandoba.",
     },
     "datta_jayanti": {
         "priority": 6, "type": "Maha", "color": "#2ecc71", "notify": "normal",
         "rule": "Margashirsha Shukla Purnima at Udaya",
-        "en": "Datta Jayanti", "iast": "Dattā Jayantī", "devanagari": "दत्त जयन्ती",
+        "en": "Datta Jayanti", "iast": "Dattā Jayantī", "sa": "दत्त जयन्ती",
         "description": "Appearance day of Dattatreya.",
     },
     "ratha_saptami": {
         "priority": 6, "type": "Vrata", "color": "#2ecc71", "notify": "normal",
         "rule": "Magha Shukla Saptami at Udaya",
-        "en": "Ratha Saptami", "iast": "Ratha Saptamī", "devanagari": "रथ सप्तमी",
+        "en": "Ratha Saptami", "iast": "Ratha Saptamī", "sa": "रथ सप्तमी",
         "description": "Surya's northward-turn festival.",
     },
     "bhishma_ashtami": {
         "priority": 5, "type": "Vrata", "color": "#2ecc71", "notify": "normal",
         "rule": "Magha Shukla Ashtami at Udaya",
-        "en": "Bhishma Ashtami", "iast": "Bhīṣma Aṣṭamī", "devanagari": "भीष्म अष्टमी",
+        "en": "Bhishma Ashtami", "iast": "Bhīṣma Aṣṭamī", "sa": "भीष्म अष्टमी",
         "description": "Remembrance of Bhishma's vows.",
     },
     "madhwa_navami": {
         "priority": 5, "type": "Maha", "color": "#2ecc71", "notify": "normal",
         "rule": "Magha Shukla Navami at Udaya",
-        "en": "Madhwa Navami", "iast": "Madhva Navamī", "devanagari": "मध्व नवमी",
+        "en": "Madhwa Navami", "iast": "Madhva Navamī", "sa": "मध्व नवमी",
         "description": "Anniversary of Madhvacharya.",
     },
     "mahashivaratri": {
         "priority": 9, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Magha Krishna Chaturdashi (night observance)",
-        "en": "Mahashivaratri", "iast": "Mahāśivarātri", "devanagari": "महाशिवरात्रि",
+        "en": "Mahashivaratri", "iast": "Mahāśivarātri", "sa": "महाशिवरात्रि",
         "description": "Great night of Shiva (Phalguna Krishna in some regions).",
     },
     "holi": {
         "priority": 9, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Phalguna Shukla Purnima at Udaya",
-        "en": "Holi", "iast": "Holī", "devanagari": "होली",
+        "en": "Holi", "iast": "Holī", "sa": "होली",
         "description": "Festival of colours.",
     },
     "sankashti_chaturthi": {
         "priority": 8, "type": "Vrata", "color": "#9b59b6", "notify": "normal",
         "rule": "Krishna Chaturthi at moonrise",
         "en": "Sankashti Chaturthi", "iast": "Sankāṣṭhī Caturthī",
-        "devanagari": "सङ्कष्टी चतुर्थी",
+        "sa": "सङ्कष्टी चतुर्थी",
         "description": "Ganesha vrata on each Krishna Chaturthi.",
     },
     "rigveda_upakarma": {
         "priority": 6, "type": "Ritual", "color": "#2ecc71", "notify": "normal",
         "rule": "Shravana Nakshatra in Shravana Shukla Paksha (near Purnima)",
         "en": "Rigveda Upakarma", "iast": "Ṛgveda Upākarma",
-        "devanagari": "ऋग्वेद उपाकर्म",
+        "sa": "ऋग्वेद उपाकर्म",
         "description": "Annual sacred thread renewal & Vedic study commencement for Rigvedins (Shravana Nakshatra).",
     },
     "yajurveda_upakarma": {
         "priority": 6, "type": "Ritual", "color": "#2ecc71", "notify": "normal",
         "rule": "Shravana Shukla Purnima",
         "en": "Yajurveda Upakarma", "iast": "Yajurveda Upākarma",
-        "devanagari": "यजुर्वेद उपाकर्म",
+        "sa": "यजुर्वेद उपाकर्म",
         "description": "Annual sacred thread renewal & Vedic study commencement for Yajurvedins (Shravana Purnima).",
     },
     "samaveda_upakarma": {
         "priority": 6, "type": "Ritual", "color": "#2ecc71", "notify": "normal",
         "rule": "Hasta Nakshatra in Bhadrapada Shukla Paksha",
         "en": "Samaveda Upakarma", "iast": "Sāmaveda Upākarma",
-        "devanagari": "सामवेद उपाकर्म",
+        "sa": "सामवेद उपाकर्म",
         "description": "Annual Vedic study commencement for Samavedins (Hasta Nakshatra in Bhadrapada Shukla Paksha).",
     },
     "atharvaveda_upakarma": {
         "priority": 6, "type": "Ritual", "color": "#2ecc71", "notify": "normal",
         "rule": "Shravana Shukla Purnima",
         "en": "Atharvaveda Upakarma", "iast": "Atharvaveda Upākarma",
-        "devanagari": "अथर्ववेद उपाकर्म",
+        "sa": "अथर्ववेद उपाकर्म",
         "description": "Annual Vedic study commencement for Atharvavedins (Shravana Purnima).",
     },
     "chandramana_yugadi": {
         "priority": 9, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Chaitra Shukla Pratipada at Udaya",
         "en": "Chandramana Yugadi / Kali Yugadi", "iast": "Cāndramāna Yugādi / Kali Yugādi",
-        "devanagari": "चान्द्रमान युगादि / कलि युगादि",
+        "sa": "चान्द्रमान युगादि / कलि युगादि",
         "description": "Lunar New Year & Kali Yugadi (Chaitra Shukla Pratipada).",
     },
     "navaratri_ghatasthapana": {
         "priority": 9, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Ashvina Shukla Pratipada at Udaya",
         "en": "Navaratri Ghatasthapana", "iast": "Navarātri Ghaṭasthāpana",
-        "devanagari": "नवरात्रि घटस्थापना",
+        "sa": "नवरात्रि घटस्थापना",
         "description": "Inauguration of Sharada Navaratri with Kalasha / Ghatasthapana.",
     },
     "saraswati_avahana": {
         "priority": 7, "type": "Ritual", "color": "#2ecc71", "notify": "normal",
         "rule": "Mula Nakshatra during Ashvina Shukla Paksha (Navaratri)",
         "en": "Saraswati Avahana (Navaratri)", "iast": "Sarasvatī Āvāhana (Navarātri)",
-        "devanagari": "सरस्वती आवाहन (नवरात्रि)",
+        "sa": "सरस्वती आवाहन (नवरात्रि)",
         "description": "Invocation of Goddess Saraswati on Mula Nakshatra during Navaratri.",
     },
     "ayudha_pooja": {
         "priority": 8, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Ashvina Shukla Navami at Madhyahna",
         "en": "Ayudha Pooja", "iast": "Āyudha Pūjā",
-        "devanagari": "आयुध पूजा",
+        "sa": "आयुध पूजा",
         "description": "Veneration of tools, instruments, and vehicles on Mahanavami.",
     },
     "saraswati_visarjana": {
         "priority": 7, "type": "Ritual", "color": "#2ecc71", "notify": "normal",
         "rule": "Shravana Nakshatra during Ashvina Shukla Paksha (Navaratri)",
         "en": "Saraswati Visarjana", "iast": "Sarasvatī Visarjana",
-        "devanagari": "सरस्वती विसर्जन",
+        "sa": "सरस्वती विसर्जन",
         "description": "Concluding ceremony of Saraswati Puja on Shravana Nakshatra.",
     },
     "shami_pooja": {
         "priority": 8, "type": "Ritual", "color": "#2ecc71", "notify": "normal",
         "rule": "Ashvina Shukla Dashami (Aparahna / Vijayadashami)",
         "en": "Shami Pooja", "iast": "Śamī Pūjā",
-        "devanagari": "शमी पूजा",
+        "sa": "शमी पूजा",
         "description": "Worship of the sacred Shami tree and exchange of Shami leaves on Vijayadashami.",
     },
     "madhwacharya_jayanti": {
         "priority": 8, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Ashvina Shukla Dashami (Vijayadashami)",
         "en": "Madhwacharya Jayanti", "iast": "Madhvācārya Jayantī",
-        "devanagari": "मध्वाचार्य जयन्ती",
+        "sa": "मध्वाचार्य जयन्ती",
         "description": "Birth anniversary of Jagadguru Sri Madhvacharya (Ashvina Shukla Dashami / Vijayadashami).",
     },
     "dhanatrayodashi": {
         "priority": 8, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Ashvina Krishna Trayodashi at Pradosha",
         "en": "Dhanatrayodashi", "iast": "Dhanatrayodaśī",
-        "devanagari": "धनत्रयोदशी",
+        "sa": "धनत्रयोदशी",
         "description": "Dhanteras / Dhanvantari Jayanti; auspicious eve of Deepavali.",
     },
     "tailabhyanga_snana": {
         "priority": 7, "type": "Ritual", "color": "#2ecc71", "notify": "normal",
         "rule": "Ashvina Krishna Chaturdashi at Arunodaya (Pre-dawn)",
         "en": "Tailabhyanga Snana", "iast": "Tailābhyaṅga Snāna",
-        "devanagari": "तैलाभ्यङ्ग स्नान",
+        "sa": "तैलाभ्यङ्ग स्नान",
         "description": "Pre-dawn sacred oil bath on Naraka Chaturdashi (Chandrodaya / Arunodaya).",
     },
     "dhanalakshmi_pooja": {
         "priority": 9, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Ashvina Amavasya at Pradosha",
         "en": "Dhanalakshmi Pooja", "iast": "Dhanalakṣmī Pūjā",
-        "devanagari": "धनलक्ष्मी पूजा",
+        "sa": "धनलक्ष्मी पूजा",
         "description": "Evening worship of Goddess Dhanalakshmi on Deepavali Amavasya.",
     },
     "gowpooja": {
         "priority": 7, "type": "Ritual", "color": "#2ecc71", "notify": "normal",
         "rule": "Ashvina Krishna Amavasya (Udaya-vyapini)",
         "en": "Gowpooja", "iast": "Gopūjā",
-        "devanagari": "गोपूजा",
+        "sa": "गोपूजा",
         "description": "Veneration of Gomata (sacred cow) on Deepavali / Ashvina Amavasya.",
     },
     "taptamudradharana": {
         "priority": 7, "type": "Ritual", "color": "#2ecc71", "notify": "normal",
         "rule": "Ashadha Shukla Ekadashi (Shayani Ekadashi)",
         "en": "Taptamudradharana", "iast": "Taptamudrādhāraṇa",
-        "devanagari": "तप्तमुद्राधारण",
+        "sa": "तप्तमुद्राधारण",
         "description": "Sacred Chakra-Shankha Taptamudradharana observance on Shayani Ekadashi.",
     },
     "vishnu_pavitraropana": {
         "priority": 6, "type": "Ritual", "color": "#2ecc71", "notify": "normal",
         "rule": "Shravana Shukla Dwadashi",
         "en": "Shree Vishnu Pavitraropana", "iast": "Śrī Viṣṇu Pavitrāropaṇa",
-        "devanagari": "श्री विष्णु पवित्रारोपण",
+        "sa": "श्री विष्णु पवित्रारोपण",
         "description": "Offering of sacred Pavitra threads to Lord Vishnu on Shravana Shukla Dwadashi.",
     },
     "jalapoorana": {
         "priority": 6, "type": "Ritual", "color": "#2ecc71", "notify": "normal",
         "rule": "Ashvina Krishna Trayodashi (Evening)",
         "en": "Evening Jalapoorana", "iast": "Sāyaṁ Jalapūraṇa",
-        "devanagari": "सायं जलपूरण (नीरु तुंबुव हब्ब)",
+        "sa": "सायं जलपूरण (नीरु तुंबुव हब्ब)",
         "description": "Traditional evening filling and worship of bathing vessels ahead of Naraka Chaturdashi Tailabhyanga Snana.",
     },
     "utthana_dwadashi": {
         "priority": 7, "type": "Vrata", "color": "#2ecc71", "notify": "normal",
         "rule": "Kartika Shukla Dwadashi at Pradosha",
         "en": "Utthana Dwadashi", "iast": "Utthāna Dvādaśī",
-        "devanagari": "उत्थान द्वादशी",
+        "sa": "उत्थान द्वादशी",
         "description": "Kshirabdhi / Utthana Dwadashi observed alongside Tulsi Vivaha.",
     },
     "vaikuntha_chaturdashi": {
         "priority": 7, "type": "Vrata", "color": "#2ecc71", "notify": "normal",
         "rule": "Kartika Shukla Chaturdashi at Nishitha",
         "en": "Vaikuntha Chaturdashi", "iast": "Vaikuṇṭha Caturdaśī",
-        "devanagari": "वैकुण्ठ चतुर्दशी",
+        "sa": "वैकुण्ठ चतुर्दशी",
         "description": "Sacred night of Hari-Hara (Vishnu and Shiva) worship in Kartika.",
     },
     "kartika_purnima": {
         "priority": 8, "type": "Maha", "color": "#2ecc71", "notify": "high",
         "rule": "Kartika Shukla Purnima at Udaya / Pradosha",
         "en": "Kartika Purnima / Vanabhojana", "iast": "Kārtika Pūrṇimā / Vanabhojana",
-        "devanagari": "कार्तिक पूर्णिमा / वनभोजन",
+        "sa": "कार्तिक पूर्णिमा / वनभोजन",
         "description": "Dev Deepavali, Tripuri Purnima, and traditional Kartika Vanabhojana.",
     },
     "chandramukkoti": {
         "priority": 8, "type": "Vrata", "color": "#3498db", "notify": "high",
         "rule": "Margashirsha Shukla Dwadashi",
         "en": "Chandramukkoti", "iast": "Cāndramukkoṭi",
-        "devanagari": "चान्द्रमुक्कोटि",
+        "sa": "चान्द्रमुक्कोटि",
         "description": "Lunar-calendar Mukkoti Dwadashi observed on Margashirsha Shukla Dwadashi.",
     },
     "ayodhya_ramlalla_vardhanti": {
@@ -946,14 +946,14 @@ FESTIVAL_METADATA = {
         "rule": "Pausha Shukla Dwadashi (Pratishtha Dwadashi)",
         "en": "Ayodhya Shree Ramalalla Pratishtha Vardhanti",
         "iast": "Ayodhyā Śrī Rāmalallā Pratiṣṭhā Vardhantī",
-        "devanagari": "अयोध्या श्री रामलला प्रतिष्ठा वर्धन्ति",
+        "sa": "अयोध्या श्री रामलला प्रतिष्ठा वर्धन्ति",
         "description": "Annual Pratishtha Dwadashi commemoration of Shree Ramalalla Pran Pratishtha at Ayodhya (Pausha Shukla Dwadashi).",
     },
     "ranga_panchami": {
         "priority": 7, "type": "Maha", "color": "#2ecc71", "notify": "normal",
         "rule": "Phalguna Krishna Panchami (Amavasyanta) / Chaitra Krishna Panchami (Purnimanta)",
         "en": "Ranga Panchami", "iast": "Raṅga Pañcamī",
-        "devanagari": "रङ्ग पञ्चमी",
+        "sa": "रङ्ग पञ्चमी",
         "description": "Concluding colour festival observed five days after Holika Dahan.",
     },
     # --- Chaturmasya Vrata (Four Phases: Shaka, Dadhi, Kshira, Dwidala) ---
@@ -961,70 +961,70 @@ FESTIVAL_METADATA = {
         "priority": 7, "type": "Chaturmasya", "color": "#16a085", "notify": "normal",
         "rule": "Ashadha Shukla Dashami",
         "en": "Chaturmasya: Shakavrata Begins", "iast": "Cāturmāsya: Śākavrata Ārambha",
-        "devanagari": "चातुर्मास्य: शाकव्रत आरम्भ",
+        "sa": "चातुर्मास्य: शाकव्रत आरम्भ",
         "description": "First phase of Chaturmasya Vrata (Ashadha Shukla Dashami to Shravana Shukla Dwadashi).",
     },
     "chaturmasya_shaka_end": {
         "priority": 6, "type": "Chaturmasya", "color": "#16a085", "notify": "normal",
         "rule": "Shravana Shukla Dwadashi",
         "en": "Chaturmasya: Shakavrata Ends", "iast": "Cāturmāsya: Śākavrata Samāpti",
-        "devanagari": "चातुर्मास्य: शाकव्रत समाप्ति",
+        "sa": "चातुर्मास्य: शाकव्रत समाप्ति",
         "description": "Conclusion of the first Chaturmasya phase (Shakavrata) on Shravana Shukla Dwadashi.",
     },
     "chaturmasya_dadhi_begin": {
         "priority": 7, "type": "Chaturmasya", "color": "#16a085", "notify": "normal",
         "rule": "Shravana Shukla Dashami",
         "en": "Chaturmasya: Dadhivrata Begins", "iast": "Cāturmāsya: Dadhivrata Ārambha",
-        "devanagari": "चातुर्मास्य: दधिव्रत आरम्भ",
+        "sa": "चातुर्मास्य: दधिव्रत आरम्भ",
         "description": "Second phase of Chaturmasya Vrata (Shravana Shukla Dashami to Bhadrapada Shukla Dwadashi).",
     },
     "chaturmasya_dadhi_end": {
         "priority": 6, "type": "Chaturmasya", "color": "#16a085", "notify": "normal",
         "rule": "Bhadrapada Shukla Dwadashi",
         "en": "Chaturmasya: Dadhivrata Ends", "iast": "Cāturmāsya: Dadhivrata Samāpti",
-        "devanagari": "चातुर्मास्य: दधिव्रत समाप्ति",
+        "sa": "चातुर्मास्य: दधिव्रत समाप्ति",
         "description": "Conclusion of the second Chaturmasya phase (Dadhivrata) on Bhadrapada Shukla Dwadashi.",
     },
     "chaturmasya_kshira_begin": {
         "priority": 7, "type": "Chaturmasya", "color": "#16a085", "notify": "normal",
         "rule": "Bhadrapada Shukla Dashami",
         "en": "Chaturmasya: Kshiravrata Begins", "iast": "Cāturmāsya: Kṣīravrata Ārambha",
-        "devanagari": "चातुर्मास्य: क्षीरव्रत आरम्भ",
+        "sa": "चातुर्मास्य: क्षीरव्रत आरम्भ",
         "description": "Third phase of Chaturmasya Vrata (Bhadrapada Shukla Dashami to Ashvina Shukla Dwadashi).",
     },
     "chaturmasya_kshira_end": {
         "priority": 6, "type": "Chaturmasya", "color": "#16a085", "notify": "normal",
         "rule": "Ashvina Shukla Dwadashi",
         "en": "Chaturmasya: Kshiravrata Ends", "iast": "Cāturmāsya: Kṣīravrata Samāpti",
-        "devanagari": "चातुर्मास्य: क्षीरव्रत समाप्ति",
+        "sa": "चातुर्मास्य: क्षीरव्रत समाप्ति",
         "description": "Conclusion of the third Chaturmasya phase (Kshiravrata) on Ashvina Shukla Dwadashi.",
     },
     "chaturmasya_dvidala_begin": {
         "priority": 7, "type": "Chaturmasya", "color": "#16a085", "notify": "normal",
         "rule": "Ashvina Shukla Dashami",
         "en": "Chaturmasya: Dwidalavrata Begins", "iast": "Cāturmāsya: Dvidalavrata Ārambha",
-        "devanagari": "चातुर्मास्य: द्विदलव्रत आरम्भ",
+        "sa": "चातुर्मास्य: द्विदलव्रत आरम्भ",
         "description": "Fourth phase of Chaturmasya Vrata (Ashvina Shukla Dashami to Kartika Shukla Dwadashi).",
     },
     "chaturmasya_dvidala_end": {
         "priority": 7, "type": "Chaturmasya", "color": "#16a085", "notify": "normal",
         "rule": "Kartika Shukla Dwadashi (Utthana Dwadashi)",
         "en": "Chaturmasya: Dwidalavrata Ends", "iast": "Cāturmāsya: Dvidalavrata Samāpti",
-        "devanagari": "चातुर्मास्य: द्विदलव्रत समाप्ति",
+        "sa": "चातुर्मास्य: द्विदलव्रत समाप्ति",
         "description": "Conclusion of Dwidalavrata and the four-month Chaturmasya Vrata on Kartika Shukla Dwadashi.",
     },
     "amritasiddhi_yoga": {
         "priority": 5, "type": "Yoga", "color": "#f1c40f", "notify": "normal",
         "rule": "Muhurta Cintamani: Sun+Hasta, Mon+Mrigashira, Tue+Ashwini, Wed+Anuradha, Thu+Pushya, Fri+Revati, Sat+Rohini",
         "en": "Amritasiddhi Yoga", "iast": "Amṛtasiddhi Yoga",
-        "devanagari": "अमृतसिद्धि योग",
+        "sa": "अमृतसिद्धि योग",
         "description": "Highly auspicious Vaara–Nakshatra Siddha Yoga conferring enduring success.",
     },
     "anadhyayana": {
         "priority": 2, "type": "Anadhyayana", "color": "#7f8c8d", "notify": "low",
         "rule": "Dharmashastra: Pratipada, Ashtami, Chaturdashi, Purnima & Amavasya (Vedic study holiday)",
         "en": "Anadhyayana", "iast": "Anadhyayana",
-        "devanagari": "अनध्ययन",
+        "sa": "अनध्ययन",
         "description": "Traditional Vedic study recess day (Pratipada, Ashtami, Chaturdashi, Purnima, Amavasya).",
     },
 }
@@ -1051,8 +1051,8 @@ FESTIVAL_LIST_META = {
         "id": "common_festivals",
         "en": "Festivals",
         "iast": "Utsava (Festivals)",
-        "devanagari": "उत्सव (त्योहार)",
-        "kannada": "ಹಬ್ಬಗಳು",
+        "sa": "उत्सव (त्योहार)",
+        "kn": "ಹಬ್ಬಗಳು",
         "color": "#2ecc71",
         "description": "Major Hindu festivals, Jayantis, Navaratri & Deepavali.",
         "editable": False,
@@ -1062,8 +1062,8 @@ FESTIVAL_LIST_META = {
         "id": "common_events",
         "en": "Events",
         "iast": "Kāryakrama (Events)",
-        "devanagari": "प्रमुख आयोजन एवं अनुष्ठान",
-        "kannada": "ವಿಶೇಷ ಕಾರ್ಯಕ್ರಮಗಳು",
+        "sa": "प्रमुख आयोजन एवं अनुष्ठान",
+        "kn": "ವಿಶೇಷ ಕಾರ್ಯಕ್ರಮಗಳು",
         "color": "#0ea5e9",
         "description": "Traditional Vedic events & rituals: Upakarmas, Mahalaya Amavasya, Saraswati Avahana/Visarjana, Shami Pooja, Tulsi Vivah & Gowpooja.",
         "editable": False,
@@ -1073,8 +1073,8 @@ FESTIVAL_LIST_META = {
         "id": "common_vratas",
         "en": "Vratas",
         "iast": "Vrata (Fasts & Vows)",
-        "devanagari": "व्रत एवं उपवास",
-        "kannada": "ವ್ರತಗಳು",
+        "sa": "व्रत एवं उपवास",
+        "kn": "ವ್ರತಗಳು",
         "color": "#3498db",
         "description": "All Ekadashi Vratas, Sankashti Chaturthis, Chaturmasya Vrata phases, Vatasavitri, Varamahalakshmi & Swarnagauri Vrata.",
         "editable": False,
@@ -1084,8 +1084,8 @@ FESTIVAL_LIST_META = {
         "id": "common_sankrantis",
         "en": "Sankrantis",
         "iast": "Saṅkrānti (Solar Transitions)",
-        "devanagari": "संक्रांति",
-        "kannada": "ಸಂಕ್ರಾಂತಿಗಳು",
+        "sa": "संक्रांति",
+        "kn": "ಸಂಕ್ರಾಂತಿಗಳು",
         "color": "#e67e22",
         "description": "All 12 Solar Sankrantis (Mesha through Meena Sankranti, including Makara & Karkataka Sankranti).",
         "editable": False,
@@ -1095,8 +1095,8 @@ FESTIVAL_LIST_META = {
         "id": "common_yogas",
         "en": "Yogas & Anadhyayana",
         "iast": "Yoga & Anadhyāyana",
-        "devanagari": "योग एवं अनध्यायन",
-        "kannada": "ಯೋಗ ಮತ್ತು ಅನಧ್ಯಯನ",
+        "sa": "योग एवं अनध्यायन",
+        "kn": "ಯೋಗ ಮತ್ತು ಅನಧ್ಯಯನ",
         "color": "#f1c40f",
         "description": "Special astronomical yogas & study observances: Amritasiddhi Yoga and Anadhyayana days (not festivals).",
         "editable": False,
@@ -1106,8 +1106,8 @@ FESTIVAL_LIST_META = {
         "id": "common",
         "en": "Common Festivals",
         "iast": "Sāmānya Utsava",
-        "devanagari": "सामान्य उत्सव",
-        "kannada": "ಸಾಮಾನ್ಯ ಹಬ್ಬಗಳು",
+        "sa": "सामान्य उत्सव",
+        "kn": "ಸಾಮಾನ್ಯ ಹಬ್ಬಗಳು",
         "color": "#2ecc71",
         "description": "All common Hindu festivals, Vratas, and Sankrantis.",
         "editable": False,
@@ -1117,8 +1117,8 @@ FESTIVAL_LIST_META = {
         "id": "custom",
         "en": "My Custom Tithis",
         "iast": "Mama Tithi",
-        "devanagari": "मेरी तिथियाँ",
-        "kannada": "ನನ್ನ ತಿಥಿಗಳು",
+        "sa": "मेरी तिथियाँ",
+        "kn": "ನನ್ನ ತಿಥಿಗಳು",
         "color": "#e91e63",
         "description": "Personal lunar observances: Janmadin, wedding anniversaries, and personal sankalpas.",
         "editable": True,
@@ -1128,8 +1128,8 @@ FESTIVAL_LIST_META = {
         "id": "family",
         "en": "Family Functions",
         "iast": "Kuṭumba Kāryakrama",
-        "devanagari": "पारिवारिक उत्सव",
-        "kannada": "ಕುಟುಂಬ ಕಾರ್ಯಕ್ರಮಗಳು",
+        "sa": "पारिवारिक उत्सव",
+        "kn": "ಕುಟುಂಬ ಕಾರ್ಯಕ್ರಮಗಳು",
         "color": "#14b8a6",
         "description": "Family functions, Kuladevata pujas, and recurring family events concurrent with the Panchanga.",
         "editable": True,
@@ -1139,8 +1139,8 @@ FESTIVAL_LIST_META = {
         "id": "private",
         "en": "Private",
         "iast": "Gopya (Private)",
-        "devanagari": "व्यक्तिगत (गोप्य)",
-        "kannada": "ಖಾಸಗಿ",
+        "sa": "व्यक्तिगत (गोप्य)",
+        "kn": "ಖಾಸಗಿ",
         "color": "#8e44ad",
         "description": "Private observances shown on the calendar view only — excluded when printing or exporting festival lists.",
         "editable": True,
@@ -1414,7 +1414,7 @@ KOOTA_NAMES = {
            "Gana", "Bhakoot", "Nadi"],
     "iast": ["Varṇa", "Vaśya", "Tārā", "Yoni", "Graha Maitrī",
              "Gaṇa", "Bhakūṭa", "Nāḍī"],
-    "devanagari": ["वर्ण", "वश्य", "तारा", "योनि", "ग्रह मैत्री",
+    "sa": ["वर्ण", "वश्य", "तारा", "योनि", "ग्रह मैत्री",
                    "गण", "भकूट", "नाडी"],
 }
 
@@ -1423,20 +1423,20 @@ TARA_NAMES = {
            "Sadha", "Vadha", "Mitra", "Ati-mitra"],
     "iast": ["Janma", "Sampat", "Vipat", "Kṣema", "Pratyari",
              "Sādhā", "Vadha", "Mitra", "Param-mitra"],
-    "devanagari": ["जन्म", "सम्पत्", "विपत्", "क्षेम", "प्रत्यरि",
+    "sa": ["जन्म", "सम्पत्", "विपत्", "क्षेम", "प्रत्यरि",
                    "साधा", "वध", "मित्र", "परम-मित्र"],
 }
 
 VERDICT_NAMES = {
     "en": ["Excellent", "Good", "Average", "Poor"],
     "iast": ["Uttama", "Madhyama", "Sāmānya", "Adhama"],
-    "devanagari": ["उत्तम", "मध्यम", "सामान्य", "अधम"],
+    "sa": ["उत्तम", "मध्यम", "सामान्य", "अधम"],
 }
 
 VARNA_NAMES = {
     "en": ["Brahmin", "Kshatriya", "Vaishya", "Shudra"],
     "iast": ["Brāhmaṇa", "Kṣatriya", "Vaiśya", "Śūdra"],
-    "devanagari": ["ब्राह्मण", "क्षत्रिय", "वैश्य", "शूद्र"],
+    "sa": ["ब्राह्मण", "क्षत्रिय", "वैश्य", "शूद्र"],
 }
 
 # Varna (caste) by moon sign.
@@ -1453,7 +1453,7 @@ VARNA_SCORE = [
 VASHYA_NAMES = {
     "en": ["Chatushpad", "Manav", "Jalachar", "Vanachar", "Dwipad"],
     "iast": ["Chatuṣpada", "Manava", "Jalacara", "Vanacara", "Dvipada"],
-    "devanagari": ["चतुष्पद", "मानव", "जलचर", "वनचर", "द्विपद"],
+    "sa": ["चतुष्पद", "मानव", "जलचर", "वनचर", "द्विपद"],
 }
 
 # Vashya category of each moon sign (whole-sign assignment).
@@ -1475,7 +1475,7 @@ VASHYA_SCORE = [
 GANA_NAMES = {
     "en": ["Deva", "Manushya", "Rakshasa"],
     "iast": ["Deva", "Manuṣya", "Rākṣasa"],
-    "devanagari": ["देव", "मनुष्य", "राक्षस"],
+    "sa": ["देव", "मनुष्य", "राक्षस"],
 }
 
 # Gana by nakshatra.
@@ -1494,7 +1494,7 @@ GANA_SCORE = [
 NADI_NAMES = {
     "en": ["Aadi", "Madhya", "Antya"],
     "iast": ["Ādi", "Madhya", "Antya"],
-    "devanagari": ["आदि", "मध्य", "अन्त्य"],
+    "sa": ["आदि", "मध्य", "अन्त्य"],
 }
 
 # Nadi by nakshatra.
@@ -1510,7 +1510,7 @@ YONI_NAMES = {
     "iast": ["Aśva", "Gaja", "Meṣa", "Sarpa", "Śvāna", "Mārjāra",
              "Ākhu", "Gau", "Mahiṣa", "Vyāghra", "Mṛga", "Mārkaṭa",
              "Nakula", "Siṁha"],
-    "devanagari": ["अश्व", "गज", "मेष", "सर्प", "श्वान", "मार्जार",
+    "sa": ["अश्व", "गज", "मेष", "सर्प", "श्वान", "मार्जार",
                    "आखु", "गौ", "महिष", "व्याघ्र", "मृग", "मार्कट",
                    "नकुल", "सिंह"],
 }
@@ -1554,7 +1554,7 @@ TARABALA_NAMES = {
         "Janma", "Sampat", "Vipat", "Kṣema", "Pratyak",
         "Sādhaka", "Vadha", "Mitra", "Parama Mitra",
     ],
-    "devanagari": [
+    "sa": [
         "जन्म", "सम्पत्", "विपत्", "क्षेम", "प्रत्यक्",
         "साधक", "वध", "मित्र", "परम मित्र",
     ],
@@ -1564,29 +1564,83 @@ TARABALA_NAMES = {
 # Status: "excellent" | "auspicious" | "caution" | "inauspicious"
 TARABALA_META = [
     {"num": 1, "code": "janma", "status": "caution", "auspicious": False, "score": 1,
-     "effect": "Mixed / caution for major kamya homas and physical strain (1st paryaya avoided; 2nd/3rd milder)."},
+     "effect": "Mixed / caution for major kamya homas and physical strain (1st paryaya avoided; 2nd/3rd milder).",
+     "effect_l10n": {
+         "en": "Mixed / caution for major kamya homas and physical strain (1st paryaya avoided; 2nd/3rd milder).",
+         "iast": "Miśra-phalam — prathama-paryāye kāmya-homeṣu sāvadhanatā.",
+         "sa": "मिश्रफलम् — प्रथमपर्याये काम्यहोमेषु सावधानता अपेक्षिता।",
+         "kn": "ಮಿಶ್ರ ಫಲ — ಪ್ರಥಮ ಪರ್ಯಾಯದಲ್ಲಿ ಕಾಮ್ಯ ಹೋಮಗಳಿಗೆ ಎಚ್ಚರಿಕೆ ಅಗತ್ಯ."
+     }},
     {"num": 2, "code": "sampat", "status": "auspicious", "auspicious": True, "score": 2,
-     "effect": "Wealth, prosperity, and material well-being; auspicious for yagnas and homas."},
+     "effect": "Wealth, prosperity, and material well-being; auspicious for yagnas and homas.",
+     "effect_l10n": {
+         "en": "Wealth, prosperity, and material well-being; auspicious for yagnas and homas.",
+         "iast": "Dhana-samṛddhi-pradā; yajña-homa-karmasu śubhā.",
+         "sa": "धनसमृद्धिप्रदा; यज्ञहोमादिकर्मसु शुभा।",
+         "kn": "ಧನ, ಸಮೃದ್ಧಿ ಮತ್ತು ಐಶ್ವರ್ಯದಾಯಕ; ಯಜ್ಞ-ಹೋಮಗಳಿಗೆ ಶುಭ."
+     }},
     {"num": 3, "code": "vipat", "status": "inauspicious", "auspicious": False, "score": 0,
-     "effect": "Danger, obstacles, and setbacks; avoid initiating rituals or agnikaryas."},
+     "effect": "Danger, obstacles, and setbacks; avoid initiating rituals or agnikaryas.",
+     "effect_l10n": {
+         "en": "Danger, obstacles, and setbacks; avoid initiating rituals or agnikaryas.",
+         "iast": "Vighna-bhaya-karī; agnikāryārambhe tyājyā.",
+         "sa": "विघ्नभयकरी; अग्निकार्यारम्भे त्याज्या।",
+         "kn": "ವಿಘ್ನ ಮತ್ತು ಅಪಾಯದ ಸೂಚನೆ; ಅಗ್ನಿಕಾರ್ಯಗಳ ಆರಂಭಕ್ಕೆ ವರ್ಜ್ಯ."
+     }},
     {"num": 4, "code": "kshema", "status": "auspicious", "auspicious": True, "score": 2,
-     "effect": "Safety, peace, and steady fruition; auspicious for shanti homas and yagnas."},
+     "effect": "Safety, peace, and steady fruition; auspicious for shanti homas and yagnas.",
+     "effect_l10n": {
+         "en": "Safety, peace, and steady fruition; auspicious for shanti homas and yagnas.",
+         "iast": "Kṣema-śānti-pradā; śānti-homa-yajñeṣu śubhā.",
+         "sa": "क्षेमशान्तिप्रदा; शान्तिहोमयज्ञेषु शुभा।",
+         "kn": "ಕ್ಷೇಮ, ಶಾಂತಿ ಮತ್ತು ಸ್ಥಿರ ಫಲಪ್ರದ; ಶಾಂತಿ ಹೋಮಗಳಿಗೆ ಶುಭ."
+     }},
     {"num": 5, "code": "pratyak", "status": "inauspicious", "auspicious": False, "score": 0,
-     "effect": "Opposition and hindrances; avoid for agnikarya and auspicious starts."},
+     "effect": "Opposition and hindrances; avoid for agnikarya and auspicious starts.",
+     "effect_l10n": {
+         "en": "Opposition and hindrances; avoid for agnikarya and auspicious starts.",
+         "iast": "Virodha-pratyūha-karī; śubha-kāryeṣu tyājyā.",
+         "sa": "विरोधप्रत्यूहकरी; शुभकार्येषु त्याज्या।",
+         "kn": "ವಿರೋಧ ಮತ್ತು ಅಡೆತಡೆಗಳು; ಶುಭಕಾರ್ಯ ಹಾಗೂ ಅಗ್ನಿಕಾರ್ಯಗಳಿಗೆ ವರ್ಜ್ಯ."
+     }},
     {"num": 6, "code": "sadhaka", "status": "excellent", "auspicious": True, "score": 3,
-     "effect": "Achievement and spiritual siddhi; supremely auspicious for yagnas, homas, and mantra anushthana."},
+     "effect": "Achievement and spiritual siddhi; supremely auspicious for yagnas, homas, and mantra anushthana.",
+     "effect_l10n": {
+         "en": "Achievement and spiritual siddhi; supremely auspicious for yagnas, homas, and mantra anushthana.",
+         "iast": "Kārya-siddhi-pradā; yajña-homa-mantrānuṣṭhāneṣu atyuttamā.",
+         "sa": "कार्यसिद्धिप्रदा; यज्ञ-होम-मन्त्रानुष्ठानेषु अत्युत्तमा।",
+         "kn": "ಕಾರ್ಯಸಿದ್ಧಿ ಮತ್ತು ಆಧ್ಯಾತ್ಮಿಕ ಫಲಪ್ರದ; ಯಜ್ಞ, ಹೋಮ ಮತ್ತು ಮಂತ್ರಾನುಷ್ಠಾನಕ್ಕೆ ಅತ್ಯುತ್ತಮ."
+     }},
     {"num": 7, "code": "vadha", "status": "inauspicious", "auspicious": False, "score": 0,
-     "effect": "Naidhana / destruction; strictly avoid for all auspicious rites and homas."},
+     "effect": "Naidhana / destruction; strictly avoid for all auspicious rites and homas.",
+     "effect_l10n": {
+         "en": "Naidhana / destruction; strictly avoid for all auspicious rites and homas.",
+         "iast": "Naidhana-saṁjñā; sarveṣu śubha-karmasu nitarāṁ tyājyā.",
+         "sa": "नैधनसंज्ञा; सर्वेषु शुभकर्मसु नितरां त्याज्या।",
+         "kn": "ನೈಧನ ತಾರಾ — ಎಲ್ಲಾ ಶುಭ ಕಾರ್ಯಗಳಿಗೆ ಮತ್ತು ಹೋಮಗಳಿಗೆ ಕಟ್ಟುನಿಟ್ಟಾಗಿ ವರ್ಜ್ಯ."
+     }},
     {"num": 8, "code": "mitra", "status": "auspicious", "auspicious": True, "score": 2,
-     "effect": "Friendly and harmonious support; auspicious for yagnas, homas, and partnerships."},
+     "effect": "Friendly and harmonious support; auspicious for yagnas, homas, and partnerships.",
+     "effect_l10n": {
+         "en": "Friendly and harmonious support; auspicious for yagnas, homas, and partnerships.",
+         "iast": "Mitra-sahāya-pradā; yajña-homa-sakhyeṣu śubhā.",
+         "sa": "मित्रसहायप्रदा; यज्ञहोमादिकर्मसु शुभा।",
+         "kn": "ಮಿತ್ರ ಸಹಾಯ ಮತ್ತು ಸಾಮರಸ್ಯದಾಯಕ; ಯಜ್ಞ-ಹೋಮಗಳಿಗೆ ಶುಭ."
+     }},
     {"num": 9, "code": "parama_mitra", "status": "excellent", "auspicious": True, "score": 3,
-     "effect": "Supreme friend; highly auspicious for all vedic rituals, yagnas, and homas."},
+     "effect": "Supreme friend; highly auspicious for all vedic rituals, yagnas, and homas.",
+     "effect_l10n": {
+         "en": "Supreme friend; highly auspicious for all vedic rituals, yagnas, and homas.",
+         "iast": "Parama-maitrī-pradā; sarveṣu vaidika-karmasu atyuttamā.",
+         "sa": "परममैत्रीप्रदा; सर्वेषु वैदिककर्मसु अत्युत्तमा।",
+         "kn": "ಪರಮ ಮೈತ್ರಿ — ಎಲ್ಲಾ ವೈದಿಕ ಕರ್ಮಗಳು, ಯಜ್ಞ ಮತ್ತು ಹೋಮಗಳಿಗೆ ಅತ್ಯುತ್ತಮ."
+     }},
 ]
 
 TARABALA_PARYAYA_NAMES = {
     "en": ["1st Paryaya (Janma)", "2nd Paryaya (Karma)", "3rd Paryaya (Adhana)"],
     "iast": ["1st Paryāya (Janma)", "2nd Paryāya (Karma)", "3rd Paryāya (Ādhāna)"],
-    "devanagari": ["प्रथम पर्याय (जन्म)", "द्वितीय पर्याय (कर्म)", "तृतीय पर्याय (आधान)"],
+    "sa": ["प्रथम पर्याय (जन्म)", "द्वितीय पर्याय (कर्म)", "तृतीय पर्याय (आधान)"],
 }
 
 # Agnivasa (Abode of Agni): (Tithi_1_to_30 + Vaara_1_to_7 + 1) % 4
@@ -1594,27 +1648,39 @@ TARABALA_PARYAYA_NAMES = {
 AGNIVASA_NAMES = {
     "en": {"prithivi": "Prithivi (Earth)", "akasha": "Akasha (Sky)", "patala": "Patala (Netherworld)"},
     "iast": {"prithivi": "Pṛthivī (Earth)", "akasha": "Ākāśa (Sky)", "patala": "Pātāla (Netherworld)"},
-    "devanagari": {"prithivi": "पृथ्वी (भूलोक)", "akasha": "आकाश (स्वर्ग)", "patala": "पाताल"},
+    "sa": {"prithivi": "पृथ्वी (भूलोक)", "akasha": "आकाश (स्वर्ग)", "patala": "पाताल"},
 }
 
 AGNIVASA_META = {
     "prithivi": {
         "auspicious": True,
         "status": "auspicious",
-        "fruit": "Sukhada / Shubhaprada — Auspicious for Yagna, Homa, and all Agnikaryas (bestows prosperity and fruition).",
-        "fruit_devanagari": "शुभप्रद — यज्ञ, होम एवं समस्त अग्निकार्य हेतु उत्तम (सुख व समृद्धिदायक)।",
+        "fruit": {
+            "en": "Sukhada / Shubhaprada — Auspicious for Yagna, Homa, and all Agnikaryas (bestows prosperity and fruition).",
+            "iast": "Sukhada / Śubhaprada — Śubhaṃ yajña-homa-agnikāryebhyaḥ.",
+            "sa": "सुखदः / शुभप्रदः — यज्ञ-होम-समस्ताग्निकार्येभ्यः उत्तमः (सुखसमृद्धिदायकः)।",
+            "kn": "ಸುಖದ / ಶುಭಪ್ರದ — ಯಜ್ಞ, ಹೋಮ ಮತ್ತು ಎಲ್ಲಾ ಅಗ್ನಿಕಾರ್ಯಗಳಿಗೆ ಶುಭಕರ.",
+        },
     },
     "akasha": {
         "auspicious": False,
         "status": "inauspicious",
-        "fruit": "Prana-nasha — Inauspicious; Agni resides in Akasha (Sky). Avoid kamya homas and yagnas.",
-        "fruit_devanagari": "अशुभ (प्राणनाश) — अग्नि का वास आकाश में है; काम्य होम/यज्ञ वर्जित।",
+        "fruit": {
+            "en": "Prana-nasha — Inauspicious; Agni resides in Akasha (Sky). Avoid kamya homas and yagnas.",
+            "iast": "Prāṇa-nāśaḥ — Aśubham; Agniḥ Ākāśe vasati. Kāmya-homāḥ varjyāḥ.",
+            "sa": "प्राणनाशः (अशुभम्) — अग्निः आकाशे निवसति; काम्यहोम-यज्ञाः वर्ज्याः।",
+            "kn": "ಪ್ರಾಣನಾಶ (ಅಶುಭ) — ಅಗ್ನಿಯು ಆಕಾಶದಲ್ಲಿದ್ದಾನೆ; ಕಾಮ್ಯ ಹೋಮ-ಯಜ್ಞಗಳು ವರ್ಜ್ಯ.",
+        },
     },
     "patala": {
         "auspicious": False,
         "status": "inauspicious",
-        "fruit": "Dhana-nasha — Inauspicious; Agni resides in Patala (Netherworld). Avoid kamya homas (causes loss of wealth).",
-        "fruit_devanagari": "अशुभ (धननाश) — अग्नि का वास पाताल में है; काम्य होम/यज्ञ वर्जित।",
+        "fruit": {
+            "en": "Dhana-nasha — Inauspicious; Agni resides in Patala (Netherworld). Avoid kamya homas (causes loss of wealth).",
+            "iast": "Dhana-nāśaḥ — Aśubham; Agniḥ Pātāle vasati. Kāmya-homāḥ varjyāḥ.",
+            "sa": "धननाशः (अशुभम्) — अग्निः पाताले निवसति; काम्यहोमाः वर्ज्याः (धनक्षयकरम्)।",
+            "kn": "ಧನನಾಶ (ಅಶುಭ) — ಅಗ್ನಿಯು ಪಾತಾಳದಲ್ಲಿದ್ದಾನೆ; ಕಾಮ್ಯ ಹೋಮಗಳು ವರ್ಜ್ಯ.",
+        },
     },
 }
 
@@ -1687,17 +1753,17 @@ def deva_to_kannada(text: str) -> str:
 def _populate_kannada_tables():
     g = globals()
     for _name, obj in list(g.items()):
-        if isinstance(obj, dict) and "devanagari" in obj and "kannada" not in obj:
-            dev = obj["devanagari"]
-            if isinstance(dev, list):
-                obj["kannada"] = [deva_to_kannada(x) for x in dev]
-            elif isinstance(dev, dict):
-                obj["kannada"] = {k: deva_to_kannada(v) for k, v in dev.items()}
-            elif isinstance(dev, str):
-                obj["kannada"] = deva_to_kannada(dev)
+        if isinstance(obj, dict) and "sa" in obj and "kn" not in obj:
+            sa_val = obj["sa"]
+            if isinstance(sa_val, list):
+                obj["kn"] = [deva_to_kannada(x) for x in sa_val]
+            elif isinstance(sa_val, dict):
+                obj["kn"] = {k: deva_to_kannada(v) for k, v in sa_val.items()}
+            elif isinstance(sa_val, str):
+                obj["kn"] = deva_to_kannada(sa_val)
     # Authentic Kannada weekday names (Sunday=0 .. Saturday=6, matching VAARAS['en'])
     if "VAARAS" in g:
-        g["VAARAS"]["kannada"] = [
+        g["VAARAS"]["kn"] = [
             "ಭಾನುವಾರ", "ಸೋಮವಾರ", "ಮಂಗಳವಾರ", "ಬುಧವಾರ", "ಗುರುವಾರ", "ಶುಕ್ರವಾರ", "ಶನಿವಾರ"
         ]
     # Populate FESTIVAL_METADATA, EKADASHI_NAMES, FESTIVAL_LIST_META
@@ -1705,9 +1771,9 @@ def _populate_kannada_tables():
         tbl = g.get(tbl_name)
         if isinstance(tbl, dict):
             for _k, entry in tbl.items():
-                if isinstance(entry, dict) and "kannada" not in entry:
-                    src = entry.get("devanagari") or entry.get("en") or ""
-                    entry["kannada"] = deva_to_kannada(src)
+                if isinstance(entry, dict) and "kn" not in entry:
+                    src = entry.get("sa") or entry.get("en") or ""
+                    entry["kn"] = deva_to_kannada(src)
 
 
 _populate_kannada_tables()

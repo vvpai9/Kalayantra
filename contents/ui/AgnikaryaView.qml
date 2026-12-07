@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "I18n.js" as I18n
 
 Item {
     id: view
@@ -10,19 +11,100 @@ Item {
 
     property var result: null
 
-    readonly property var rashiNames: [
-        "Mesha (Aries)", "Vrishabha (Taurus)", "Mithuna (Gemini)", "Karka (Cancer)",
-        "Simha (Leo)", "Kanya (Virgo)", "Tula (Libra)", "Vrishchika (Scorpio)",
-        "Dhanu (Sagittarius)", "Makara (Capricorn)", "Kumbha (Aquarius)", "Meena (Pisces)"
-    ]
+    readonly property var rashiNamesByLang: ({
+        "en": ["Mesha (Aries)", "Vrishabha (Taurus)", "Mithuna (Gemini)", "Karka (Cancer)",
+               "Simha (Leo)", "Kanya (Virgo)", "Tula (Libra)", "Vrishchika (Scorpio)",
+               "Dhanu (Sagittarius)", "Makara (Capricorn)", "Kumbha (Aquarius)", "Meena (Pisces)"],
+        "iast": ["Meṣa", "Vṛṣabha", "Mithuna", "Karkaṭa", "Siṁha", "Kanyā",
+                 "Tulā", "Vṛścika", "Dhanuḥ", "Makara", "Kumbha", "Mīna"],
+        "sa": ["मेषः", "वृषभः", "मिथुनम्", "कर्कटः", "सिंहः", "कन्या",
+               "तुला", "वृश्चिकः", "धनुः", "मकरः", "कुम्भः", "मीनः"],
+        "kn": ["ಮೇಷ", "ವೃಷಭ", "ಮಿಥುನ", "ಕರ್ಕಾಟಕ", "ಸಿಂಹ", "ಕನ್ಯಾ",
+               "ತುಲಾ", "ವೃಶ್ಚಿಕ", "ಧನು", "ಮಕರ", "ಕುಂಭ", "ಮೀನ"]
+    })
 
-    readonly property var nakshatraNames: [
-        "Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra",
-        "Punarvasu", "Pushya", "Ashlesha", "Magha", "Purva Phalguni", "Uttara Phalguni",
-        "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha",
-        "Mula", "Purva Ashadha", "Uttara Ashadha", "Shravana", "Dhanishta",
-        "Shatabhisha", "Purva Bhadrapada", "Uttara Bhadrapada", "Revati"
-    ]
+    readonly property var nakshatraNamesByLang: ({
+        "en": ["Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra",
+               "Punarvasu", "Pushya", "Ashlesha", "Magha", "Purva Phalguni", "Uttara Phalguni",
+               "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha",
+               "Mula", "Purva Ashadha", "Uttara Ashadha", "Shravana", "Dhanishta",
+               "Shatabhisha", "Purva Bhadrapada", "Uttara Bhadrapada", "Revati"],
+        "iast": ["Aśvinī", "Bharaṇī", "Kṛttikā", "Rohiṇī", "Mṛgaśirā", "Ārdrā",
+                 "Punarvasu", "Puṣya", "Āśleṣā", "Maghā", "Pūrva Phalgunī", "Uttara Phalgunī",
+                 "Hasta", "Citrā", "Svātī", "Viśākhā", "Anurādhā", "Jyeṣṭhā",
+                 "Mūla", "Pūrvāṣāḍhā", "Uttarāṣāḍhā", "Śravaṇa", "Dhaniṣṭhā",
+                 "Śatabhiṣā", "Pūrva Bhādrapadā", "Uttara Bhādrapadā", "Revatī"],
+        "sa": ["अश्विनी", "भरणी", "कृत्तिका", "रोहिणी", "मृगशिरा", "आर्द्रा",
+               "पुनर्वसुः", "पुष्यः", "आश्लेषा", "मघा", "पूर्वफल्गुनी", "उत्तरफल्गुनी",
+               "हस्तः", "चित्रा", "स्वाती", "विशाखा", "अनुराधा", "ज्येष्ठा",
+               "मूलम्", "पूर्वाषाढा", "उत्तराषाढा", "श्रवणः", "धनिष्ठा",
+               "शतभिषा", "पूर्वभाद्रपदा", "उत्तरभाद्रपदा", "रेवती"],
+        "kn": ["ಅಶ್ವಿನಿ", "ಭರಣಿ", "ಕೃತ್ತಿಕಾ", "ರೋಹಿಣಿ", "ಮೃಗಶಿರ", "ಆರ್ದ್ರಾ",
+               "ಪುನರ್ವಸು", "ಪುಷ್ಯ", "ಆಶ್ಲೇಷ", "ಮಘ", "ಪೂರ್ವ ಫಲ್ಗುಣಿ", "ಉತ್ತರ ಫಲ್ಗುಣಿ",
+               "ಹಸ್ತ", "ಚಿತ್ತ", "ಸ್ವಾತಿ", "ವಿಶಾಖ", "ಅನುರಾಧಾ", "ಜ್ಯೇಷ್ಠ",
+               "ಮೂಲ", "ಪೂರ್ವಾಷಾಢ", "ಉತ್ತರಾಷಾಢ", "ಶ್ರವಣ", "ಧನಿಷ್ಠ",
+               "ಶತಭಿಷ", "ಪೂರ್ವ ಭಾದ್ರಪದ", "ಉತ್ತರ ಭಾದ್ರಪದ", "ರೇವತಿ"]
+    })
+
+    readonly property var rashiNames: rashiNamesByLang[langKey()]
+    readonly property var nakshatraNames: nakshatraNamesByLang[langKey()]
+
+    readonly property var uiTxt: ({
+        "en": {
+            "header": "Muhurta Selector (Tarabala · Chandrabala · Agnivasa)",
+            "janmaRashi": "Janma Rashi:", "janmaNakshatra": "Janma Nakshatra:",
+            "startDate": "Start Date:", "scanDays": "Scan Days:", "findMuhurtas": "Find Muhurtas",
+            "tabMuhurtas": "Muhurtas", "tabTarabala": "Tarabala Chakra", "tabAgnivasa": "Agnivasa Formula & Table",
+            "suitableOnly": "Suitable days only", "agnivasa": "Agnivasa:", "tarabala": "Tarabala:",
+            "chandrabala": "Chandrabala:", "house": "House", "moonIn": "Moon in",
+            "tara": "Tara", "p1": "1st Paryaya", "p2": "2nd Paryaya", "p3": "3rd Paryaya",
+            "verdict": "Verdict", "shubha": "✓ Shubha", "avoid": "✗ Avoid",
+            "tithiCol": "Tithi (1-30)", "prithivi": "Prithivi ✓",
+            "engineError": "Engine error ({status}). Is the KalaSetu daemon running?"
+        },
+        "iast": {
+            "header": "Muhūrta-nirṇayaḥ (Tārābala · Candrabala · Agnivāsa)",
+            "janmaRashi": "Janma-rāśiḥ:", "janmaNakshatra": "Janma-nakṣatram:",
+            "startDate": "Ārambha-dināṅkaḥ:", "scanDays": "Avadhiḥ (dināni):", "findMuhurtas": "Muhūrtān anveṣaya",
+            "tabMuhurtas": "Muhūrtāḥ", "tabTarabala": "Tārābala-cakram", "tabAgnivasa": "Agnivāsa-sāriṇī",
+            "suitableOnly": "Kevalaṁ śubha-dināni", "agnivasa": "Agnivāsaḥ:", "tarabala": "Tārābalam:",
+            "chandrabala": "Candrabalam:", "house": "Bhāvaḥ", "moonIn": "Candraḥ",
+            "tara": "Tārā", "p1": "Prathama-paryāyaḥ", "p2": "Dvitīya-paryāyaḥ", "p3": "Tṛtīya-paryāyaḥ",
+            "verdict": "Nirṇayaḥ", "shubha": "✓ Śubham", "avoid": "✗ Tyājyam",
+            "tithiCol": "Tithiḥ (1-30)", "prithivi": "Pṛthivī ✓",
+            "engineError": "Yantra-doṣaḥ ({status}). Kiṁ KalaSetu-sevā pravartate?"
+        },
+        "sa": {
+            "header": "मुहूर्तनिर्णयः (ताराबलम् · चन्द्रबलम् · अग्निवासः)",
+            "janmaRashi": "जन्मराशिः:", "janmaNakshatra": "जन्मनक्षत्रम्:",
+            "startDate": "आरम्भदिनाङ्कः:", "scanDays": "अवधिः (दिनानि):", "findMuhurtas": "मुहूर्तान् अन्वेषयतु",
+            "tabMuhurtas": "मुहूर्ताः", "tabTarabala": "ताराबलचक्रम्", "tabAgnivasa": "अग्निवाससारिणी",
+            "suitableOnly": "केवलं शुभदिनानि", "agnivasa": "अग्निवासः:", "tarabala": "ताराबलम्:",
+            "chandrabala": "चन्द्रबलम्:", "house": "भावः", "moonIn": "चन्द्रः",
+            "tara": "तारा", "p1": "प्रथमपर्यायः", "p2": "द्वितीयपर्यायः", "p3": "तृतीयपर्यायः",
+            "verdict": "निर्णयः", "shubha": "✓ शुभम्", "avoid": "✗ त्याज्यम्",
+            "tithiCol": "तिथिः (1-30)", "prithivi": "पृथिवी ✓",
+            "engineError": "यन्त्रदोषः ({status})। किं KalaSetu प्रवर्तते?"
+        },
+        "kn": {
+            "header": "ಮುಹೂರ್ತ ನಿರ್ಣಯ (ತಾರಾಬಲ · ಚಂದ್ರಬಲ · ಅಗ್ನಿವಾಸ)",
+            "janmaRashi": "ಜನ್ಮ ರಾಶಿ:", "janmaNakshatra": "ಜನ್ಮ ನಕ್ಷತ್ರ:",
+            "startDate": "ಆರಂಭ ದಿನಾಂಕ:", "scanDays": "ಅವಧಿ (ದಿನಗಳು):", "findMuhurtas": "ಮುಹೂರ್ತ ಹುಡುಕಿ",
+            "tabMuhurtas": "ಮುಹೂರ್ತಗಳು", "tabTarabala": "ತಾರಾಬಲ ಚಕ್ರ", "tabAgnivasa": "ಅಗ್ನಿವಾಸ ಸೂತ್ರ ಮತ್ತು ಕೋಷ್ಟಕ",
+            "suitableOnly": "ಶುಭ ದಿನಗಳು ಮಾತ್ರ", "agnivasa": "ಅಗ್ನಿವಾಸ:", "tarabala": "ತಾರಾಬಲ:",
+            "chandrabala": "ಚಂದ್ರಬಲ:", "house": "ಭಾವ", "moonIn": "ಚಂದ್ರ",
+            "tara": "ತಾರಾ", "p1": "ಪ್ರಥಮ ಪರ್ಯಾಯ", "p2": "ದ್ವಿತೀಯ ಪರ್ಯಾಯ", "p3": "ತೃತೀಯ ಪರ್ಯಾಯ",
+            "verdict": "ನಿರ್ಣಯ", "shubha": "✓ ಶುಭ", "avoid": "✗ ವರ್ಜ್ಯ",
+            "tithiCol": "ತಿಥಿ (1-30)", "prithivi": "ಪೃಥಿವೀ ✓",
+            "engineError": "ಯಂತ್ರ ದೋಷ ({status}). KalaSetu ಸೇವೆ ಚಾಲನೆಯಲ್ಲಿದೆಯೇ?"
+        }
+    })
+    function txt(key) {
+        var lk = langKey();
+        var t = uiTxt[lk];
+        if (!t || t[key] === undefined) return "[MISSING:" + lk + ":" + key + "]";
+        return t[key];
+    }
 
     readonly property var rashiNakshatras: [
         [0, 1, 2], [2, 3, 4], [4, 5, 6], [6, 7, 8],
@@ -31,8 +113,10 @@ Item {
     ]
 
     function langKey() {
-        if (typeof root !== "undefined" && root.configLang) return root.configLang;
-        return (typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en";
+        var raw = (typeof root !== "undefined" && root.configLang)
+            ? root.configLang
+            : ((typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en");
+        return I18n.normalizeLang(raw);
     }
 
     function cfg(key, dflt) {
@@ -113,7 +197,7 @@ Item {
                     }
                 } else {
                     statusMessage.type = Kirigami.MessageType.Error;
-                    statusMessage.text = `Engine error (${xhr.status}). Is the KalaSetu daemon running?`;
+                    statusMessage.text = view.txt("engineError").replace("{status}", String(xhr.status));
                 }
             }
         };
@@ -126,9 +210,7 @@ Item {
 
         Kirigami.Heading {
             level: 4
-            text: langKey() === "devanagari"
-                ? "यज्ञ / होम / अग्निकार्य मुहूर्त (ताराबल · चन्द्रबल · अग्निवास)"
-                : "Yagna / Homa / Agnikarya Muhurta (Tarabala · Chandrabala · Agnivasa)"
+            text: view.txt("header")
         }
 
         // Input controls bar
@@ -138,7 +220,7 @@ Item {
             columnSpacing: Kirigami.Units.smallSpacing
             rowSpacing: Kirigami.Units.smallSpacing
 
-            Label { text: langKey() === "devanagari" ? "जन्म राशि:" : "Janma Rashi:"; font.bold: true }
+            Label { text: view.txt("janmaRashi"); font.bold: true }
             ComboBox {
                 id: rashiCombo
                 Layout.fillWidth: true
@@ -149,7 +231,7 @@ Item {
                 }
             }
 
-            Label { text: langKey() === "devanagari" ? "जन्म नक्षत्र:" : "Janma Nakshatra:"; font.bold: true }
+            Label { text: view.txt("janmaNakshatra"); font.bold: true }
             ComboBox {
                 id: nakCombo
                 Layout.fillWidth: true
@@ -164,7 +246,7 @@ Item {
                 currentIndex: 0
             }
 
-            Label { text: langKey() === "devanagari" ? "आरम्भ दिनांक:" : "Start Date:"; font.bold: true }
+            Label { text: view.txt("startDate"); font.bold: true }
             TextField {
                 id: dateField
                 Layout.fillWidth: true
@@ -172,7 +254,7 @@ Item {
                 placeholderText: "DD-MM-YYYY"
             }
 
-            Label { text: langKey() === "devanagari" ? "अवधि (दिन):" : "Scan Days:"; font.bold: true }
+            Label { text: view.txt("scanDays"); font.bold: true }
             RowLayout {
                 Layout.fillWidth: true
                 SpinBox {
@@ -183,7 +265,7 @@ Item {
                     editable: true
                 }
                 Button {
-                    text: langKey() === "devanagari" ? "मुहूर्त खोजें" : "Find Muhurtas"
+                    text: view.txt("findMuhurtas")
                     icon.name: "search"
                     onClicked: view.compute()
                 }
@@ -200,9 +282,9 @@ Item {
         TabBar {
             id: subTabs
             Layout.fillWidth: true
-            TabButton { text: langKey() === "devanagari" ? "अग्निकार्य मुहूर्त" : "Agnikarya Muhurtas" }
-            TabButton { text: langKey() === "devanagari" ? "ताराबल चक्र" : "Tarabala Chakra" }
-            TabButton { text: langKey() === "devanagari" ? "अग्निवास सारणी" : "Agnivasa Formula & Table" }
+            TabButton { text: view.txt("tabMuhurtas") }
+            TabButton { text: view.txt("tabTarabala") }
+            TabButton { text: view.txt("tabAgnivasa") }
         }
 
         StackLayout {
@@ -231,7 +313,7 @@ Item {
 
                     CheckBox {
                         id: suitableOnlyCheck
-                        text: langKey() === "devanagari" ? "केवल शुभ दिन दिखाएँ" : "Suitable days only"
+                        text: view.txt("suitableOnly")
                         checked: false
                     }
                 }
@@ -300,19 +382,19 @@ Item {
                                             Layout.fillWidth: true
                                             wrapMode: Text.WordWrap
                                             textFormat: Text.RichText
-                                            text: `<b>Agnivasa:</b> <font color='${view.agniColor(modelData.agnivasa.location_code)}'>${modelData.agnivasa.location}</font><br/><font color='#888888' size='2'>${modelData.agnivasa.formula}</font>`
+                                            text: `<b>${view.txt("agnivasa")}</b> <font color='${view.agniColor(modelData.agnivasa.location_code)}'>${modelData.agnivasa.location}</font><br/><font color='#888888' size='2'>${modelData.agnivasa.formula}</font>`
                                         }
                                         Label {
                                             Layout.fillWidth: true
                                             wrapMode: Text.WordWrap
                                             textFormat: Text.RichText
-                                            text: `<b>Tarabala:</b> <font color='${view.taraColor(modelData.tarabala.status)}'>${modelData.tarabala.tara_name}</font><br/><font color='#888888' size='2'>${modelData.nakshatra} (${modelData.tarabala.paryaya_name})</font>`
+                                            text: `<b>${view.txt("tarabala")}</b> <font color='${view.taraColor(modelData.tarabala.status)}'>${modelData.tarabala.tara_name}</font><br/><font color='#888888' size='2'>${modelData.nakshatra} (${modelData.tarabala.paryaya_name})</font>`
                                         }
                                         Label {
                                             Layout.fillWidth: true
                                             wrapMode: Text.WordWrap
                                             textFormat: Text.RichText
-                                            text: `<b>Chandrabala:</b> <font color='${view.chandraColor(modelData.chandrabala.status)}'>House ${modelData.chandrabala.house} (${modelData.chandrabala.status})</font><br/><font color='#888888' size='2'>Moon in ${modelData.moon_rashi}</font>`
+                                            text: `<b>${view.txt("chandrabala")}</b> <font color='${view.chandraColor(modelData.chandrabala.status)}'>${view.txt("house")} ${modelData.chandrabala.house} (${modelData.chandrabala.status})</font><br/><font color='#888888' size='2'>${view.txt("moonIn")}: ${modelData.moon_rashi}</font>`
                                         }
                                     }
 
@@ -392,11 +474,11 @@ Item {
                         spacing: 8
                         visible: view.result && view.result.tarabala_chakra
 
-                        Label { text: "Tara"; font.bold: true; Layout.preferredWidth: 120 }
-                        Label { text: "1st Paryaya"; font.bold: true; Layout.fillWidth: true }
-                        Label { text: "2nd Paryaya"; font.bold: true; Layout.fillWidth: true }
-                        Label { text: "3rd Paryaya"; font.bold: true; Layout.fillWidth: true }
-                        Label { text: "Verdict"; font.bold: true; Layout.preferredWidth: 80 }
+                        Label { text: view.txt("tara"); font.bold: true; Layout.preferredWidth: 120 }
+                        Label { text: view.txt("p1"); font.bold: true; Layout.fillWidth: true }
+                        Label { text: view.txt("p2"); font.bold: true; Layout.fillWidth: true }
+                        Label { text: view.txt("p3"); font.bold: true; Layout.fillWidth: true }
+                        Label { text: view.txt("verdict"); font.bold: true; Layout.preferredWidth: 80 }
                     }
 
                     Repeater {
@@ -438,7 +520,7 @@ Item {
                                         Layout.fillWidth: true
                                     }
                                     Label {
-                                        text: modelData.auspicious ? "✓ Shubha" : "✗ Avoid"
+                                        text: modelData.auspicious ? view.txt("shubha") : view.txt("avoid")
                                         font.bold: true
                                         color: view.taraColor(modelData.status)
                                         Layout.preferredWidth: 80
@@ -501,7 +583,7 @@ Item {
                         Layout.fillWidth: true
                         spacing: 4
                         visible: view.result && view.result.agnivasa_table
-                        Label { text: "Tithi (1-30)"; font.bold: true; Layout.preferredWidth: 150 }
+                        Label { text: view.txt("tithiCol"); font.bold: true; Layout.preferredWidth: 150 }
                         Repeater {
                             model: view.result && view.result.agnivasa_table ? view.result.agnivasa_table.vaaras : []
                             Label {
@@ -541,7 +623,7 @@ Item {
                                            : Qt.rgba(0.91, 0.30, 0.24, 0.18))
                                     Label {
                                         anchors.centerIn: parent
-                                        text: modelData.location_code === "prithivi" ? "Prithivi ✓"
+                                        text: modelData.location_code === "prithivi" ? view.txt("prithivi")
                                             : (modelData.location_code === "akasha" ? "Akasha" : "Patala")
                                         color: view.agniColor(modelData.location_code)
                                         font.bold: modelData.auspicious

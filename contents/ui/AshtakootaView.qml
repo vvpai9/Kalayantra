@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "I18n.js" as I18n
 
 Item {
     id: view
@@ -27,26 +28,61 @@ Item {
             "none": "none",
             "cancelled": "cancelled"
         },
-        "devanagari": {
-            "title": "अष्टकूट गुण मिलन",
-            "bride": "वधू",
-            "groom": "वर",
-            "birthPlaceholder": "जन्म दिनांक DD-MM-YYYY",
-            "compute": "अनुकूलता गणना करें",
-            "invalidBoth": "दोनों दिनांक DD-MM-YYYY प्रारूप में दर्ज करें।",
-            "computing": "गणना हो रही है…",
-            "parseFail": "प्रतिक्रिया पार्स नहीं हुई।",
-            "engineErr": "इंजन त्रुटि (%1)। क्या डेमॉन चल रहा है?",
-            "nadiDosha": "नाड़ी दोष:",
-            "bhakootDosha": "भकूट दोष:",
-            "present": "विद्यमान",
-            "none": "नहीं",
-            "cancelled": "शांत"
+        "iast": {
+            "title": "Aṣṭakūṭa-guṇa-melanam",
+            "bride": "Vadhūḥ",
+            "groom": "Varaḥ",
+            "birthPlaceholder": "Janma-dināṅkaḥ DD-MM-YYYY",
+            "compute": "Anukūlatāṁ gaṇaya",
+            "invalidBoth": "Ubhau dināṅkau DD-MM-YYYY rūpeṇa likhatu.",
+            "computing": "Gaṇyate…",
+            "parseFail": "Uttaraṁ paṭhituṁ na śaktam.",
+            "engineErr": "Yantra-doṣaḥ (%1). Kiṁ sevā pravartate?",
+            "nadiDosha": "Nāḍī-doṣaḥ:",
+            "bhakootDosha": "Bhakūṭa-doṣaḥ:",
+            "present": "vidyamānaḥ",
+            "none": "nāsti",
+            "cancelled": "parihṛtaḥ"
+        },
+        "sa": {
+            "title": "अष्टकूटगुणमेलनम्",
+            "bride": "वधूः",
+            "groom": "वरः",
+            "birthPlaceholder": "जन्मदिनाङ्कः DD-MM-YYYY",
+            "compute": "अनुकूलतां गणयतु",
+            "invalidBoth": "उभौ दिनाङ्कौ DD-MM-YYYY रूपेण लिखतु।",
+            "computing": "गण्यते…",
+            "parseFail": "उत्तरं पठितुं न शक्तम्।",
+            "engineErr": "यन्त्रदोषः (%1)। किं सेवा प्रवर्तते?",
+            "nadiDosha": "नाडीदोषः:",
+            "bhakootDosha": "भकूटदोषः:",
+            "present": "विद्यमानः",
+            "none": "नास्ति",
+            "cancelled": "परिहृतः"
+        },
+        "kn": {
+            "title": "ಅಷ್ಟಕೂಟ ಗುಣ ಮಿಲನ",
+            "bride": "ವಧು",
+            "groom": "ವರ",
+            "birthPlaceholder": "ಜನ್ಮ ದಿನಾಂಕ DD-MM-YYYY",
+            "compute": "ಹೊಂದಾಣಿಕೆ ಲೆಕ್ಕಹಾಕಿ",
+            "invalidBoth": "ಎರಡೂ ದಿನಾಂಕಗಳನ್ನು DD-MM-YYYY ರೂಪದಲ್ಲಿ ನಮೂದಿಸಿ.",
+            "computing": "ಲೆಕ್ಕಹಾಕಲಾಗುತ್ತಿದೆ…",
+            "parseFail": "ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಓದಲಾಗಲಿಲ್ಲ.",
+            "engineErr": "ಯಂತ್ರ ದೋಷ (%1). ಸೇವೆ ಚಾಲನೆಯಲ್ಲಿದೆಯೇ?",
+            "nadiDosha": "ನಾಡೀ ದೋಷ:",
+            "bhakootDosha": "ಭಕೂಟ ದೋಷ:",
+            "present": "ಇದೆ",
+            "none": "ಇಲ್ಲ",
+            "cancelled": "ಪರಿಹಾರವಾಗಿದೆ"
         }
     })
 
     function langKey() {
-        return (typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en";
+        var raw = (typeof root !== "undefined" && root.configLang)
+            ? root.configLang
+            : ((typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en");
+        return I18n.normalizeLang(raw);
     }
 
     function cfg(key, dflt) {
@@ -58,8 +94,10 @@ Item {
     }
 
     function txt(key) {
-        var table = uiTxt[langKey()] || uiTxt["en"];
-        return table[key] !== undefined ? table[key] : key;
+        var lk = langKey();
+        var table = uiTxt[lk];
+        if (!table || table[key] === undefined) return "[MISSING:" + lk + ":" + key + "]";
+        return table[key];
     }
 
     function todayStr() {
@@ -179,7 +217,7 @@ Item {
                         to: 23
                         value: 10
                         editable: true
-                        textFromValue: function(v) { return v + i18n("h"); }
+                        textFromValue: function(v) { return v + (({ "en": "h", "iast": "h", "sa": "हो", "kn": "ಗಂ" })[view.langKey()]); }
                         valueFromText: function(t) { return Math.max(0, Math.min(23, parseInt(t) || 0)); }
                         Layout.fillWidth: true
                     }
@@ -188,7 +226,7 @@ Item {
                         to: 59
                         value: 30
                         editable: true
-                        textFromValue: function(v) { return v + i18n("m"); }
+                        textFromValue: function(v) { return v + (({ "en": "m", "iast": "m", "sa": "नि", "kn": "ನಿ" })[view.langKey()]); }
                         valueFromText: function(t) { return Math.max(0, Math.min(59, parseInt(t) || 0)); }
                         Layout.fillWidth: true
                     }
@@ -234,7 +272,7 @@ Item {
                         to: 23
                         value: 16
                         editable: true
-                        textFromValue: function(v) { return v + i18n("h"); }
+                        textFromValue: function(v) { return v + (({ "en": "h", "iast": "h", "sa": "हो", "kn": "ಗಂ" })[view.langKey()]); }
                         valueFromText: function(t) { return Math.max(0, Math.min(23, parseInt(t) || 0)); }
                         Layout.fillWidth: true
                     }
@@ -243,7 +281,7 @@ Item {
                         to: 59
                         value: 45
                         editable: true
-                        textFromValue: function(v) { return v + i18n("m"); }
+                        textFromValue: function(v) { return v + (({ "en": "m", "iast": "m", "sa": "नि", "kn": "ನಿ" })[view.langKey()]); }
                         valueFromText: function(t) { return Math.max(0, Math.min(59, parseInt(t) || 0)); }
                         Layout.fillWidth: true
                     }

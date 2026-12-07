@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "I18n.js" as I18n
 
 Item {
     id: compactRoot
@@ -60,12 +61,12 @@ Item {
                 id: firstLine
                 level: 5
                 text: {
-                    if (!root.currentPanchanga) return "Loading...";
+                    if (!root.currentPanchanga) return I18n.tr("common.loading", root.configLang);
                     if (root.configCalendarSystem === "saura") {
-                        return `${root.currentPanchanga.masa} ${root.currentPanchanga.solar_day} • ${root.currentPanchanga.vaara} • ${(root.configLang === "devanagari") ? "घ" : "Gh"}: ${root.liveGhadiTime}`;
+                        return `${root.currentPanchanga.masa} ${root.currentPanchanga.solar_day} • ${root.currentPanchanga.vaara} • ${I18n.tr("common.ghadiShort", root.configLang)}: ${root.liveGhadiTime}`;
                     }
                     var displayTithi = root.tithiDisplay(root.currentPanchanga);
-                    return `${displayTithi} • ${root.currentPanchanga.vaara} • ${(root.configLang === "devanagari") ? "घ" : "Gh"}: ${root.liveGhadiTime}`;
+                    return `${displayTithi} • ${root.currentPanchanga.vaara} • ${I18n.tr("common.ghadiShort", root.configLang)}: ${root.liveGhadiTime}`;
                 }
                 font.bold: true
                 elide: Text.ElideRight
@@ -77,7 +78,7 @@ Item {
                 text: {
                     if (!root.currentPanchanga) return "";
                     if (root.configCalendarSystem === "saura") {
-                        return `${root.currentPanchanga.masa} ${(root.configLang === "devanagari" ? "सौर दिन" : "Solar Day")} ${root.currentPanchanga.solar_day} • ${root.currentPanchanga.samvatsara} ${root.currentPanchanga.era_year}`;
+                        return `${root.currentPanchanga.masa} ${I18n.tr("panchanga.solarDay", root.configLang)} ${root.currentPanchanga.solar_day} • ${root.currentPanchanga.samvatsara} ${root.currentPanchanga.era_year}`;
                     }
                     return `${root.currentPanchanga.masa} ${root.currentPanchanga.paksha} • ${root.currentPanchanga.samvatsara} ${root.currentPanchanga.era_year}`;
                 }

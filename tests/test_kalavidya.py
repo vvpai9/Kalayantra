@@ -69,9 +69,9 @@ def test_catalog_helpers():
     check("concept_count >= 40", n >= 40, f"got {n}")
     cats = KV.categories("en")
     check("13 categories with titles", len(cats) == 13 and all(c["title"] for c in cats))
-    cats_de = KV.categories("devanagari")
+    cats_de = KV.categories("sa")
     by_id = {c["id"]: c["title"] for c in cats}
-    check("devanagari category titles differ from English",
+    check("Sanskrit category titles differ from English",
           all(by_id[c["id"]] != c["title"] for c in cats_de))
 
     full = KV.concept_catalog("en")
@@ -90,8 +90,8 @@ def test_catalog_helpers():
     what_tithi = KV.get_concept(t["title"].upper(), "en")
     check("title lookup is case-insensitive on title",
           what_tithi and what_tithi["id"] == "tithi")
-    dev = KV.get_concept("तिथि", "devanagari")
-    check("get_concept by Devanagari title", dev and dev["id"] == "tithi")
+    dev = KV.get_concept("तिथि", "sa")
+    check("get_concept by Sanskrit title", dev and dev["id"] == "tithi")
     check("localized title returned", dev and dev["title"] != t["title"])
     check("unknown concept -> None", KV.get_concept("zzz-nope") is None)
 

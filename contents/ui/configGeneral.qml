@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "I18n.js" as I18n
 
 Item {
     id: page
@@ -323,20 +324,23 @@ Item {
                         valueRole: "value"
                         Layout.fillWidth: true
                         model: [
-                            {"text": "English", "value": "en"},
-                            {"text": "Sanskrit (IAST)", "value": "iast"},
-                            {"text": "Devanagari (Sanskrit/Hindi)", "value": "devanagari"}
+                            {"text": I18n.tr("langNames.en", I18n.normalizeLang(page.cfg_lang)), "value": "en"},
+                            {"text": I18n.tr("langNames.iast", I18n.normalizeLang(page.cfg_lang)), "value": "iast"},
+                            {"text": I18n.tr("langNames.sa", I18n.normalizeLang(page.cfg_lang)), "value": "sa"},
+                            {"text": I18n.tr("langNames.kn", I18n.normalizeLang(page.cfg_lang)), "value": "kn"}
                         ]
                         onActivated: {
                             page.cfg_lang = currentValue;
                         }
                         Component.onCompleted: {
-                            currentIndex = indexOfValue(page.cfg_lang);
+                            var norm = I18n.normalizeLang(page.cfg_lang);
+                            if (norm !== page.cfg_lang) page.cfg_lang = norm;
+                            currentIndex = indexOfValue(norm);
                         }
                         Connections {
                             target: page
                             function onCfg_langChanged() {
-                                langCombo.currentIndex = langCombo.indexOfValue(page.cfg_lang);
+                                langCombo.currentIndex = langCombo.indexOfValue(I18n.normalizeLang(page.cfg_lang));
                             }
                         }
                         Accessible.name: i18n("Display Language")

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "I18n.js" as I18n
 
 Item {
     id: view
@@ -15,6 +16,147 @@ Item {
     property bool showAddForm: false
 
     signal jumpToDate(int year, int month, int day)
+
+    readonly property var uiTxt: ({
+        "en": {
+            "loading": "Loading Festival & Vrata directory…",
+            "header": "Festival & Vrata Directory (Separate Lists)",
+            "pushAlerts": "Push Alerts",
+            "closeForm": "Close Form",
+            "addToList": "+ Add to List",
+            "notifHeader": "Daily Festival Push Notifications (Laptop + Phone) · KDE Connect paired:",
+            "dailyDigest": "Daily Festival Digest",
+            "laptopDesktop": "Laptop Desktop",
+            "phoneKde": "Phone (KDE Connect)",
+            "ntfyUrl": "Phone ntfy URL (optional):",
+            "save": "Save",
+            "testPush": "Test Push",
+            "addHeader": "Add Recurring Lunar Event to a Separate List",
+            "list": "List:",
+            "eventName": "Event Name:",
+            "eventPlaceholder": "e.g. Peethadhipati Aradhana / Janmadin / Kuladevata Puja",
+            "masa": "Masa:",
+            "pakshaTithi": "Paksha / Tithi:",
+            "system": "System:",
+            "yearOpt": "Year (optional):",
+            "yearPlaceholder": "e.g. 1995 (for anniversary count)",
+            "notesPlaceholder": "Optional notes / sankalpa / tradition details…",
+            "saveEvent": "Save Event",
+            "year": "Year:",
+            "searchPlaceholder": "Search festival, tithi, masa, or date…",
+            "load": "Load",
+            "foundCount": "{count} observances found in {year}",
+            "savedEntries": "Saved Entries in this List:",
+            "deleteEntry": "Delete entry",
+            "common": "Common",
+            "openPanchanga": "Open in Panchanga"
+        },
+        "iast": {
+            "loading": "Vārṣika-utsava-vrata-sūcī āropayate…",
+            "header": "Utsava-Vrata-Nirdiśikā (Pṛthak Sūcayaḥ)",
+            "pushAlerts": "Sūcanāḥ",
+            "closeForm": "Pidhānam",
+            "addToList": "+ Sūcyāṁ yojaya",
+            "notifHeader": "Dainika-utsava-sūcanāḥ · KDE Connect:",
+            "dailyDigest": "Dainika-utsava-sāraḥ",
+            "laptopDesktop": "Saṅgaṇaka-paṭalam",
+            "phoneKde": "Dūravāṇī (KDE Connect)",
+            "ntfyUrl": "ntfy URL (vaikalpikam):",
+            "save": "Rakṣa",
+            "testPush": "Parīkṣā-sūcanā",
+            "addHeader": "Pṛthak Sūcyāṁ Punaḥ-āvartamānaṁ Cāndra-kāryaṁ Yojayatu",
+            "list": "Sūcī:",
+            "eventName": "Kārya-nāma:",
+            "eventPlaceholder": "yathā — Pīṭhādhipati-ārādhanā / Janmadinam / Kuladevatā-pūjā",
+            "masa": "Māsaḥ:",
+            "pakshaTithi": "Pakṣaḥ / Tithiḥ:",
+            "system": "Paddhatiḥ:",
+            "yearOpt": "Varṣam (vaikalpikam):",
+            "yearPlaceholder": "yathā — 1995",
+            "notesPlaceholder": "Saṅkalpaḥ / sampradāya-vivaraṇam (vaikalpikam)…",
+            "saveEvent": "Rakṣatu",
+            "year": "Varṣam:",
+            "searchPlaceholder": "Utsavaṁ, tithiṁ, māsaṁ vā anveṣaya…",
+            "load": "Anveṣaya",
+            "foundCount": "{year} varṣe {count} utsavāḥ prāptāḥ",
+            "savedEntries": "Asyāṁ sūcyāṁ rakṣitāni kāryāṇi:",
+            "deleteEntry": "Apanaya",
+            "common": "Sāmānya",
+            "openPanchanga": "Pañcāṅge darśaya"
+        },
+        "sa": {
+            "loading": "वार्षिक-उत्सव-व्रत-सूची आरोप्यते…",
+            "header": "उत्सव-व्रत-निर्देशिका (पृथक् सूचयः)",
+            "pushAlerts": "सूचनाः",
+            "closeForm": "पिधानम्",
+            "addToList": "+ सूच्यां योजयतु",
+            "notifHeader": "दैनिक-उत्सव-सूचनाः · KDE Connect:",
+            "dailyDigest": "दैनिक-उत्सव-सारः",
+            "laptopDesktop": "सङ्गणकपटलम्",
+            "phoneKde": "दूरवाणी (KDE Connect)",
+            "ntfyUrl": "ntfy URL (वैकल्पिकम्):",
+            "save": "रक्षतु",
+            "testPush": "परीक्षासूचना",
+            "addHeader": "पृथक् सूच्यां पुनरावर्तमानं चान्द्रकार्यं योजयतु",
+            "list": "सूची:",
+            "eventName": "कार्यनाम:",
+            "eventPlaceholder": "यथा — पीठाधिपति-आराधना / जन्मदिनम् / कुलदेवतापूजा",
+            "masa": "मासः:",
+            "pakshaTithi": "पक्षः / तिथिः:",
+            "system": "पद्धतिः:",
+            "yearOpt": "वर्षम् (वैकल्पिकम्):",
+            "yearPlaceholder": "यथा — 1995",
+            "notesPlaceholder": "सङ्कल्पः / सम्प्रदायविवरणम् (वैकल्पिकम्)…",
+            "saveEvent": "रक्षतु",
+            "year": "वर्षम्:",
+            "searchPlaceholder": "उत्सवं, तिथिं, मासं वा अन्वेषयतु…",
+            "load": "अन्वेषयतु",
+            "foundCount": "{year} वर्षे {count} उत्सवाः प्राप्ताः",
+            "savedEntries": "अस्यां सूच्यां रक्षितानि कार्याणि:",
+            "deleteEntry": "अपनयतु",
+            "common": "सामान्य",
+            "openPanchanga": "पञ्चाङ्गे दर्शयतु"
+        },
+        "kn": {
+            "loading": "ವಾರ್ಷಿಕ ಉತ್ಸವ ಮತ್ತು ವ್ರತ ಪಟ್ಟಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+            "header": "ಉತ್ಸವ ಮತ್ತು ವ್ರತ ನಿರ್ದೇಶಿಕಾ (ಪ್ರತ್ಯೇಕ ಪಟ್ಟಿಗಳು)",
+            "pushAlerts": "ಸೂಚನೆಗಳು",
+            "closeForm": "ಫಾರ್ಮ್ ಮುಚ್ಚಿ",
+            "addToList": "+ ಪಟ್ಟಿಗೆ ಸೇರಿಸಿ",
+            "notifHeader": "ದೈನಂದಿನ ಉತ್ಸವ ಸೂಚನೆಗಳು (ಲ್ಯಾಪ್‌ಟಾಪ್ + ಫೋನ್) · KDE Connect:",
+            "dailyDigest": "ದೈನಂದಿನ ಉತ್ಸವ ಸಾರಾಂಶ",
+            "laptopDesktop": "ಲ್ಯಾಪ್‌ಟಾಪ್ ಡೆಸ್ಕ್‌ಟಾಪ್",
+            "phoneKde": "ಫೋನ್ (KDE Connect)",
+            "ntfyUrl": "ಫೋನ್ ntfy URL (ಐಚ್ಛಿಕ):",
+            "save": "ಉಳಿಸಿ",
+            "testPush": "ಪರೀಕ್ಷಾ ಸೂಚನೆ",
+            "addHeader": "ಪ್ರತ್ಯೇಕ ಪಟ್ಟಿಗೆ ಪುನರಾವರ್ತಿತ ಚಾಂದ್ರ ಕಾರ್ಯಕ್ರಮ ಸೇರಿಸಿ",
+            "list": "ಪಟ್ಟಿ:",
+            "eventName": "ಕಾರ್ಯಕ್ರಮದ ಹೆಸರು:",
+            "eventPlaceholder": "ಉದಾ. ಪೀಠಾಧಿಪತಿ ಆರಾಧನೆ / ಜನ್ಮದಿನ / ಕುಲದೇವತಾ ಪೂಜೆ",
+            "masa": "ಮಾಸ:",
+            "pakshaTithi": "ಪಕ್ಷ / ತಿಥಿ:",
+            "system": "ಪದ್ಧತಿ:",
+            "yearOpt": "ವರ್ಷ (ಐಚ್ಛಿಕ):",
+            "yearPlaceholder": "ಉದಾ. 1995 (ವಾರ್ಷಿಕೋತ್ಸವ ಎಣಿಕೆಗೆ)",
+            "notesPlaceholder": "ಐಚ್ಛಿಕ ಟಿಪ್ಪಣಿ / ಸಂಕಲ್ಪ / ಸಂಪ್ರದಾಯ ವಿವರ…",
+            "saveEvent": "ಉಳಿಸಿ",
+            "year": "ವರ್ಷ:",
+            "searchPlaceholder": "ಉತ್ಸವ, ತಿಥಿ, ಮಾಸ ಅಥವಾ ದಿನಾಂಕ ಹುಡುಕಿ…",
+            "load": "ಹುಡುಕಿ",
+            "foundCount": "{year} ರಲ್ಲಿ {count} ಉತ್ಸವಗಳು ಕಂಡುಬಂದಿವೆ",
+            "savedEntries": "ಈ ಪಟ್ಟಿಯಲ್ಲಿ ಉಳಿಸಿದ ನಮೂದುಗಳು:",
+            "deleteEntry": "ಅಳಿಸಿ",
+            "common": "ಸಾಮಾನ್ಯ",
+            "openPanchanga": "ಪಂಚಾಂಗದಲ್ಲಿ ತೆರೆಯಿರಿ"
+        }
+    })
+    function txt(key) {
+        var lk = langKey();
+        var t = uiTxt[lk];
+        if (!t || t[key] === undefined) return "[MISSING:" + lk + ":" + key + "]";
+        return t[key];
+    }
 
     readonly property var masaOptions: [
         "Chaitra", "Vaishakha", "Jyeshtha", "Ashadha", "Shravana", "Bhadrapada",
@@ -35,8 +177,10 @@ Item {
     property var kdeDevices: []
 
     function langKey() {
-        if (typeof root !== "undefined" && root.configLang) return root.configLang;
-        return (typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en";
+        var raw = (typeof root !== "undefined" && root.configLang)
+            ? root.configLang
+            : ((typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en");
+        return I18n.normalizeLang(raw);
     }
 
     function cfg(key, dflt) {
@@ -49,9 +193,7 @@ Item {
 
     function load() {
         statusMessage.type = Kirigami.MessageType.Information;
-        statusMessage.text = langKey() === "devanagari"
-            ? "वार्षिक उत्सव एवं व्रत सूची लोड हो रही है…"
-            : "Loading Festival & Vrata directory…";
+        statusMessage.text = view.txt("loading");
         statusMessage.visible = true;
 
         var selectedType = (typeCombo.currentIndex > 0 && typeList[typeCombo.currentIndex]) ? typeList[typeCombo.currentIndex] : "";
@@ -224,12 +366,10 @@ Item {
             Kirigami.Heading {
                 level: 4
                 Layout.fillWidth: true
-                text: langKey() === "devanagari"
-                    ? "उत्सव एवं व्रत निर्देशिका (पृथक् सूचियाँ)"
-                    : "Festival & Vrata Directory (Separate Lists)"
+                text: view.txt("header")
             }
             Button {
-                text: "Push Alerts"
+                text: view.txt("pushAlerts")
                 icon.name: "notifications"
                 onClicked: {
                     view.showNotifPanel = !view.showNotifPanel;
@@ -237,7 +377,7 @@ Item {
                 }
             }
             Button {
-                text: view.showAddForm ? "Close Form" : "+ Add to List"
+                text: view.showAddForm ? view.txt("closeForm") : view.txt("addToList")
                 icon.name: view.showAddForm ? "dialog-close" : "list-add"
                 onClicked: view.showAddForm = !view.showAddForm
             }
@@ -260,7 +400,7 @@ Item {
                 spacing: 6
 
                 Label {
-                    text: `Daily Festival Push Notifications (Laptop + Phone) · KDE Connect paired: ${view.kdeDevices.length}`
+                    text: `${view.txt("notifHeader")} ${view.kdeDevices.length}`
                     font.bold: true
                     color: "#3daee9"
                     wrapMode: Text.WordWrap
@@ -269,21 +409,21 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    CheckBox { id: dailyPushCheck; text: "Daily Festival Digest"; checked: true }
-                    CheckBox { id: desktopPushCheck; text: "Laptop Desktop"; checked: true }
-                    CheckBox { id: kdePushCheck; text: "Phone (KDE Connect)"; checked: true }
+                    CheckBox { id: dailyPushCheck; text: view.txt("dailyDigest"); checked: true }
+                    CheckBox { id: desktopPushCheck; text: view.txt("laptopDesktop"); checked: true }
+                    CheckBox { id: kdePushCheck; text: view.txt("phoneKde"); checked: true }
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Label { text: "Phone ntfy URL (optional):" }
+                    Label { text: view.txt("ntfyUrl") }
                     TextField {
                         id: ntfyUrlField
                         Layout.fillWidth: true
                         placeholderText: "https://ntfy.sh/your-kalayantra-topic"
                     }
-                    Button { text: "Save"; icon.name: "document-save"; onClicked: view.saveNotifSettings() }
-                    Button { text: "Test Push"; icon.name: "notifications"; onClicked: view.sendTestPush() }
+                    Button { text: view.txt("save"); icon.name: "document-save"; onClicked: view.saveNotifSettings() }
+                    Button { text: view.txt("testPush"); icon.name: "notifications"; onClicked: view.sendTestPush() }
                 }
             }
         }
@@ -332,7 +472,7 @@ Item {
                 spacing: 6
 
                 Label {
-                    text: "Add Recurring Lunar Event to a Separate List"
+                    text: view.txt("addHeader")
                     font.bold: true
                     color: "#fbbf24"
                 }
@@ -343,32 +483,32 @@ Item {
                     columnSpacing: 6
                     rowSpacing: 6
 
-                    Label { text: "List:"; font.bold: true }
+                    Label { text: view.txt("list"); font.bold: true }
                     ComboBox {
                         id: targetListCombo
                         Layout.fillWidth: true
                         model: ["My Custom Tithis", "Family Functions", "Private (Calendar Only)"]
                     }
-                    Label { text: "Event Name:"; font.bold: true }
+                    Label { text: view.txt("eventName"); font.bold: true }
                     TextField {
                         id: newNameField
                         Layout.fillWidth: true
-                        placeholderText: "e.g. Peethadhipati Aradhana / Janmadin / Kuladevata Puja"
+                        placeholderText: view.txt("eventPlaceholder")
                     }
 
-                    Label { text: "Masa:"; font.bold: true }
+                    Label { text: view.txt("masa"); font.bold: true }
                     ComboBox { id: masaCombo; Layout.fillWidth: true; model: view.masaOptions }
-                    Label { text: "Paksha / Tithi:"; font.bold: true }
+                    Label { text: view.txt("pakshaTithi"); font.bold: true }
                     RowLayout {
                         Layout.fillWidth: true
                         ComboBox { id: pakshaCombo; model: view.pakshaOptions; Layout.preferredWidth: 95 }
                         ComboBox { id: tithiCombo; model: view.tithiOptions; Layout.fillWidth: true }
                     }
 
-                    Label { text: "System:"; font.bold: true }
+                    Label { text: view.txt("system"); font.bold: true }
                     ComboBox { id: systemCombo; Layout.fillWidth: true; model: ["Amavasyanta", "Purnimanta"] }
-                    Label { text: "Year (optional):"; font.bold: true }
-                    TextField { id: yearOptField; Layout.fillWidth: true; placeholderText: "e.g. 1995 (for anniversary count)" }
+                    Label { text: view.txt("yearOpt"); font.bold: true }
+                    TextField { id: yearOptField; Layout.fillWidth: true; placeholderText: view.txt("yearPlaceholder") }
                 }
 
                 RowLayout {
@@ -376,10 +516,10 @@ Item {
                     TextField {
                         id: notesField
                         Layout.fillWidth: true
-                        placeholderText: "Optional notes / sankalpa / tradition details…"
+                        placeholderText: view.txt("notesPlaceholder")
                     }
                     Button {
-                        text: "Save Event"
+                        text: view.txt("saveEvent")
                         icon.name: "document-save"
                         onClicked: view.saveNewItem()
                     }
@@ -392,7 +532,7 @@ Item {
             Layout.fillWidth: true
             spacing: Kirigami.Units.smallSpacing
 
-            Label { text: langKey() === "devanagari" ? "वर्ष:" : "Year:"; font.bold: true }
+            Label { text: view.txt("year"); font.bold: true }
             SpinBox {
                 id: yearSpin
                 from: 1900
@@ -404,7 +544,7 @@ Item {
             TextField {
                 id: searchField
                 Layout.fillWidth: true
-                placeholderText: langKey() === "devanagari" ? "उत्सव, तिथि या मास खोजें…" : "Search festival, tithi, masa, or date…"
+                placeholderText: view.txt("searchPlaceholder")
                 onAccepted: view.load()
             }
 
@@ -415,7 +555,7 @@ Item {
             }
 
             Button {
-                text: langKey() === "devanagari" ? "खोजें" : "Load"
+                text: view.txt("load")
                 icon.name: "search"
                 onClicked: view.load()
             }
@@ -430,7 +570,7 @@ Item {
         Label {
             visible: view.result !== null
             opacity: 0.75
-            text: view.result ? `${view.result.count} observances found in ${view.result.year}` : ""
+            text: view.result ? view.txt("foundCount").replace("{count}", view.result.count).replace("{year}", view.result.year) : ""
         }
 
         ScrollView {
@@ -450,7 +590,7 @@ Item {
                     spacing: 4
 
                     Label {
-                        text: "Saved Entries in this List:"
+                        text: view.txt("savedEntries")
                         font.bold: true
                         color: "#fbbf24"
                     }
@@ -467,7 +607,7 @@ Item {
                             Button {
                                 flat: true
                                 icon.name: "edit-delete"
-                                ToolTip.text: "Delete entry"
+                                ToolTip.text: view.txt("deleteEntry")
                                 ToolTip.visible: hovered
                                 onClicked: view.deleteListItem(view.activeListId, modelData.id)
                             }
@@ -511,7 +651,7 @@ Item {
                                     Label {
                                         id: listBadge
                                         anchors.centerIn: parent
-                                        text: modelData.list_name || "Common"
+                                        text: modelData.list_name || view.txt("common")
                                         font.pixelSize: Kirigami.Units.gridUnit * 0.65
                                         color: modelData.color || "#2ecc71"
                                     }
@@ -523,7 +663,7 @@ Item {
                                 Button {
                                     flat: true
                                     icon.name: "go-jump"
-                                    ToolTip.text: "Open in Panchanga"
+                                    ToolTip.text: view.txt("openPanchanga")
                                     ToolTip.visible: hovered
                                     onClicked: {
                                         var parts = modelData.date.split("-");

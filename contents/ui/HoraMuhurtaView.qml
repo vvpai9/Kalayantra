@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "I18n.js" as I18n
 
 Item {
     id: view
@@ -36,39 +37,92 @@ Item {
             "nightMuhurtas": "Night Muhurtas",
             "abhijitStar": "★ Abhijit"
         },
-        "devanagari": {
-            "title": "होरा एवं मुहूर्त",
-            "load": "लोड करें",
-            "invalidDate": "दिनांक DD-MM-YYYY प्रारूप में दर्ज करें।",
-            "loading": "लोड हो रहा है…",
+        "iast": {
+            "title": "Horā & Muhūrtaḥ",
+            "load": "Āropaya",
+            "invalidDate": "Dināṅkaṁ DD-MM-YYYY rūpeṇa likhatu.",
+            "loading": "Āropayate…",
+            "horaTab": "Horā",
+            "muhurtaTab": "Muhūrtaḥ",
+            "vaara": "Vāraḥ:",
+            "sunrise": "Sūryodayaḥ",
+            "sunset": "Sūryāstaḥ",
+            "minDay": "nimeṣāḥ (divasaḥ)",
+            "minNight": "nimeṣāḥ (rātriḥ)",
+            "pressHora": "Horā-svāminaḥ jñātuṁ Āropaya iti nudatu.",
+            "dayHoras": "Divasa-horāḥ",
+            "nightHoras": "Rātri-horāḥ",
+            "abhijit": "Abhijin-muhūrtaḥ:",
+            "rahuKala": "Rāhu-kālaḥ:",
+            "yama": "Yamaghaṇṭā:",
+            "gulika": "Gulikaḥ:",
+            "pressMuhurta": "30 muhūrtān jñātuṁ Āropaya iti nudatu.",
+            "dayMuhurtas": "Divasa-muhūrtāḥ",
+            "nightMuhurtas": "Rātri-muhūrtāḥ",
+            "abhijitStar": "★ Abhijit"
+        },
+        "sa": {
+            "title": "होरा मुहूर्ताश्च",
+            "load": "आरोपयतु",
+            "invalidDate": "दिनाङ्कं DD-MM-YYYY रूपेण लिखतु।",
+            "loading": "आरोप्यते…",
             "horaTab": "होरा",
-            "muhurtaTab": "मुहूर्त",
-            "vaara": "वार:",
-            "sunrise": "सूर्योदय",
-            "sunset": "सूर्यास्त",
-            "minDay": "मिनट दिन",
-            "minNight": "मिनट रात",
-            "pressHora": "घंटेवार स्वामी हेतु लोड दबाएँ।",
-            "dayHoras": "दिन के होरा",
-            "nightHoras": "रात के होरा",
-            "abhijit": "अभिजित मुहूर्त:",
-            "rahuKala": "राहु काल:",
-            "yama": "यमघण्ट:",
-            "gulika": "गुलिक:",
-            "pressMuhurta": "30 मुहूर्त हेतु लोड दबाएँ।",
-            "dayMuhurtas": "दिन के मुहूर्त",
-            "nightMuhurtas": "रात के मुहूर्त",
-            "abhijitStar": "★ अभिजित"
+            "muhurtaTab": "मुहूर्तः",
+            "vaara": "वारः:",
+            "sunrise": "सूर्योदयः",
+            "sunset": "सूर्यास्तः",
+            "minDay": "निमेषाः (दिवसः)",
+            "minNight": "निमेषाः (रात्रिः)",
+            "pressHora": "होरास्वामिनः ज्ञातुम् आरोपयतु इति नुदतु।",
+            "dayHoras": "दिवसहोराः",
+            "nightHoras": "रात्रिहोराः",
+            "abhijit": "अभिजिन्मुहूर्तः:",
+            "rahuKala": "राहुकालः:",
+            "yama": "यमघण्टा:",
+            "gulika": "गुलिकः:",
+            "pressMuhurta": "३० मुहूर्तान् ज्ञातुम् आरोपयतु इति नुदतु।",
+            "dayMuhurtas": "दिवसमुहूर्ताः",
+            "nightMuhurtas": "रात्रिमुहूर्ताः",
+            "abhijitStar": "★ अभिजित्"
+        },
+        "kn": {
+            "title": "ಹೋರಾ ಮತ್ತು ಮುಹೂರ್ತ",
+            "load": "ಲೋಡ್ ಮಾಡಿ",
+            "invalidDate": "ದಿನಾಂಕವನ್ನು DD-MM-YYYY ರೂಪದಲ್ಲಿ ನಮೂದಿಸಿ.",
+            "loading": "ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+            "horaTab": "ಹೋರಾ",
+            "muhurtaTab": "ಮುಹೂರ್ತ",
+            "vaara": "ವಾರ:",
+            "sunrise": "ಸೂರ್ಯೋದಯ",
+            "sunset": "ಸೂರ್ಯಾಸ್ತ",
+            "minDay": "ನಿಮಿಷ (ಹಗಲು)",
+            "minNight": "ನಿಮಿಷ (ರಾತ್ರಿ)",
+            "pressHora": "ಗಂಟೆಗಳ ಹೋರಾಧಿಪತಿಗಳನ್ನು ತಿಳಿಯಲು ಲೋಡ್ ಒತ್ತಿರಿ.",
+            "dayHoras": "ಹಗಲಿನ ಹೋರೆಗಳು",
+            "nightHoras": "ರಾತ್ರಿಯ ಹೋರೆಗಳು",
+            "abhijit": "ಅಭಿಜಿತ್ ಮುಹೂರ್ತ:",
+            "rahuKala": "ರಾಹುಕಾಲ:",
+            "yama": "ಯಮಗಂಡ:",
+            "gulika": "ಗುಳಿಕ:",
+            "pressMuhurta": "30 ಮುಹೂರ್ತಗಳನ್ನು ಲೆಕ್ಕಹಾಕಲು ಲೋಡ್ ಒತ್ತಿರಿ.",
+            "dayMuhurtas": "ಹಗಲಿನ ಮುಹೂರ್ತಗಳು",
+            "nightMuhurtas": "ರಾತ್ರಿಯ ಮುಹೂರ್ತಗಳು",
+            "abhijitStar": "★ ಅಭಿಜಿತ್"
         }
     })
 
     function langKey() {
-        return (typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en";
+        var raw = (typeof root !== "undefined" && root.configLang)
+            ? root.configLang
+            : ((typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en");
+        return I18n.normalizeLang(raw);
     }
 
     function txt(key) {
-        var table = uiTxt[langKey()] || uiTxt["en"];
-        return table[key] !== undefined ? table[key] : key;
+        var lk = langKey();
+        var table = uiTxt[lk];
+        if (!table || table[key] === undefined) return "[MISSING:" + lk + ":" + key + "]";
+        return table[key];
     }
 
     function todayStr() {

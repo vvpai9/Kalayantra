@@ -276,8 +276,8 @@ export const HeaderControls: React.FC<HeaderControlsProps> = ({
             >
               <option value="en" className="bg-slate-900 text-slate-100">English</option>
               <option value="iast" className="bg-slate-900 text-slate-100">English (IAST)</option>
-              <option value="devanagari" className="bg-slate-900 text-slate-100">Sanskrit (देवनागरी)</option>
-              <option value="kannada" className="bg-slate-900 text-slate-100">Kannada (ಕನ್ನಡ)</option>
+              <option value="sa" className="bg-slate-900 text-slate-100">Sanskrit (संस्कृतम्)</option>
+              <option value="kn" className="bg-slate-900 text-slate-100">Kannada (ಕನ್ನಡ)</option>
             </select>
           </div>
         </div>

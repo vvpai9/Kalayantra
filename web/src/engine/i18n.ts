@@ -635,10 +635,19 @@ const KANNADA: UiStrings = {
   },
 };
 
+export function normalizeLanguage(lang: string | undefined | null): Language {
+  const s = (lang || 'en').trim().toLowerCase();
+  if (s === 'sa' || s === 'devanagari' || s === 'sanskrit') return 'sa';
+  if (s === 'kn' || s === 'kannada') return 'kn';
+  if (s === 'iast') return 'iast';
+  return 'en';
+}
+
 export function getUiStrings(lang: Language): UiStrings {
-  if (lang === 'devanagari') return DEVANAGARI;
-  if (lang === 'iast') return IAST;
-  if (lang === 'kannada') return KANNADA;
+  const l = normalizeLanguage(lang);
+  if (l === 'sa') return DEVANAGARI;
+  if (l === 'iast') return IAST;
+  if (l === 'kn') return KANNADA;
   return EN;
 }
 
@@ -682,22 +691,30 @@ _reg('Ashwina', 'Āśvina', 'आश्विन', 'ಆಶ್ವಿನ');
  */
 export function localizeAstroName(term: string | undefined, lang: Language): string {
   if (!term) return '';
-  if (lang === 'en') return term;
+  const l = normalizeLanguage(lang);
+  if (l === 'en') return term;
   const trimmed = term.trim();
   const direct = _TERM_MAP[trimmed.toLowerCase()];
-  if (direct) return direct[lang];
+  if (direct) {
+    if (l === 'sa') return direct.devanagari;
+    if (l === 'kn') return direct.kannada;
+    return direct.iast;
+  }
   // Handle compound strings like "Chaturthi-Panchami" or "Shukla Chaturthi"
   if (trimmed.includes('-')) {
     return trimmed
       .split('-')
-      .map((part) => localizeAstroName(part.trim(), lang))
+      .map((part) => localizeAstroName(part.trim(), l))
       .join('-');
   }
   if (trimmed.includes(' ')) {
     const parts = trimmed.split(/\s+/);
     const mapped = parts.map((p) => {
       const hit = _TERM_MAP[p.toLowerCase()];
-      return hit ? hit[lang] : p;
+      if (!hit) return p;
+      if (l === 'sa') return hit.devanagari;
+      if (l === 'kn') return hit.kannada;
+      return hit.iast;
     });
     return mapped.join(' ');
   }
@@ -705,15 +722,16 @@ export function localizeAstroName(term: string | undefined, lang: Language): str
 }
 
 /**
- * Pick the localized text for a term object that has `{ en, iast?, devanagari?, kannada? }`.
+ * Pick the localized text for a term object that has `{ en, iast?, sa?, kn?, devanagari?, kannada? }`.
  */
 export function pickLang(
-  item: { en: string; iast?: string; devanagari?: string; kannada?: string },
+  item: { en: string; iast?: string; sa?: string; kn?: string; devanagari?: string; kannada?: string },
   lang: Language
 ): string {
-  if (lang === 'devanagari') return item.devanagari || item.en;
-  if (lang === 'kannada') return item.kannada || (item.devanagari ? devaToKannada(item.devanagari) : item.en);
-  if (lang === 'iast') return item.iast || item.en;
+  const l = normalizeLanguage(lang);
+  if (l === 'sa') return item.sa || item.devanagari || item.en;
+  if (l === 'kn') return item.kn || item.kannada || (item.devanagari ? devaToKannada(item.devanagari) : item.en);
+  if (l === 'iast') return item.iast || item.en;
   return item.en;
 }
 
@@ -882,11 +900,16 @@ for (const [k, v] of Object.entries(PHRASE_DICT)) {
  */
 export function tr(text: string | undefined, lang: Language): string {
   if (!text) return '';
-  if (lang === 'en') return text;
+  const l = normalizeLanguage(lang);
+  if (l === 'en') return text;
   const trimmed = text.trim();
   const hit = _PHRASE_LOWER[trimmed.toLowerCase()];
-  if (hit) return hit[lang];
-  const astro = localizeAstroName(trimmed, lang);
+  if (hit) {
+    if (l === 'sa') return hit.devanagari;
+    if (l === 'kn') return hit.kannada;
+    return hit.iast;
+  }
+  const astro = localizeAstroName(trimmed, l);
   if (astro !== trimmed) return astro;
   return text;
 }
@@ -971,12 +994,13 @@ function latinToKannadaFallback(word: string): string {
 
 export function localizeCityName(name: string | undefined, lang: Language): string {
   if (!name) return '';
-  if (lang === 'en' || lang === 'iast') {
+  const l = normalizeLanguage(lang);
+  if (l === 'en' || l === 'iast') {
     return name.replace(/\bMashel\b/g, 'Marcel');
   }
   const hit = CITY_DICT[name.trim().toLowerCase()];
-  if (hit) return hit[lang];
-  if (lang === 'kannada') {
+  if (hit) return l === 'kn' ? hit.kannada : hit.devanagari;
+  if (l === 'kn') {
     if (/[\u0c80-\u0cff]/.test(name)) return name;
     return name.split(/([A-Za-z]+)/).map((p) => (/^[A-Za-z]+$/.test(p) ? latinToKannadaFallback(p) : p)).join('');
   }
@@ -996,8 +1020,13 @@ const AYANAMSHA_DICT: Record<string, { en: string; iast: string; devanagari: str
 
 export function localizeAyanamshaName(mode: string | undefined, lang: Language): string {
   const key = String(mode || 'raman').trim().toLowerCase();
+  const l = normalizeLanguage(lang);
   const hit = AYANAMSHA_DICT[key];
-  if (hit) return hit[lang];
+  if (hit) {
+    if (l === 'sa') return hit.devanagari;
+    if (l === 'kn') return hit.kannada;
+    return hit[l];
+  }
   return String(mode || '').toUpperCase();
 }
 

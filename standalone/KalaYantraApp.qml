@@ -4,10 +4,12 @@ import QtQuick.Layouts
 import QtQuick.Window
 import org.kde.kirigami as Kirigami
 import "../contents/ui"
+import "../contents/ui/I18n.js" as I18n
 
 Window {
     id: root
-    title: (plasmoid.configuration.lang === "devanagari") ? "कालयन्त्र" : "Kālayantra"
+    readonly property string configLang: I18n.normalizeLang(plasmoid.configuration.lang)
+    title: I18n.tr("common.appTitle", configLang) + (plasmoid.configuration.cityName ? " – " + plasmoid.configuration.cityName : "")
     width: 1240
     height: 790
     minimumWidth: 960
@@ -37,7 +39,6 @@ Window {
     function i18nd(context, text) { return text; }
     function i18nct(context, comment, text) { return text; }
 
-    readonly property string configLang: plasmoid.configuration.lang
     readonly property double configLatitude: plasmoid.configuration.latitude
     readonly property double configLongitude: plasmoid.configuration.longitude
     readonly property double configAltitude: plasmoid.configuration.altitude
@@ -194,7 +195,7 @@ Window {
 
     function applyConfig(data) {
         if (!data) return;
-        plasmoid.configuration.lang = data.lang || plasmoid.configuration.lang;
+        plasmoid.configuration.lang = I18n.normalizeLang(data.lang || plasmoid.configuration.lang);
         plasmoid.configuration.latitude = (data.lat !== undefined) ? data.lat : plasmoid.configuration.latitude;
         plasmoid.configuration.longitude = (data.lon !== undefined) ? data.lon : plasmoid.configuration.longitude;
         plasmoid.configuration.altitude = (data.alt !== undefined) ? data.alt : plasmoid.configuration.altitude;
@@ -207,7 +208,7 @@ Window {
         if (data.city) plasmoid.configuration.cityName = data.city;
         if (data.city) plasmoid.configuration.locationName = data.city;
         if (data.city) {
-            root.title = (plasmoid.configuration.lang === "devanagari") ? "कालयन्त्र – " + data.city : "Kālayantra – " + data.city;
+            root.title = I18n.tr("common.appTitle", root.configLang) + " – " + data.city;
         }
         reloadAll();
     }
@@ -336,15 +337,10 @@ Window {
                     RowLayout {
                         spacing: 8
                         Label {
-                            text: "Kālayantra"
+                            text: I18n.tr("common.appTitle", root.configLang)
                             font.bold: true
                             font.pixelSize: 17
                             color: "#fef3c7"
-                        }
-                        Label {
-                            text: "(कालयन्त्र)"
-                            font.pixelSize: 14
-                            color: "#fbbf24"
                         }
                         Rectangle {
                             radius: 99
@@ -356,7 +352,12 @@ Window {
                             Label {
                                 id: badgeLbl
                                 anchors.centerIn: parent
-                                text: "OFFLINE VEDIC ENGINE"
+                                text: ({
+                                    "en": "OFFLINE VEDIC ENGINE",
+                                    "iast": "OFFLINE VEDIKA-YANTRA",
+                                    "sa": "अन्तर्जालरहितं वैदिकयन्त्रम्",
+                                    "kn": "ಆಫ್‌ಲೈನ್ ವೇದ ಪಂಚಾಂಗ ಯಂತ್ರ"
+                                })[root.configLang]
                                 color: "#fcd34d"
                                 font.bold: true
                                 font.pixelSize: 9
@@ -364,7 +365,12 @@ Window {
                         }
                     }
                     Label {
-                        text: "Swiss Ephemeris Panchanga, Dharmaśāstra Rules, Jyotiṣa Reasoning & Agnikārya Muhūrta"
+                        text: ({
+                            "en": "Swiss Ephemeris Panchanga, Dharmashastra Rules, Jyotisha Reasoning & Muhurta",
+                            "iast": "Swiss Ephemeris Pañcāṅga, Dharmaśāstra-niyama, Jyotiṣa-vivecana & Muhūrta",
+                            "sa": "स्विस्-पञ्चाङ्गम्, धर्मशास्त्रनियमाः, ज्योतिषविवेचनं मुहूर्ताश्च",
+                            "kn": "ಸ್ವಿಸ್ ಎಫೆಮೆರಿಸ್ ಪಂಚಾಂಗ, ಧರ್ಮಶಾಸ್ತ್ರ ನಿಯಮಗಳು, ಜ್ಯೋತಿಷ್ಯ ಮತ್ತು ಮುಹೂರ್ತ"
+                        })[root.configLang]
                         color: "#94a3b8"
                         font.pixelSize: 11
                     }
@@ -383,7 +389,7 @@ Window {
                     Label {
                         id: ghadiPill
                         anchors.centerIn: parent
-                        text: (configLang === "devanagari" ? "घडी: " : "Ghadi: ") + root.liveGhadiTime
+                        text: I18n.tr("panchanga.ghadi", root.configLang) + ": " + root.liveGhadiTime
                         color: "#fbbf24"
                         font.bold: true
                         font.pixelSize: 12
@@ -415,7 +421,12 @@ Window {
                 anchors.leftMargin: 16
                 anchors.rightMargin: 16
                 Label {
-                    text: "Kālayantra · Swiss Ephemeris & Dharmaśāstra"
+                    text: I18n.tr("common.appTitle", root.configLang) + " · " + ({
+                        "en": "Swiss Ephemeris & Dharmashastra",
+                        "iast": "Swiss Ephemeris & Dharmaśāstra",
+                        "sa": "स्विस्-पञ्चाङ्गं धर्मशास्त्रं च",
+                        "kn": "ಸ್ವಿಸ್ ಎಫೆಮೆರಿಸ್ ಮತ್ತು ಧರ್ಮಶಾಸ್ತ್ರ"
+                    })[root.configLang]
                     color: "#64748b"
                     font.pixelSize: 10
                 }

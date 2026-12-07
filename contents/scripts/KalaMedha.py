@@ -40,6 +40,7 @@ import urllib.request
 
 import KalaKosha
 import KalaBodha
+import KalaI18n
 
 
 # ---------------------------------------------------------------------------
@@ -418,7 +419,8 @@ def generate_narrative(bodha: dict, kundali: dict | None = None, lang: str = "en
 
 def _normalize_lang(bodha: dict, lang: str) -> str:
     meta_lang = (bodha.get("meta", {}) or {}).get("lang")
-    return lang if lang in ("en", "iast", "devanagari") else (meta_lang or "en")
+    raw = lang or meta_lang or "en"
+    return KalaI18n.normalize_lang(raw)
 
 
 def _answer_key_for(idx: int) -> str:
@@ -427,6 +429,7 @@ def _answer_key_for(idx: int) -> str:
 
 def answer_question(question: str, kundali: dict, lang: str = "en") -> dict:
     """Route a natural-language question to a deterministic, evidence-based answer."""
+    lang = KalaI18n.normalize_lang(lang)
     bodha = KalaBodha.analyze_chart(kundali, lang)
     answers = bodha.get("answers", {})
     planets = {}
@@ -450,13 +453,17 @@ def answer_question(question: str, kundali: dict, lang: str = "en") -> dict:
 
     if idx is None and "dasha" in intents:
         ans = answers.get("current dasha", {})
+        md, ad, pd = ans.get("mahadasha", "—"), ans.get("antardasha", "—"), ans.get("pratyantardasha", "—")
         return {
             "question": question,
             "intent": "dasha",
             "graha": None,
-            "answer": (f"Current dasha: {ans.get('mahadasha', '—')} Mahadasha / "
-                       f"{ans.get('antardasha', '—')} Antardasha / "
-                       f"{ans.get('pratyantardasha', '—')} Pratyantardasha."),
+            "answer": KalaI18n.pick({
+                "en": f"Current dasha: {md} Mahadasha / {ad} Antardasha / {pd} Pratyantardasha.",
+                "iast": f"Vartamānā daśā: {md} Mahādaśā / {ad} Antardaśā / {pd} Pratyantardaśā.",
+                "sa": f"वर्तमाना दशा: {md} महादशा / {ad} अन्तर्दशा / {pd} प्रत्यन्तर्दशा।",
+                "kn": f"ಪ್ರಸ್ತುತ ದಶಾ: {md} ಮಹಾದಶಾ / {ad} ಅಂತರ್ದಶಾ / {pd} ಪ್ರತ್ಯಂತರ್ದಶಾ.",
+            }, lang, "medha.dasha"),
             "evidence": [{"statement": "from Vimshottari mahadasha timeline",
                           "rule": "Vimśottarī", "source": "KalaChakra"}],
         }
@@ -466,9 +473,12 @@ def answer_question(question: str, kundali: dict, lang: str = "en") -> dict:
             "question": question,
             "intent": "unknown",
             "graha": None,
-            "answer": (f"I can answer about the nine grahas, lagna, yogas and the "
-                       f"current dasha. Try 'Where is Shani?', 'Is Guru strong?' "
-                       f"'Which yogas are present?' or 'Tell me about Mangala'."),
+            "answer": KalaI18n.pick({
+                "en": "I can answer about the nine grahas, lagna, yogas and the current dasha. Try 'Where is Shani?', 'Is Guru strong?' 'Which yogas are present?' or 'Tell me about Mangala'.",
+                "iast": "Nava-graha-lagna-yoga-daśā-viṣaye praṣṭuṁ śakyate.",
+                "sa": "नवग्रह-लग्न-योग-दशाविषये प्रष्टुं शक्यते।",
+                "kn": "ನವಗ್ರಹಗಳು, ಲಗ್ನ, ಯೋಗಗಳು ಮತ್ತು ಪ್ರಸ್ತುತ ದಶೆಯ ಕುರಿತು ಕೇಳಬಹುದು.",
+            }, lang, "medha.unknown"),
             "evidence": [],
         }
 
@@ -482,87 +492,153 @@ def answer_question(question: str, kundali: dict, lang: str = "en") -> dict:
 
     if any(i in intents for i in ("where", "rashi", "bhava", "position")):
         if rashi is not None:
-            answer_parts.append(f"{graha_name} is in {KalaKosha.RASIS[lang][rashi]}, the {house}th house.")
+            rn = KalaKosha.RASIS[lang][rashi]
+            answer_parts.append(KalaI18n.pick({
+                "en": f"{graha_name} is in {rn}, the {house}th house.",
+                "iast": f"{graha_name} {rn}-rāśau, {house}-bhāve sthitaḥ.",
+                "sa": f"{graha_name} {rn}-राशौ, {house}-भावे स्थितः।",
+                "kn": f"{graha_name} {rn} ರಾಶಿಯಲ್ಲಿ, {house}ನೇ ಭಾವದಲ್ಲಿದೆ.",
+            }, lang, "medha.where"))
             evidence.append({
-                "statement": f"{graha_name} in {KalaKosha.RASIS[lang][rashi]} ({house}th house)",
+                "statement": KalaI18n.pick({
+                    "en": f"{graha_name} in {rn} ({house}th house)",
+                    "iast": f"{graha_name} {rn}-rāśau ({house}-bhāve)",
+                    "sa": f"{graha_name} {rn}-राशौ ({house}-भावे)",
+                    "kn": f"{graha_name} {rn} ರಾಶಿ ({house}ನೇ ಭಾವ)",
+                }, lang, "medha.where_ev"),
                 "rule": "D1 placement",
                 "source": "KalaChakra",
             })
         else:
-            answer_parts.append(f"{graha_name} could not be placed in the chart.")
+            answer_parts.append(KalaI18n.pick({
+                "en": f"{graha_name} could not be placed in the chart.",
+                "iast": f"{graha_name} kuṇḍalyāṁ na sthāpitaḥ.",
+                "sa": f"{graha_name} कुण्डल्यां न स्थापितः।",
+                "kn": f"{graha_name} ಕುಂಡಲಿಯಲ್ಲಿ ಸ್ಥಾನಪಡೆದಿಲ್ಲ.",
+            }, lang, "medha.unplaced"))
     elif "motion" in intents:
         st = _status_names(fs.get("statuses", [])) if fs else []
         motions = [s for s in st if s in ("Asta", "Vakri", "Maargi")]
-        answer_parts.append(f"{graha_name} is " + (" and ".join(motions) if motions else "in normal direct motion") + ".")
+        m_en = " and ".join(motions) if motions else "in normal direct motion"
+        answer_parts.append(KalaI18n.pick({
+            "en": f"{graha_name} is {m_en}.",
+            "iast": f"{graha_name}: {m_en}.",
+            "sa": f"{graha_name}: {', '.join(motions) if motions else 'मार्गी'}।",
+            "kn": f"{graha_name}: {', '.join(motions) if motions else 'ಮಾರ್ಗೀ ಗತಿ'}.",
+        }, lang, "medha.motion"))
         if fs and fs.get("statuses"):
             evidence.extend(fs["statuses"])
     elif "aspect" in intents:
         out = fs.get("aspects_outgoing", []) if fs else []
         targets = [o.get("rashi_name") for o in out]
-        answer_parts.append(f"{graha_name} aspects " + (", ".join(targets) if targets else "no placed graha from this definition") + ".")
+        t_str = ", ".join(targets)
+        answer_parts.append(KalaI18n.pick({
+            "en": f"{graha_name} aspects " + (t_str if t_str else "no placed graha from this definition") + ".",
+            "iast": f"{graha_name} dṛṣṭiḥ: " + (t_str if t_str else "nāsti") + ".",
+            "sa": f"{graha_name} दृष्टिः: " + (t_str if t_str else "नास्ति") + "।",
+            "kn": f"{graha_name} ದೃಷ್ಟಿ: " + (t_str if t_str else "ಇಲ್ಲ") + ".",
+        }, lang, "medha.aspect"))
         evidence.append({
-            "statement": f"{graha_name} aspects " + (", ".join(targets) if targets else "nothing"),
+            "statement": f"{graha_name}: {t_str or '—'}",
             "rule": "Parāśarī / Jaimini aspect conventions",
             "source": "KalaBodha",
         })
     elif "yoga" in intents:
         yg = fs.get("yogas", []) if fs else []
-        answer_parts.append(f"{graha_name} takes part in: " + (", ".join(yg) if yg else "no yogas from the built-in set") + ".")
+        y_str = ", ".join(yg)
+        answer_parts.append(KalaI18n.pick({
+            "en": f"{graha_name} takes part in: " + (y_str if y_str else "no yogas from the built-in set") + ".",
+            "iast": f"{graha_name} yogāḥ: " + (y_str if y_str else "na ke'pi") + ".",
+            "sa": f"{graha_name} योगाः: " + (y_str if y_str else "न केऽपि") + "।",
+            "kn": f"{graha_name} ಯೋಗಗಳು: " + (y_str if y_str else "ಯಾವುದೂ ಇಲ್ಲ") + ".",
+        }, lang, "medha.yoga"))
         evidence.extend([{"statement": yname, "rule": "KalaBodha yoga engine", "source": "KalaBodha"}
                          for yname in yg])
     elif "varga" in intents:
         vp = fs.get("varga_placements", {}) if fs else {}
-        line = ", ".join(f"{k}: {v}" for k, v in vp.items()) if vp else "no divisional data"
-        answer_parts.append(f"{graha_name} in the minor charts — {line}.")
+        line = ", ".join(f"{k}: {v}" for k, v in vp.items()) if vp else "—"
+        answer_parts.append(KalaI18n.pick({
+            "en": f"{graha_name} in the minor charts — {line}.",
+            "iast": f"{graha_name} varga-kuṇḍalīṣu — {line}.",
+            "sa": f"{graha_name} वर्गकुण्डलीषु — {line}।",
+            "kn": f"{graha_name} ವರ್ಗ ಕುಂಡಲಿಗಳಲ್ಲಿ — {line}.",
+        }, lang, "medha.varga"))
     elif "nakshatra" in intents:
         ns = fs.get("nakshatra", {}) if fs else {}
         if ns.get("name"):
-            answer_parts.append(f"{graha_name} occupies {ns['name']} pada {ns.get('pada', 0)}.")
+            answer_parts.append(KalaI18n.pick({
+                "en": f"{graha_name} occupies {ns['name']} pada {ns.get('pada', 0)}.",
+                "iast": f"{graha_name} {ns['name']}-nakṣatre pāde {ns.get('pada', 0)} sthitaḥ.",
+                "sa": f"{graha_name} {ns['name']}-नक्षत्रे पादे {ns.get('pada', 0)} स्थितः।",
+                "kn": f"{graha_name} {ns['name']} ನಕ್ಷತ್ರದ {ns.get('pada', 0)}ನೇ ಪಾದದಲ್ಲಿದೆ.",
+            }, lang, "medha.nakshatra"))
         else:
-            answer_parts.append(f"{graha_name} nakshatra is not available.")
+            answer_parts.append(f"{graha_name}: —")
     elif any(i in intents for i in ("strong", "weak")):
         sw = strengths_weaknesses(kundali, lang)
         target = next((r for r in sw["rankings"] if r["idx"] == idx), None)
         if target:
-            label = "strong" if target["score"] >= 0 else "coloured by challenges"
             score = target["score"]
-            answer_parts.append(
-                f"{graha_name} is relatively {label} (strength score {score:+.2f}) in this chart.")
+            is_pos = score >= 0
+            answer_parts.append(KalaI18n.pick({
+                "en": f"{graha_name} is relatively {'strong' if is_pos else 'coloured by challenges'} (strength score {score:+.2f}) in this chart.",
+                "iast": f"{graha_name} asyāṁ kuṇḍalyāṁ {'balavān' if is_pos else 'durbalaḥ'} ({score:+.2f}).",
+                "sa": f"{graha_name} अस्यां कुण्डल्यां {'बलवान्' if is_pos else 'दुर्बलः'} ({score:+.2f})।",
+                "kn": f"{graha_name} ಈ ಕುಂಡಲಿಯಲ್ಲಿ {'ಬಲಿಷ್ಠವಾಗಿದೆ' if is_pos else 'ದುರ್ಬಲವಾಗಿದೆ'} (ಬಲ {score:+.2f}).",
+            }, lang, "medha.strength"))
             why = target.get("reasons", [])
             if why:
-                answer_parts.append("Reasons: " + "; ".join(f"- {w}" for w in why))
+                answer_parts.append("; ".join(f"- {w}" for w in why))
                 evidence.extend([{"statement": f"- {w}", "rule": "rule-based strength score",
                                   "source": "KalaMedha"} for w in why])
         else:
-            answer_parts.append(f"{graha_name} is not placed in the chart.")
+            answer_parts.append(f"{graha_name}: —")
     elif "karaka" in intents:
-        answer_parts.append(f"{graha_name} is the kārakā (significator) of {_KARAKA.get(idx, '—')}.")
+        answer_parts.append(KalaI18n.pick({
+            "en": f"{graha_name} is the kārakā (significator) of {_KARAKA.get(idx, '—')}.",
+            "iast": f"{graha_name} kārakaḥ: {_KARAKA.get(idx, '—')}.",
+            "sa": f"{graha_name} कारकः: {_KARAKA.get(idx, '—')}।",
+            "kn": f"{graha_name} ಕಾರಕ: {_KARAKA.get(idx, '—')}.",
+        }, lang, "medha.karaka"))
     elif "describe" in intents:
         sw = strengths_weaknesses(kundali, lang)
         target = next((r for r in sw["rankings"] if r["idx"] == idx), None)
         st = _status_names(fs.get("statuses", [])) if fs else []
+        rn = KalaKosha.RASIS[lang][rashi]
         quality = "strong and helpful" if target and target["score"] >= 1 else ("average" if target else "variable")
         if target and target["score"] < -1:
             quality = "challenging, needs careful handling"
-        answer_parts.append(
-            f"{graha_name} in {KalaKosha.RASIS[lang][rashi]}, {house}th house, appears {quality} "
-            f"({(' / '.join(st)) if st else 'unremarkable status'}).")
-        evidence = [{"statement": f"{graha_name} in {KalaKosha.RASIS[lang][rashi]}",
+        answer_parts.append(KalaI18n.pick({
+            "en": f"{graha_name} in {rn}, {house}th house, appears {quality} ({(' / '.join(st)) if st else 'unremarkable status'}).",
+            "iast": f"{graha_name} {rn}-rāśau {house}-bhāve sthitaḥ ({(' / '.join(st)) if st else 'sāmānyaḥ'}).",
+            "sa": f"{graha_name} {rn}-राशौ {house}-भावे स्थितः ({(' / '.join(st)) if st else 'सामान्यः'})।",
+            "kn": f"{graha_name} {rn} ರಾಶಿಯ {house}ನೇ ಭಾವದಲ್ಲಿದೆ ({(' / '.join(st)) if st else 'ಸಾಮಾನ್ಯ ಸ್ಥಿತಿ'}).",
+        }, lang, "medha.describe"))
+        evidence = [{"statement": f"{graha_name}: {rn}",
                      "rule": "D1 placement", "source": "KalaChakra"}]
         if target and target.get("reasons"):
             evidence.extend({"statement": w, "rule": "rule-based strength score", "source": "KalaMedha"}
                             for w in target["reasons"])
     elif "dasha" in intents:
         ans = answers.get("current dasha", {})
-        answer_parts.append(
-            f"Current dasha: {ans.get('mahadasha', '—')} Mahadasha / "
-            f"{ans.get('antardasha', '—')} Antardasha / {ans.get('pratyantardasha', '—')} Pratyantardasha.")
+        md, ad, pd = ans.get("mahadasha", "—"), ans.get("antardasha", "—"), ans.get("pratyantardasha", "—")
+        answer_parts.append(KalaI18n.pick({
+            "en": f"Current dasha: {md} Mahadasha / {ad} Antardasha / {pd} Pratyantardasha.",
+            "iast": f"Vartamānā daśā: {md} Mahādaśā / {ad} Antardaśā / {pd} Pratyantardaśā.",
+            "sa": f"वर्तमाना दशा: {md} महादशा / {ad} अन्तर्दशा / {pd} प्रत्यन्तर्दशा।",
+            "kn": f"ಪ್ರಸ್ತುತ ದಶಾ: {md} ಮಹಾದಶಾ / {ad} ಅಂತರ್ದಶಾ / {pd} ಪ್ರತ್ಯಂತರ್ದಶಾ.",
+        }, lang, "medha.dasha2"))
         evidence.append({"statement": "from Vimshottari mahadasha timeline", "rule": "Vimśottarī",
                          "source": "KalaChakra"})
     else:
-        # fallback: dense fact dump
-        answer_parts.append(f"{graha_name}: {KalaKosha.RASIS[lang][rashi]}, {house}th house, "
-                            f"dignity {p.get('dignity', '—')}.")
+        rn = KalaKosha.RASIS[lang][rashi]
+        dig = p.get("dignity", "—")
+        answer_parts.append(KalaI18n.pick({
+            "en": f"{graha_name}: {rn}, {house}th house, dignity {dig}.",
+            "iast": f"{graha_name}: {rn}, {house}-bhāvaḥ, {dig}.",
+            "sa": f"{graha_name}: {rn}, {house}-भावः, {dig}।",
+            "kn": f"{graha_name}: {rn}, {house}ನೇ ಭಾವ, {dig}.",
+        }, lang, "medha.fallback"))
         ans_key = f"{KalaKosha.GRAHAS['en'][idx]} rashi"
         if ans_key in answers:
             answer_parts.append(f"(KalaBodha: {answers[ans_key]})")
@@ -594,8 +670,10 @@ def answer_with_llm(question: str, kundali: dict, lang: str = "en",
     fallback = answer_question(question, kundali, lang)
     if not llm_available(provider, timeout=0.5):
         return fallback
-    if lang == "devanagari":
-        lang_hint = "Devanagari script"
+    if lang == "sa":
+        lang_hint = "Sanskrit in Devanagari script"
+    elif lang == "kn":
+        lang_hint = "Kannada"
     elif lang == "iast":
         lang_hint = "IAST (transliterated Sanskrit)"
     else:
@@ -650,131 +728,165 @@ def _answer_overview(bodha: dict, answers: dict, intents: list, lang: str,
 # houses — the placement of the lord.  All facts come from the chart.
 
 _HOUSE_MEANING = {
-    # (en, iast, devanagari)
+    # (en, iast, sa, kn)
     1: ("self, body, vitality and the direction one takes through life",
-        "the personality, body, vitality and direction of life",
-        "व्यक्तित्व, शरीर, जीवन-शक्ति और जीवन की दिशा"),
+        "tanu-bhāvaḥ — śarīraṁ, prāṇaśaktiḥ, jīvana-gatiś ca",
+        "तनुभावः — शरीरं, प्राणशक्तिः, जीवनगतिश्च",
+        "ತನು ಭಾವ — ದೇಹ, ಪ್ರಾಣಶಕ್ತಿ ಮತ್ತು ಜೀವನದ ದಿಕ್ಕು"),
     2: ("wealth, resources, speech and accumulated possessions",
-        "wealth, resources, speech and accumulated possessions",
-        "धन, संसाधन, वाणी और संचित सम्पत्ति"),
+        "dhana-bhāvaḥ — vittaṁ, vāk, sañcita-sampattiś ca",
+        "धनभावः — वित्तं, वाक्, सञ्चितसम्पत्तिश्च",
+        "ಧನ ಭಾವ — ಸಂಪತ್ತು, ಮಾತು, ಕುಟುಂಬ ಮತ್ತು ಸಂಚಿತ ಧನ"),
     3: ("effort, courage, siblings, short journeys and communication",
-        "effort, courage, siblings, short journeys and communication",
-        "परिश्रम, साहस, भाई-बहन, छोटी यात्राएँ और संवाद"),
+        "sahaja-bhāvaḥ — parākramaḥ, bhrātaraḥ, laghu-yātrāḥ saṁvādaś ca",
+        "सहजभावः — पराक्रमः, भ्रातरः, लघुयात्राः संवादश्च",
+        "ಸಹಜ ಭಾವ — ಪರಾಕ್ರಮ, ಸಹೋದರರು, ಸಣ್ಣ ಪ್ರಯಾಣ ಮತ್ತು ಸಂವಹನ"),
     4: ("home, mother, emotional foundation, vehicles and inner peace",
-        "home, mother, emotional foundation, vehicles and inner peace",
-        "घर, माता, भावनात्मक आधार, वाहन और मानसिक शान्ति"),
+        "sukha-bhāvaḥ — gṛhaṁ, mātā, vāhanāni, manaḥśāntiś ca",
+        "सुखभावः — गृहं, माता, वाहनानि, मनःशान्तिश्च",
+        "ಸುಖ ಭಾವ — ಮನೆ, ತಾಯಿ, ವಾಹನಗಳು ಮತ್ತು ಮನಃಶಾಂತಿ"),
     5: ("creativity, children, romance, intelligence and prior merit",
-        "creativity, children, romance, intelligence and prior merit",
-        "सृजनशीलता, सन्तान, प्रेम, बुद्धि और पूर्व पुण्य"),
+        "putra-bhāvaḥ — santānaḥ, buddhiḥ, vidyā, pūrva-puṇyaṁ ca",
+        "पुत्रभावः — सन्तानः, बुद्धिः, विद्या, पूर्वपुण्यं च",
+        "ಪುತ್ರ ಭಾವ — ಸಂತಾನ, ಬುದ್ಧಿಶಕ್ತಿ, ಸೃಜನಶೀಲತೆ ಮತ್ತು ಪೂರ್ವ ಪುಣ್ಯ"),
     6: ("daily work, health, rivals, service and debts",
-        "daily work, health, rivals, service and debts",
-        "दैनिक कार्य, स्वास्थ्य, शत्रु, सेवा और ऋण"),
+        "ari-bhāvaḥ — rogaḥ, śatravaḥ, sevā, ṛṇāni ca",
+        "अरिभावः — रोगः, शत्रवः, सेवा, ऋणानि च",
+        "ಅರಿ ಭಾವ — ಆರೋಗ್ಯ, ಶತ್ರುಗಳು, ಸೇವೆ ಮತ್ತು ಋಣಗಳು"),
     7: ("marriage, partnerships, open dealings and public contact",
-        "marriage, partnerships, open dealings and public contact",
-        "विवाह, साझेदारी, खुले व्यवहार और सार्वजनिक सम्पर्क"),
+        "kalatra-bhāvaḥ — vivāhaḥ, sahakāritā, vyavahāraś ca",
+        "कलत्रभावः — विवाहः, सहकारिता, व्यवहारश्च",
+        "ಕಳತ್ರ ಭಾವ — ವಿವಾಹ, ಪಾಲುದಾರಿಕೆ ಮತ್ತು ಸಾರ್ವಜನಿಕ ವ್ಯವಹಾರ"),
     8: ("longevity, transformation, occult knowledge, inheritance and the beyond",
-        "longevity, transformation, occult knowledge, inheritance and the beyond",
-        "आयु, परिवर्तन, गूढ़ ज्ञान, उत्तराधिकार और परलोक"),
+        "āyur-bhāvaḥ — āyuḥ, parivartanaṁ, gūḍha-vidyā, dāyaś ca",
+        "आयुर्भावः — आयुः, परिवर्तनं, गूढविद्या, दायश्च",
+        "ಆಯುರ್ಭಾವ — ಆಯುಷ್ಯ, ಪರಿವರ್ತನೆ, ಗೂಢ ವಿದ್ಯೆ ಮತ್ತು ಉತ್ತರಾಧಿಕಾರ"),
     9: ("higher learning, faith, fortune, dharma, teachers and long journeys",
-        "higher learning, faith, fortune, dharma, teachers and long journeys",
-        "उच्च शिक्षा, श्रद्धा, भाग्य, धर्म, गुरु और लम्बी यात्राएँ"),
+        "dharma-bhāvaḥ — bhāgyaṁ, dharmaḥ, guruḥ, dūra-yātrāḥ ca",
+        "धर्मभावः — भाग्यं, धर्मः, गुरुः, दूरयात्राश्च",
+        "ಧರ್ಮ ಭಾವ — ಭಾಗ್ಯ, ಧರ್ಮ, ಗುರು, ಉನ್ನತ ಶಿಕ್ಷಣ ಮತ್ತು ದೂರ ಪ್ರಯಾಣ"),
     10: ("career, public standing, authority, fame and karma",
-         "career, public standing, authority, fame and karma",
-         "कर्मक्षेत्र, सामाजिक प्रतिष्ठा, अधिकार, यश और कर्म"),
+         "karma-bhāvaḥ — vṛttiḥ, pratiṣṭhā, adhikāraḥ, yaśaś ca",
+         "कर्मभावः — वृत्तिः, प्रतिष्ठा, अधिकारः, यशश्च",
+         "ಕರ್ಮ ಭಾವ — ವೃತ್ತಿ, ಸಾಮಾಜಿಕ ಪ್ರತಿಷ್ಠೆ, ಅಧಿಕಾರ ಮತ್ತು ಯಶಸ್ಸು"),
     11: ("gains, ambitions, elder sibling, networking and fulfilment of desires",
-         "gains, ambitions, elder sibling, networking and fulfilment of desires",
-         "लाभ, महत्त्वाकांक्षा, बड़ा भाई, नेटवर्किंग और इच्छा-पूर्ति"),
+         "lābha-bhāvaḥ — lābhaḥ, āśāḥ, jyeṣṭha-bhrātā, kāma-pūrtiś ca",
+         "लाभभावः — लाभः, आशाः, ज्येष्ठभ्राता, कामपूर्तिश्च",
+         "ಲಾಭ ಭಾವ — ಲಾಭ, ಆಕಾಂಕ್ಷೆಗಳು, ಹಿರಿಯ ಸಹೋದರ ಮತ್ತು ಇಷ್ಟಾರ್ಥ ಸಿದ್ಧಿ"),
     12: ("expenses, liberation, sleep, foreign lands, loss and withdrawal",
-         "expenses, liberation, sleep, foreign lands, loss and withdrawal",
-         "व्यय, मोक्ष, निद्रा, विदेश, हानि और एकान्त"),
+         "vyaya-bhāvaḥ — vyayaḥ, mokṣaḥ, nidrā, videśa-vāsaś ca",
+         "व्ययभावः — व्ययः, मोक्षः, निद्रा, विदेशवासश्च",
+         "ವ್ಯಯ ಭಾವ — ವೆಚ್ಚ, ಮೋಕ್ಷ, ನಿದ್ರೆ, ವಿದೇಶ ವಾಸ ಮತ್ತು ಏಕಾಂತ"),
 }
 
 _GRAHA_NATURE = {
-    # clause used for occupants (en, iast, devanagari)
+    # (en, iast, sa, kn)
     0: ("Surya's authoritative, vitalizing energy",
-        "Sūrya's authoritative, vitalizing energy",
-        "सूर्य का प्रभावशाली, ओजस्वी प्रभाव"),
+        "Sūryasya tejasvī prāṇa-prabhāvaḥ",
+        "सूर्यस्य तेजस्वी प्राणप्रभावः",
+        "ಸೂರ್ಯನ ತೇಜಸ್ವಿ ಹಾಗೂ ಚೈತನ್ಯದಾಯಕ ಪ್ರಭಾವ"),
     1: ("Chandra's adaptive, emotional, nurturing energy",
-        "Candra's adaptive, emotional, nurturing energy",
-        "चन्द्र का भावुक, पोषक, अनुकूलनशील प्रभाव"),
+        "Candrasya saumya-bhāva-poṣaka-prabhāvaḥ",
+        "चन्द्रस्य सौम्यभावपोषकप्रभावः",
+        "ಚಂದ್ರನ ಸೌಮ್ಯ, ಭಾವನಾತ್ಮಕ ಹಾಗೂ ಪೋಷಕ ಪ್ರಭಾವ"),
     2: ("Mangala's forceful, enterprising, combative energy",
-        "Maṅgala's forceful, enterprising, combative energy",
-        "मङ्गल का प्रबल, उद्यमशील, युद्धक प्रभाव"),
+        "Maṅgalasya prabala-parākrama-prabhāvaḥ",
+        "मङ्गलस्य प्रबलपराक्रमप्रभावः",
+        "ಮಂಗಳನ ಪ್ರಬಲ, ಉದ್ಯಮಶೀಲ ಹಾಗೂ ಪರಾಕ್ರಮಿ ಪ್ರಭಾವ"),
     3: ("Budha's analytical, witty, communicative energy",
-        "Budha's analytical, witty, communicative energy",
-        "बुध का विश्लेषक, कुशाग्र, संवादक प्रभाव"),
+        "Budhasya viveka-vāk-cāturya-prabhāvaḥ",
+        "बुधस्य विवेकवाक्चातुर्यप्रभावः",
+        "ಬುಧನ ವಿಶ್ಲೇಷಣಾತ್ಮಕ, ಬುದ್ಧಿವಂತ ಹಾಗೂ ಸಂವಾದಶೀಲ ಪ್ರಭಾವ"),
     4: ("Guru's expansive, benevolent, guiding energy",
-        "Guru's expansive, benevolent, guiding energy",
-        "गुरु का विस्तारक, कल्याणकारी, मार्गदर्शक प्रभाव"),
+        "Guroḥ kalyāṇakārī vistāraka-prabhāvaḥ",
+        "गुरोः कल्याणकारी विस्तारकप्रभावः",
+        "ಗುರುವಿನ ಕಲ್ಯಾಣಕಾರಿ, ವಿಸ್ತಾರಕ ಹಾಗೂ ಮಾರ್ಗದರ್ಶಕ ಪ್ರಭಾವ"),
     5: ("Shukra's harmonious, aesthetic, relational energy",
-        "Śukra's harmonious, aesthetic, relational energy",
-        "शुक्र का सामंजस्यमय, कलात्मक, भावमय प्रभाव"),
+        "Śukrasya kalātmaka-sāmañjasya-prabhāvaḥ",
+        "शुक्रस्य कलात्मकसामञ्जस्यप्रभावः",
+        "ಶುಕ್ರನ ಸಾಮರಸ್ಯದ, ಕಲಾತ್ಮಕ ಹಾಗೂ ಸ್ನೇಹಪರ ಪ್ರಭಾವ"),
     6: ("Shani's disciplined, patient, consolidating energy",
-        "Śani's disciplined, patient, consolidating energy",
-        "शनि का अनुशासित, धैर्यवान, संकुचनकारी प्रभाव"),
+        "Śaneḥ dhairya-niyama-prabhāvaḥ",
+        "शनेः धैर्यनियमप्रभावः",
+        "ಶನಿಯ ಶಿಸ್ತುಬದ್ಧ, ತಾಳ್ಮೆಯ ಹಾಗೂ ಸ್ಥಿರಗೊಳಿಸುವ ಪ್ರಭಾವ"),
     7: ("Rahu's unconventional, amplifying, obsessive energy",
-        "Rāhu's unconventional, amplifying, obsessive energy",
-        "राहु का अपरम्परागत, तीव्र, मोहक प्रभाव"),
+        "Rāhoḥ vilakṣaṇa-tīvra-prabhāvaḥ",
+        "राहोः विलक्षणतीव्रप्रभावः",
+        "ರಾಹುವಿನ ಅಸಾಂಪ್ರದಾಯಿಕ, ತೀವ್ರ ಹಾಗೂ ವಿಸ್ತರಿಸುವ ಪ್ರಭಾವ"),
     8: ("Ketu's detached, sharp, dissolving energy",
-        "Ketu's detached, sharp, dissolving energy",
-        "केतु का विरक्त, तीक्ष्ण, विलयकारी प्रभाव"),
+        "Ketoḥ virakta-tīkṣṇa-prabhāvaḥ",
+        "केतोः विरक्ततीक्ष्णप्रभावः",
+        "ಕೇತುವಿನ ವಿರಕ್ತ, ತೀಕ್ಷ್ಣ ಹಾಗೂ ಮೋಕ್ಷಕಾರಕ ಪ್ರಭಾವ"),
 }
 
-_DIGNITY_CLAUSE = {  # en, iast, devanagari — ends with a comma
+_DIGNITY_CLAUSE = {  # en, iast, sa, kn — ends with a comma
     "exalted": ("in exalted dignity — its results here are outstanding,",
-                "in exalted dignity — its results here are outstanding,",
-                "उच्चता में — यहाँ उसके फल उत्कृष्ट हैं,"),
+                "uccasthaḥ — atra tasya phalāni uttamāni,",
+                "उच्चस्थः — अत्र तस्य फलानि उत्तमानि,",
+                "ಉಚ್ಚ ಸ್ಥಿತಿಯಲ್ಲಿ — ಇಲ್ಲಿ ಇದರ ಫಲಗಳು ಅತ್ಯುತ್ತಮವಾಗಿವೆ,"),
     "debilitated": ("in debilitated dignity — its results here face strain,",
-                    "in debilitated dignity — its results here face strain,",
-                    "नीचता में — यहाँ उसके फल सङ्कुचित हैं,"),
+                    "nīcasthaḥ — atra tasya phalāni saṅkucitāni,",
+                    "नीचस्थः — अत्र तस्य फलानि सङ्कुचितानि,",
+                    "ನೀಚ ಸ್ಥಿತಿಯಲ್ಲಿ — ಇಲ್ಲಿ ಇದರ ಫಲಗಳು ಕಷ್ಟಕರವಾಗಿವೆ,"),
     "moolatrikona": ("in its moolatrikona — strong and purposeful,",
-                     "in its mūlatrikoṇa — strong and purposeful,",
-                     "मूलत्रिकोण में — सशक्त और उद्देश्यपूर्ण,"),
+                     "mūlatrikoṇasthaḥ — balavān phaladaś ca,",
+                     "मूलत्रिकोणस्थः — बलवान् फलदश्च,",
+                     "ಮೂಲತ್ರಿಕೋಣದಲ್ಲಿ — ಬಲಿಷ್ಠ ಹಾಗೂ ಸಾರ್ಥಕ,"),
     "own": ("in its own sign — confident and freely expressive,",
-            "in its own sign — confident and freely expressive,",
-            "स्वराशि में — सहज और आत्मविश्वासपूर्ण,"),
+            "svakṣetrasthaḥ — prabalaḥ svatantraś ca,",
+            "स्वक्षेत्रस्थः — प्रबलः स्वतन्त्रश्च,",
+            "ಸ್ವಕ್ಷೇತ್ರದಲ್ಲಿ — ಆತ್ಮವಿಶ್ವಾಸಪೂರ್ಣ ಹಾಗೂ ಸ್ವತಂತ್ರ,"),
     "friend": ("in a friend's sign — supported and harmonious,",
-               "in a friend's sign — supported and harmonious,",
-               "मित्र राशि में — सहायता प्राप्त और सामञ्जस्यपूर्ण,"),
+               "mitra-kṣetrasthaḥ — anukūlaḥ sahāyayuktaś ca,",
+               "मित्रक्षेत्रस्थः — अनुकूलः सहाययुक्तश्च,",
+               "ಮಿತ್ರ ರಾಶಿಯಲ್ಲಿ — ಅನುಕೂಲಕರ ಹಾಗೂ ಸಹಾಯಕ,"),
     "neutral": ("with neutral dignity — mixed but workable results,",
-                "with neutral dignity — mixed but workable results,",
-                "सामान्य स्थिति में — मिश्रित किन्तु कार्यसाधक,"),
+                "sama-kṣetrasthaḥ — miśrita-phaladaḥ,",
+                "समक्षेत्रस्थः — मिश्रितफलदः,",
+                "ಸಮ ಸ್ಥಿತಿಯಲ್ಲಿ — ಮಿಶ್ರ ಆದರೆ ಕಾರ್ಯಸಾಧಕ ಫಲಗಳು,"),
     "enemy": ("in an enemy's sign — constrained and effortful,",
-              "in an enemy's sign — constrained and effortful,",
-              "शत्रु राशि में — सङ्कुचित और श्रमसाध्य,"),
+              "śatru-kṣetrasthaḥ — saṅkucitaḥ śrama-sādhyaś ca,",
+              "शत्रुक्षेत्रस्थः — सङ्कुचितः श्रमसाध्यश्च,",
+              "ಶತ್ರು ರಾಶಿಯಲ್ಲಿ — ಸಂಕುಚಿತ ಹಾಗೂ ಶ್ರಮಸಾಧ್ಯ,"),
 }
 
-_STATUS_CLAUSE = {  # appended based on status list
+_STATUS_CLAUSE = {  # appended based on status list (en, iast, sa, kn)
     "retro": ("being retrograde, its results mature slowly and inwards.",
-              "being retrograde, its results mature slowly and inwards.",
-              "वक्र होने से फल धीरे-धीरे और आत्म-केन्द्रित रूप में परिपक्व होते हैं।"),
+              "vakratvāt phalāni śanaiḥ antarmukhaṁ ca paripacyante.",
+              "वक्रत्वात् फलानि शनैः अन्तर्मुखं च परिपच्यन्ते।",
+              "ವಕ್ರವಾಗಿರುವುದರಿಂದ ಫಲಗಳು ನಿಧಾನವಾಗಿ ಮತ್ತು ಅಂತರ್ಮುಖವಾಗಿ ಪರಿಪಕ್ವವಾಗುತ್ತವೆ."),
     "combust": ("being eclipsed by the Sun, its results are subdued.",
-                "being eclipsed by the Sun, its results are subdued.",
-                "सूर्य के निकट होने से फल दबे हुए रहते हैं।"),
+                "astangatatvāt phalāni manda-balāni bhavanti.",
+                "अस्तङ्गतत्वात् फलानि मन्दबलानि भवन्ति।",
+                "ಅಸ್ತಂಗತವಾಗಿರುವುದರಿಂದ ಇದರ ಫಲಗಳು ಮಂದವಾಗಿರುತ್ತವೆ."),
 }
 
 _CONJ_TEMPLATE = {
     "en": "{names} combine in this house, so {topics} carry both natures together.",
-    "iast": "{names} combine in this house, so {topics} carry both natures together.",
-    "devanagari": "{names} इस भाव में युक्त हैं, अतः {topics} दोनों स्वभावों से युक्त होंगे।",
+    "iast": "{names} asmin bhāve yuktāḥ, ataḥ {topics} ubhaya-svabhāvau vahataḥ.",
+    "sa": "{names} अस्मिन् भावे युक्ताः, अतः {topics} उभयस्वभावौ वहतः।",
+    "kn": "{names} ಈ ಭಾವದಲ್ಲಿ ಯುತರಾಗಿದ್ದಾರೆ, ಆದ್ದರಿಂದ {topics} ಎರಡೂ ಸ್ವಭಾವಗಳನ್ನು ಹೊಂದಿರುತ್ತವೆ.",
 }
 
 _ASPECT_TEMPLATE = {
     "en": "This house is also aspected by {names}; their influence blends into {topics}.",
-    "iast": "This house is also aspected by {names}; their influence blends into {topics}.",
-    "devanagari": "इस भाव पर {names} की दृष्टि भी है; उनका प्रभाव {topics} में मिलता है।",
+    "iast": "Asmin bhāve {names} dṛṣṭiḥ api asti; teṣāṃ prabhāvaḥ {topics} madhye milati.",
+    "sa": "अस्मिन् भावे {names} दृष्टिः अपि अस्ति; तेषां प्रभावः {topics} मध्ये मिलति।",
+    "kn": "ಈ ಭಾವದ ಮೇಲೆ {names} ದೃಷ್ಟಿಯೂ ಇದೆ; ಅವರ ಪ್ರಭಾವವು {topics} ವಿಷಯಗಳಲ್ಲಿ ಸೇರುತ್ತದೆ.",
 }
 
 _EMPTY_TEMPLATE = {
     "en": "Bhava {num} is unoccupied — its lord {lord} sits in the {lord_house}th house ({lord_dignity}), through whom its matters of {topics} are handled.",
-    "iast": "Bhāva {num} is unoccupied — its lord {lord} sits in the {lord_house}th bhava ({lord_dignity}), through whom its matters of {topics} are handled.",
-    "devanagari": "भाव {num} रिक्त है — उसका स्वामी {lord} {lord_house}वें भाव में ({lord_dignity}) बैठा है, जिसके द्वारा {topics} के विषय सँभाले जाते हैं।",
+    "iast": "Bhāvaḥ {num} riktaḥ — tasya svāmī {lord} {lord_house}-bhāve ({lord_dignity}) sthitaḥ, yena {topics} viṣayāḥ sādhyante.",
+    "sa": "भावः {num} रिक्तः — तस्य स्वामी {lord} {lord_house}-भावे ({lord_dignity}) स्थितः, येन {topics} विषयाः साध्यन्ते।",
+    "kn": "ಭಾವ {num} ಖಾಲಿಯಾಗಿದೆ — ಇದರ ಅಧಿಪತಿ {lord} {lord_house}ನೇ ಭಾವದಲ್ಲಿ ({lord_dignity}) ಸ್ಥಿತನಾಗಿದ್ದು, {topics} ವಿಷಯಗಳನ್ನು ನಿರ್ವಹಿಸುತ್ತಾನೆ.",
 }
 
 _OCCUPANT_TEMPLATE = {
     "en": "{nature} lands here; {dignity} it colours {topics} most directly. {status}",
-    "iast": "{nature} lands here; {dignity} it colours {topics} most directly. {status}",
-    "devanagari": "{nature} यहाँ स्थित है; {dignity} यह {topics} को सबसे सीधे प्रभावित करता है। {status}",
+    "iast": "{nature} atra sthitaḥ; {dignity} idaṃ {topics} sākṣāt prabhāvayati. {status}",
+    "sa": "{nature} अत्र स्थितः; {dignity} इदं {topics} साक्षात् प्रभावयति। {status}",
+    "kn": "{nature} ಇಲ್ಲಿ ಸ್ಥಿತವಾಗಿದೆ; {dignity} ಇದು {topics} ವಿಷಯಗಳನ್ನು ನೇರವಾಗಿ ಪ್ರಭಾವಿಸುತ್ತದೆ. {status}",
 }
 
 
@@ -787,8 +899,8 @@ def house_reading(kundali: dict, lang: str = "en",
     effect sentence), conjunctions, aspected_by, empty and a lord_reading.
     Combines KalaKosha significations with the Lord-of-the-house placement
     (empty-house rule) and KalaBodha conjunction/aspect facts."""
-    idx = 0 if lang in ("en", "iast") else 1
-    idx = 2 if lang == "devanagari" else idx
+    lang = KalaI18n.normalize_lang(lang)
+    idx = {"en": 0, "iast": 1, "sa": 2, "kn": 3}[lang]
     houses = kundali.get("houses") or {}
     planets = kundali.get("planets") or {}
     lagna_rashi = (kundali.get("lagna") or {}).get("rashi")
@@ -803,7 +915,7 @@ def house_reading(kundali: dict, lang: str = "en",
             if aspects_out[n] and isinstance(aspects_out[n][0], dict):
                 aspects_out[n] = [a["rashi"] for a in aspects_out[n]]
     name_by_idx = {p.get("idx"): p.get("name") for p in planets.values()}
-    aspects_out = {name_by_idx.get(int(k), k): v
+    aspects_out = {name_by_idx.get(int(k), k) if str(k).lstrip("-").isdigit() else k: v
                    for k, v in aspects_out.items()}
 
     conj_by_house = {}
@@ -833,8 +945,9 @@ def house_reading(kundali: dict, lang: str = "en",
             dignity_code = p.get("dignity_code", "neutral")
             nature = _GRAHA_NATURE.get(p.get("idx"),
                                        (f"{p.get('name')}'s influence",
-                                        f"{p.get('name')}'s influence",
-                                        f"{p.get('name')} का प्रभाव"))
+                                        f"{p.get('name')}-prabhāvaḥ",
+                                        f"{p.get('name')} प्रभावः",
+                                        f"{p.get('name')} ಪ್ರಭಾವ"))
             dignity = _DIGNITY_CLAUSE.get(dignity_code,
                                           _DIGNITY_CLAUSE["neutral"])[idx]
             statuses = []

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "I18n.js" as I18n
 
 Item {
     id: view
@@ -50,86 +51,125 @@ Item {
             "applyHint": "Apply updates the widget and refreshes all panels."
         },
         "iast": {
-            "title": "Sthiti–Sanracanā",
-            "location": "Sthāna",
-            "searchPlaceholder": "Nagara khojeṁ…",
-            "searchBtn": "Khojeṁ",
-            "saveCity": "Nagara rakṣet",
-            "city": "Nagara",
-            "lat": "Akṣāṁśa",
-            "lon": "Reṣāṁśa",
-            "alt": "Ucchtā (m)",
-            "tzh": "Samaya (h)",
-            "latTitle": "Akṣāṁśa",
-            "lonTitle": "Reṣāṁśa",
-            "altTitle": "Ucchtā (m)",
-            "tzTitle": "Samaya-kṣetra (h)",
-            "preferences": "Pāṭhya-niyamāḥ",
+            "title": "Vinyāsāḥ Sthānaṃ ca",
+            "location": "Sthānam",
+            "searchPlaceholder": "Nagaram anveṣayatu…",
+            "searchBtn": "Anveṣayatu",
+            "saveCity": "Nagaraṃ saṃgṛhṇātu",
+            "city": "Nagaram",
+            "lat": "Akṣāṃśaḥ",
+            "lon": "Reṣāṃśaḥ",
+            "alt": "Unnatiḥ (m)",
+            "tzh": "Samayavibhāgaḥ (h)",
+            "latTitle": "Akṣāṃśaḥ",
+            "lonTitle": "Reṣāṃśaḥ",
+            "altTitle": "Unnatiḥ (m)",
+            "tzTitle": "Samayakṣetram (h)",
+            "preferences": "Pañcāṅga-varīyatāḥ",
             "lang": "Bhāṣā",
-            "ayanamsa": "Ayanāṁśa",
-            "calendar": "Pañcāṅga",
-            "month": "Māsa",
-            "festival": "Utsava-niyama",
-            "tithiMode": "Tithi-rītiḥ",
-            "apply": "Āpārayatu",
-            "refresh": "Punar-bhāraya",
-            "loading": "Pūraṇaṁ…",
-            "appliedMsg": "Niyamāḥ sthāpitāḥ.",
-            "savedMsg": "Nagara rakṣitaṁ.",
-            "engineErr": "Yantra-truṭi (%1).",
-            "saveErr": "Nagara na rakṣitam (%1).",
-            "langNames": "English,IAST,Devanāgarī",
-            "calendarOptions": "Śālivāhana Śaka,Vikram Samvat,Saura,Vikram Kartak",
-            "monthOptions": "Amāvāsyānta, Pūrṇimānta",
-            "festivalOptions": "Vaiṣṇava, Smārta",
-            "tithiOptions": "Udaya-mūla, Madhya-mūla",
-            "applyHint": "Āpārya sarvāṇi pañcāṅgāni nūtanī-karoti."
+            "ayanamsa": "Ayanāṃśaḥ",
+            "calendar": "Pañcāṅgam",
+            "month": "Māsaḥ",
+            "festival": "Utsava-niyamaḥ",
+            "tithiMode": "Tithi-paddhatiḥ",
+            "apply": "Prayojayatu",
+            "refresh": "Punarnavīkarotu",
+            "loading": "Āropyate…",
+            "appliedMsg": "Vinyāsāḥ prayojitāḥ.",
+            "savedMsg": "Nagaraṃ saṃgṛhītam.",
+            "engineErr": "Yantra-doṣaḥ (%1).",
+            "saveErr": "Nagaraṃ na saṃgṛhītam (%1).",
+            "langNames": "English,IAST (Lipyanuvādaḥ),Saṃskṛtam (Devanāgarī),Kannaḍa",
+            "calendarOptions": "Śālivāhana Śakaḥ,Vikrama Saṃvat,Sauram,Vikrama Kārtikaḥ",
+            "monthOptions": "Amāvāsyāntaḥ,Pūrṇimāntaḥ",
+            "festivalOptions": "Vaiṣṇavaḥ,Smārtaḥ",
+            "tithiOptions": "Udaya-vyāpinī,Madhya-mūlā",
+            "applyHint": "Prayojanena sarvāṇi paṭalāni nūtanībhavanti."
         },
-        "devanagari": {
-            "title": "सेटिंग्स एवं स्थान",
-            "location": "स्थान",
-            "searchPlaceholder": "शहर खोजें…",
-            "searchBtn": "खोजें",
-            "saveCity": "शहर सहेजें",
-            "city": "शहर",
-            "lat": "अक्षांश",
-            "lon": "रेखांश",
-            "alt": "ऊँचाई (मी)",
-            "tzh": "समय (घं)",
-            "latTitle": "अक्षांश",
-            "lonTitle": "रेखांश",
-            "altTitle": "ऊँचाई (मी)",
-            "tzTitle": "समय क्षेत्र (घं)",
-            "preferences": "कैलेंडर वरीयता",
+        "sa": {
+            "title": "विन्यासाः स्थानं च",
+            "location": "स्थानम्",
+            "searchPlaceholder": "नगरम् अन्वेषयतु…",
+            "searchBtn": "अन्वेषयतु",
+            "saveCity": "नगरं संगृह्णातु",
+            "city": "नगरम्",
+            "lat": "अक्षांशः",
+            "lon": "रेखांशः",
+            "alt": "उन्नतिः (मी)",
+            "tzh": "समयविभागः (घं)",
+            "latTitle": "अक्षांशः",
+            "lonTitle": "रेखांशः",
+            "altTitle": "उन्नतिः (मी)",
+            "tzTitle": "समयकक्षेत्रम् (घं)",
+            "preferences": "पञ्चाङ्गवरीयताः",
             "lang": "भाषा",
-            "ayanamsa": "अयनांश",
-            "calendar": "कैलेंडर",
-            "month": "मास",
-            "festival": "त्योहार नियम",
-            "tithiMode": "तिथि पद्धति",
-            "apply": "लागू करें",
-            "refresh": "पुनः लोड",
-            "loading": "लोड हो रहा है…",
-            "appliedMsg": "सेटिंग्स लागू की गईं।",
-            "savedMsg": "शहर सहेजा गया।",
-            "engineErr": "इंजन त्रुटि (%1)।",
-            "saveErr": "शहर सहेजा नहीं गया (%1)।",
-            "langNames": "अंग्रेज़ी,IAST,देवनागरी",
-            "calendarOptions": "शालिवाहन शक,विक्रम संवत,सौर,विक्रम कार्तिक",
-            "monthOptions": "अमान्त (अमावस्या अंत),पूर्णिमान्त (पूर्णिमा अंत)",
-            "festivalOptions": "वैष्णव (हरिदास),स्मार्त (संक्रांति-द्वार)",
-            "tithiOptions": "परंपरागत (सूर्योदय आधार),मध्य (मध्य बिंदु आधार)",
-            "applyHint": "लागू करने से सभी पटल ताज़ा हो जाते हैं।"
+            "ayanamsa": "अयनांशः",
+            "calendar": "पञ्चाङ्गम्",
+            "month": "मासः",
+            "festival": "उत्सवनियमः",
+            "tithiMode": "तिथिपद्धतिः",
+            "apply": "प्रयोजयतु",
+            "refresh": "पुनर्नवीकरोतु",
+            "loading": "आरोप्यते…",
+            "appliedMsg": "विन्यासाः प्रयोजिताः।",
+            "savedMsg": "नगरं संगृहीतम्।",
+            "engineErr": "यन्त्रदोषः (%1)।",
+            "saveErr": "नगरं न संगृहीतम् (%1)।",
+            "langNames": "आङ्ग्लभाषा,अन्तर्राष्ट्रीय-लिप्यन्तरणम् (IAST),संस्कृतम् (देवनागरी),कन्नडभाषा",
+            "calendarOptions": "शालिवाहनशकः,विक्रमसंवत्,सौरम्,विक्रमकार्तिकः",
+            "monthOptions": "अमावास्यान्तः,पूर्णिमान्तः",
+            "festivalOptions": "वैष्णवः,स्मार्तः",
+            "tithiOptions": "उदयव्यापिनी,मध्यमूला",
+            "applyHint": "प्रयोजनेन सर्वाणि पटलानि नूतनीभवन्ति।"
+        },
+        "kn": {
+            "title": "ಸಿದ್ಧತೆಗಳು ಮತ್ತು ಸ್ಥಳ",
+            "location": "ಸ್ಥಳ",
+            "searchPlaceholder": "ನಗರ ಹುಡುಕಿ…",
+            "searchBtn": "ಹುಡುಕಿ",
+            "saveCity": "ನಗರ ಉಳಿಸಿ",
+            "city": "ನಗರ",
+            "lat": "ಅಕ್ಷಾಂಶ",
+            "lon": "ರೇಖಾಂಶ",
+            "alt": "ಎತ್ತರ (ಮೀ)",
+            "tzh": "ಸಮಯ ವಲಯ (ಗಂ)",
+            "latTitle": "ಅಕ್ಷಾಂಶ",
+            "lonTitle": "ರೇಖಾಂಶ",
+            "altTitle": "ಎತ್ತರ (ಮೀ)",
+            "tzTitle": "ಸಮಯ ವಲಯ (ಗಂ)",
+            "preferences": "ಪಂಚಾಂಗ ಆದ್ಯತೆಗಳು",
+            "lang": "ಭಾಷೆ",
+            "ayanamsa": "ಅಯನಾಂಶ",
+            "calendar": "ಕ್ಯಾಲೆಂಡರ್",
+            "month": "ಮಾಸ",
+            "festival": "ಹಬ್ಬದ ನಿಯಮ",
+            "tithiMode": "ತಿಥಿ ಪದ್ಧತಿ",
+            "apply": "ಅನ್ವಯಿಸಿ",
+            "refresh": "ನವೀಕರಿಸಿ",
+            "loading": "ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+            "appliedMsg": "ಸಿದ್ಧತೆಗಳನ್ನು ಅನ್ವಯಿಸಲಾಗಿದೆ.",
+            "savedMsg": "ನಗರವನ್ನು ಉಳಿಸಲಾಗಿದೆ.",
+            "engineErr": "ಯಂತ್ರ ದೋಷ (%1).",
+            "saveErr": "ನಗರ ಉಳಿಸಲಾಗಲಿಲ್ಲ (%1).",
+            "langNames": "ಇಂಗ್ಲಿಷ್,IAST (ಲಿಪ್ಯಂತರಣ),ಸಂಸ್ಕೃತ (ದೇವನಾಗರಿ),ಕನ್ನಡ",
+            "calendarOptions": "ಶಾಲಿವಾಹನ ಶಕ,ವಿಕ್ರಮ ಸಂವತ್,ಸೌರ,ವಿಕ್ರಮ ಕಾರ್ತಿಕ",
+            "monthOptions": "ಅಮಾವಾಸ್ಯಾಂತ,ಪೂರ್ಣಿಮಾಂತ",
+            "festivalOptions": "ವೈಷ್ಣವ,ಸ್ಮಾರ್ತ",
+            "tithiOptions": "ಉದಯವ್ಯಾಪಿನಿ (ಸೂರ್ಯೋದಯ),ಮಧ್ಯಮೂಲ",
+            "applyHint": "ಅನ್ವಯಿಸುವುದರಿಂದ ವಿಜೆಟ್ ಮತ್ತು ಎಲ್ಲಾ ಫಲಕಗಳು ನವೀಕರಣಗೊಳ್ಳುತ್ತವೆ."
         }
     })
 
     function langKey() {
-        return (typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en";
+        var raw = (typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en";
+        return I18n.normalizeLang(raw);
     }
 
     function txt(key) {
-        var t = uiTxt[langKey()] || uiTxt["en"];
-        return t[key] !== undefined ? t[key] : key;
+        var lk = langKey();
+        var t = uiTxt[lk];
+        if (!t || t[key] === undefined) return "[MISSING:" + lk + ":" + key + "]";
+        return t[key];
     }
 
     function cfg(key, dflt) {
@@ -334,7 +374,7 @@ Item {
                 ComboBox {
                     id: langCombo
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 12
-                    model: view.comboModelFrom(["en", "iast", "devanagari"], view.txt("langNames").split(","))
+                    model: view.comboModelFrom(["en", "iast", "sa", "kn"], view.txt("langNames").split(","))
                     currentIndex: {
                         var want = view.langKey();
                         var m = model;

@@ -191,7 +191,7 @@ def main():
     check("nakshatra pada in 1..4", 1 <= pc["nakshatra_pada"] <= 4)
     check("nakshatra initial non-empty", bool(pc["nakshatra_initial"]))
     check("initials table size", len(KalaKosha.NAKSHATRA_INITIALS["en"]) == 108
-          and len(KalaKosha.NAKSHATRA_INITIALS["devanagari"]) == 108)
+          and len(KalaKosha.NAKSHATRA_INITIALS["sa"]) == 108)
 
     # --- Festival engine regression lock (Delhi, Ujjain-ish reference). ---
     print("\n4b. Festival engine regression (2025, Delhi)")
@@ -214,9 +214,9 @@ def main():
         check(f"{fest} on 2025-{m:02d}-{d:02d} ({lang})", fest in names, f"got {names}")
 
     # Ekadashi names resolve across all three languages.
-    pc_ek = KC.calculate_panchanga(2025, 10, 3, 5.5, 28.6139, 77.2090, 216.0, lang="devanagari")
-    ek_names = [x["name"] for x in KO.calculate_festivals(pc_ek, 5.5, None, "vaishnava", "devanagari")]
-    check("Ekadashi devanagari name", any("एकादशी" in n for n in ek_names), f"got {ek_names}")
+    pc_ek = KC.calculate_panchanga(2025, 10, 3, 5.5, 28.6139, 77.2090, 216.0, lang="sa")
+    ek_names = [x["name"] for x in KO.calculate_festivals(pc_ek, 5.5, None, "vaishnava", "sa")]
+    check("Ekadashi sa name", any("एकादशी" in n for n in ek_names), f"got {ek_names}")
 
     # evaluate_reminders matches tithi, festival and sankranti types.
     rem = [
@@ -362,7 +362,7 @@ def main():
               almost(rahu_ef["degree_in_sign"], round(30.0 - natal, 4), 1e-3))
         check("karakas: Rahu flagged via_rahu", bool(rahu_ef["via_rahu"]))
     check("karakas: meaning table complete",
-          all(len(KalaKosha.KARAKAS[ln]) == 8 for ln in ("en", "iast", "devanagari")))
+          all(len(KalaKosha.KARAKAS[ln]) == 8 for ln in ("en", "iast", "sa", "kn")))
     check("karakas: meaning strings non-empty",
           all(r["meaning"] for r in kar["eight"]))
     check("karakas: note present", bool(kar.get("note")))

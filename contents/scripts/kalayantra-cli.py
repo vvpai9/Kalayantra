@@ -43,6 +43,7 @@ for _cand in _SCRIPT_CANDIDATES:
 import KalaChakra
 import KalaUtsavachakra
 import KalaKosha
+import KalaI18n
 from KalaSetu import json_rows_to_csv
 
 DEFAULT_PORT = 8642
@@ -1584,6 +1585,8 @@ def cmd_private_list(args):
 
 def main():
     args = build_parser().parse_args()
+    if hasattr(args, "lang"):
+        args.lang = KalaI18n.normalize_lang(args.lang)
     sys.exit(args.func(args) or 0)
 
 

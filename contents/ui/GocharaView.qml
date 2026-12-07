@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "I18n.js" as I18n
 
 Item {
     id: view
@@ -14,9 +15,10 @@ Item {
     property var signChangeRows: []
     property var cityChoices: []
 
-    readonly property var rashisEn: ["Mesh", "Vrishabha", "Mithuna", "Karka", "Simha", "Kanya", "Tula", "Vrishchika", "Dhanu", "Makar", "Kumbha", "Meena"]
-    readonly property var rashisIast: ["Meṣa", "Vṛṣabha", "Mithuna", "Karka", "Siṃha", "Kanyā", "Tulā", "Vṛścika", "Dhanu", "Makara", "Kumbha", "Mīna"]
-    readonly property var rashisDev: ["मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुम्भ", "मीन"]
+    readonly property var rashisEn: ["Mesha", "Vrishabha", "Mithuna", "Karka", "Simha", "Kanya", "Tula", "Vrishchika", "Dhanu", "Makara", "Kumbha", "Meena"]
+    readonly property var rashisIast: ["Meṣa", "Vṛṣabha", "Mithuna", "Karkaṭa", "Siṁha", "Kanyā", "Tulā", "Vṛścika", "Dhanuḥ", "Makara", "Kumbha", "Mīna"]
+    readonly property var rashisSa: ["मेषः", "वृषभः", "मिथुनम्", "कर्कटः", "सिंहः", "कन्या", "तुला", "वृश्चिकः", "धनुः", "मकरः", "कुम्भः", "मीनः"]
+    readonly property var rashisKn: ["ಮೇಷ", "ವೃಷಭ", "ಮಿಥುನ", "ಕರ್ಕಾಟಕ", "ಸಿಂಹ", "ಕನ್ಯಾ", "ತುಲಾ", "ವೃಶ್ಚಿಕ", "ಧನು", "ಮಕರ", "ಕುಂಭ", "ಮೀನ"]
 
     readonly property var uiTxt: ({
         "en": {
@@ -54,87 +56,127 @@ Item {
             "severity": "Sev"
         },
         "iast": {
-            "title": "Gocāra (Graha Sañcāra)",
-            "compute": "Gaṇanā",
-            "searchCity": "Nagara",
-            "searchPlaceholder": "Nagara khojeṁ…",
-            "searchBtn": "Khojeṁ",
-            "manualCrd": "Athavā nirdeśāṅka",
-            "birthDate": "Janma dina",
-            "transitDate": "Sañcāra dina",
-            "lat": "Akṣāṁśa",
-            "lon": "Reṣāṁśa",
-            "alt": "Ucchtā (m)",
-            "tzh": "Samaya (h)",
-            "nineGrahas": "Gacchanta graha",
-            "transitYogas": "Viśeṣa yoga",
-            "signChanges": "Agrā rāśi parivartana",
-            "conjunctions": "Graha-yuti",
-            "noneYoga": "Na ko'pi viśeṣa yogaḥ.",
-            "noneConj": "Na ko'pi yutiḥ 1\u00B0-sahitaḥ.",
-            "noneChange": "Na rāśi parivartanaṁ 1000 dineṣu.",
-            "ayanamsa": "Ayanāṁśa",
-            "noChart": "Abhī gaṇanā na kṛtā.",
-            "invalidDate": "Tithi DD-MM-YYYY deṁ.",
-            "computing": "Gaṇanā…",
-            "parseFail": "Uttara na milat.",
-            "engineErr": "Yantra-truṭi (%1).",
-            "searchErr": "Nagara khoja truṭi (%1).",
-            "house": "Bhāva",
-            "sign": "Rāśi",
-            "deg": "Aṁśa",
+            "title": "Gocaraḥ (Graha-sañcāraḥ)",
+            "compute": "Gaṇaya",
+            "searchCity": "Nagaram",
+            "searchPlaceholder": "Nagaram anveṣaya…",
+            "searchBtn": "Anveṣaya",
+            "manualCrd": "Athavā nirdeśāṅkān likhatu",
+            "birthDate": "Janma-dināṅkaḥ",
+            "transitDate": "Gocara-dināṅkaḥ",
+            "lat": "Akṣāṁśaḥ",
+            "lon": "Rekhāṁśaḥ",
+            "alt": "Unnatiḥ (m)",
+            "tzh": "Kāla-maṇḍalam (h)",
+            "nineGrahas": "Sañcarantaḥ grahāḥ",
+            "transitYogas": "Viśeṣa-yogāḥ",
+            "signChanges": "Āgāmi rāśi-parivartanam",
+            "conjunctions": "Gocara-yutayaḥ",
+            "noneYoga": "Ko'pi viśeṣaḥ gocara-yogaḥ nāsti.",
+            "noneConj": "Asmin kṣaṇe 1\u00B0 antare yutiḥ nāsti.",
+            "noneChange": "Āgāmi 1000 dineṣu rāśi-parivartanaṁ nāsti.",
+            "ayanamsa": "Ayanāṁśaḥ",
+            "noChart": "Adhunā gaṇanā na kṛtā.",
+            "invalidDate": "Dināṅkaṁ DD-MM-YYYY rūpeṇa likhatu.",
+            "computing": "Gaṇyate…",
+            "parseFail": "Uttaraṁ paṭhituṁ na śaktam.",
+            "engineErr": "Yantra-doṣaḥ (%1). Kiṁ sevā pravartate?",
+            "searchErr": "Nagarānveṣaṇe doṣaḥ (%1).",
+            "house": "Bhāvaḥ",
+            "sign": "Rāśiḥ",
+            "deg": "Aṁśaḥ",
             "retro": "Vakrī",
-            "when": "Dina",
-            "severity": "Bala"
+            "when": "Dināṅkaḥ",
+            "severity": "Balam"
         },
-        "devanagari": {
-            "title": "गोचर (ग्रह संचार)",
-            "compute": "गणना करें",
-            "searchCity": "शहर",
-            "searchPlaceholder": "शहर खोजें…",
-            "searchBtn": "खोजें",
-            "manualCrd": "या निर्देशांक भरें",
-            "birthDate": "जन्म तिथि",
-            "transitDate": "गोचर तिथि",
-            "lat": "अक्षांश",
-            "lon": "रेखांश",
-            "alt": "ऊँचाई (मी)",
-            "tzh": "समय (घं)",
-            "nineGrahas": "गोचर ग्रह",
-            "transitYogas": "विशेष योग",
-            "signChanges": "अगला राशि परिवर्तन",
-            "conjunctions": "ग्रह युति",
-            "noneYoga": "कोई विशेष गोचर योग नहीं।",
-            "noneConj": "इस क्षण 1° के भीतर कोई युति नहीं।",
-            "noneChange": "अगले 1000 दिनों में राशि परिवर्तन नहीं।",
-            "ayanamsa": "अयनांश",
-            "noChart": "अभी कोई गणना नहीं हुई।",
-            "invalidDate": "दिनांक DD-MM-YYYY प्रारूप में दर्ज करें।",
-            "computing": "गणना हो रही है…",
-            "parseFail": "प्रतिक्रिया पार्स नहीं हुई।",
-            "engineErr": "इंजन त्रुटि (%1)।",
-            "searchErr": "शहर खोज विफल (%1)।",
-            "house": "भाव",
-            "sign": "राशि",
-            "deg": "अंश",
+        "sa": {
+            "title": "गोचरः (ग्रहसञ्चारः)",
+            "compute": "गणयतु",
+            "searchCity": "नगरम्",
+            "searchPlaceholder": "नगरम् अन्वेषयतु…",
+            "searchBtn": "अन्वेषयतु",
+            "manualCrd": "अथवा निर्देशाङ्कान् लिखतु",
+            "birthDate": "जन्मदिनाङ्कः",
+            "transitDate": "गोचरदिनाङ्कः",
+            "lat": "अक्षांशः",
+            "lon": "रेखांशः",
+            "alt": "उन्नतिः (मी)",
+            "tzh": "कालमण्डलम् (हो)",
+            "nineGrahas": "सञ्चरन्तः ग्रहाः",
+            "transitYogas": "विशेषयोगाः",
+            "signChanges": "आगामि राशिपरिवर्तनम्",
+            "conjunctions": "गोचरयुतयः",
+            "noneYoga": "कोऽपि विशेषगोचरयोगः नास्ति।",
+            "noneConj": "अस्मिन् क्षणे १° अन्तरे युतिः नास्ति।",
+            "noneChange": "आगामि १००० दिनेषु राशिपरिवर्तनं नास्ति।",
+            "ayanamsa": "अयनांशः",
+            "noChart": "अधुना गणना न कृता।",
+            "invalidDate": "दिनाङ्कं DD-MM-YYYY रूपेण लिखतु।",
+            "computing": "गण्यते…",
+            "parseFail": "उत्तरं पठितुं न शक्तम्।",
+            "engineErr": "यन्त्रदोषः (%1)। किं सेवा प्रवर्तते?",
+            "searchErr": "नगरान्वेषणे दोषः (%1)।",
+            "house": "भावः",
+            "sign": "राशिः",
+            "deg": "अंशः",
             "retro": "वक्री",
-            "when": "दिनांक",
-            "severity": "गंभीरता"
+            "when": "दिनाङ्कः",
+            "severity": "बलम्"
+        },
+        "kn": {
+            "title": "ಗೋಚಾರ (ಗ್ರಹ ಸಂಚಾರ)",
+            "compute": "ಲೆಕ್ಕಹಾಕಿ",
+            "searchCity": "ನಗರ",
+            "searchPlaceholder": "ನಗರ ಹುಡುಕಿ…",
+            "searchBtn": "ಹುಡುಕಿ",
+            "manualCrd": "ಅಥವಾ ನಿರ್ದೇಶಾಂಕಗಳನ್ನು ನಮೂದಿಸಿ",
+            "birthDate": "ಜನ್ಮ ದಿನಾಂಕ",
+            "transitDate": "ಗೋಚಾರ ದಿನಾಂಕ",
+            "lat": "ಅಕ್ಷಾಂಶ",
+            "lon": "ರೇಖಾಂಶ",
+            "alt": "ಎತ್ತರ (ಮೀ)",
+            "tzh": "ಸಮಯ ವಲಯ (ಗಂ)",
+            "nineGrahas": "ಸಂಚರಿಸುವ ಗ್ರಹಗಳು",
+            "transitYogas": "ವಿಶೇಷ ಯೋಗಗಳು",
+            "signChanges": "ಮುಂದಿನ ರಾಶಿ ಪರಿವರ್ತನೆ",
+            "conjunctions": "ಗೋಚಾರ ಯುತಿಗಳು",
+            "noneYoga": "ಯಾವುದೇ ವಿಶೇಷ ಗೋಚಾರ ಯೋಗಗಳಿಲ್ಲ.",
+            "noneConj": "ಈ ಕ್ಷಣದಲ್ಲಿ 1\u00B0 ಒಳಗೆ ಯಾವುದೇ ಯುತಿಗಳಿಲ್ಲ.",
+            "noneChange": "ಮುಂದಿನ 1000 ದಿನಗಳಲ್ಲಿ ರಾಶಿ ಪರಿವರ್ತನೆಯಿಲ್ಲ.",
+            "ayanamsa": "ಅಯನಾಂಶ",
+            "noChart": "ಇನ್ನೂ ಯಾವುದೇ ಲೆಕ್ಕಾಚಾರ ಮಾಡಲಾಗಿಲ್ಲ.",
+            "invalidDate": "ದಿನಾಂಕವನ್ನು DD-MM-YYYY ರೂಪದಲ್ಲಿ ನಮೂದಿಸಿ.",
+            "computing": "ಲೆಕ್ಕಹಾಕಲಾಗುತ್ತಿದೆ…",
+            "parseFail": "ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಓದಲಾಗಲಿಲ್ಲ.",
+            "engineErr": "ಯಂತ್ರ ದೋಷ (%1). ಸೇವೆ ಚಾಲನೆಯಲ್ಲಿದೆಯೇ?",
+            "searchErr": "ನಗರ ಹುಡುಕಾಟ ವಿಫಲವಾಗಿದೆ (%1).",
+            "house": "ಭಾವ",
+            "sign": "ರಾಶಿ",
+            "deg": "ಅಂಶ",
+            "retro": "ವಕ್ರೀ",
+            "when": "ದಿನಾಂಕ",
+            "severity": "ತೀವ್ರತೆ"
         }
     })
 
     function langKey() {
-        return (typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en";
+        var raw = (typeof root !== "undefined" && root.configLang)
+            ? root.configLang
+            : ((typeof plasmoid !== "undefined" && plasmoid.configuration) ? plasmoid.configuration.lang : "en");
+        return I18n.normalizeLang(raw);
     }
 
     function txt(key) {
-        var table = uiTxt[langKey()] || uiTxt["en"];
-        return table[key] !== undefined ? table[key] : key;
+        var lk = langKey();
+        var table = uiTxt[lk];
+        if (!table || table[key] === undefined) return "[MISSING:" + lk + ":" + key + "]";
+        return table[key];
     }
 
     function rashiName(idx) {
         switch (langKey()) {
-        case "devanagari": return rashisDev[idx];
+        case "sa": return rashisSa[idx];
+        case "kn": return rashisKn[idx];
         case "iast": return rashisIast[idx];
         default: return rashisEn[idx];
         }
@@ -355,7 +397,7 @@ Item {
                 to: 23
                 value: 10
                 editable: true
-                textFromValue: function(v) { return v + i18n("h"); }
+                textFromValue: function(v) { return v + (({ "en": "h", "iast": "h", "sa": "हो", "kn": "ಗಂ" })[view.langKey()]); }
                 valueFromText: function(t) { return Math.max(0, Math.min(23, parseInt(t) || 0)); }
             }
 
@@ -365,7 +407,7 @@ Item {
                 to: 59
                 value: 30
                 editable: true
-                textFromValue: function(v) { return v + i18n("m"); }
+                textFromValue: function(v) { return v + (({ "en": "m", "iast": "m", "sa": "नि", "kn": "ನಿ" })[view.langKey()]); }
                 valueFromText: function(t) { return Math.max(0, Math.min(59, parseInt(t) || 0)); }
             }
 

@@ -1,4 +1,5 @@
 import QtQuick 2.15
+import "I18n.js" as I18n
 
 // Pictorial Vedic birth/divisional chart renderer.
 // Styles: "north" (diamond), "south" (fixed-sign 4x4 grid), "east" (mirrored grid).
@@ -15,16 +16,25 @@ Canvas {
     property var markers: []      // length 13: { retro: bool, combust: bool }
     property var colors: []       // length 13: color string per planet
     property string langKey: "en"
+    readonly property string normLang: I18n.normalizeLang(langKey)
 
     property var glyphs: {
         "en": ["Surya", "Chandra", "Mangala", "Budha", "Guru", "Shukra", "Shani", "Rahu", "Ketu", "Aruna", "Varuna", "Yama", "Maandi"],
         "iast": ["Sūrya", "Candra", "Maṅgala", "Budha", "Guru", "Śukra", "Śani", "Rāhu", "Ketu", "Aruṇa", "Varuṇa", "Yama", "Māndi"],
-        "devanagari": ["सूर्य", "चन्द्र", "मङ्गल", "बुध", "गुरु", "शुक्र", "शनि", "राहु", "केतु", "अरुण", "वरुण", "यम", "मान्दि"]
+        "sa": ["सूर्यः", "चन्द्रः", "मङ्गलः", "बुधः", "गुरुः", "शुक्रः", "शनिः", "राहुः", "केतुः", "अरुणः", "वरुणः", "यमः", "मान्दिः"],
+        "kn": ["ಸೂರ್ಯ", "ಚಂದ್ರ", "ಮಂಗಳ", "ಬುಧ", "ಗುರು", "ಶುಕ್ರ", "ಶನಿ", "ರಾಹು", "ಕೇತು", "ಅರುಣ", "ವರುಣ", "ಯಮ", "ಮಾಂದಿ"]
     }
     property var rashiGlyphs: {
         "en": ["Mesha", "Vrishabha", "Mithuna", "Karka", "Simha", "Kanya", "Tula", "Vrischika", "Dhanu", "Makara", "Kumbha", "Meena"],
-        "iast": ["Meṣa", "Vṛṣabha", "Mithuna", "Karkaṭa", "Siṁha", "Kanyā", "Tulā", "Vṛścika", "Dhanu", "Makara", "Kumbha", "Mīna"],
-        "devanagari": ["मेष", "वृषभ", "मिथुन", "कर्कट", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुम्भ", "मीन"]
+        "iast": ["Meṣa", "Vṛṣabha", "Mithuna", "Karkaṭa", "Siṁha", "Kanyā", "Tulā", "Vṛścika", "Dhanuḥ", "Makara", "Kumbha", "Mīna"],
+        "sa": ["मेषः", "वृषभः", "मिथुनम्", "कर्कटः", "सिंहः", "कन्या", "तुला", "वृश्चिकः", "धनुः", "मकरः", "कुम्भः", "मीनः"],
+        "kn": ["ಮೇಷ", "ವೃಷಭ", "ಮಿಥುನ", "ಕರ್ಕಾಟಕ", "ಸಿಂಹ", "ಕನ್ಯಾ", "ತುಲಾ", "ವೃಶ್ಚಿಕ", "ಧನು", "ಮಕರ", "ಕುಂಭ", "ಮೀನ"]
+    }
+    property var chartLabels: {
+        "en": { "lagna": "Lagna", "vakri": "Vakri", "asta": "Asta" },
+        "iast": { "lagna": "Lagna", "vakri": "Vakrī", "asta": "Asta" },
+        "sa": { "lagna": "लग्नम्", "vakri": "वक्री", "asta": "अस्तः" },
+        "kn": { "lagna": "ಲಗ್ನ", "vakri": "ವಕ್ರೀ", "asta": "ಅಸ್ತ" }
     }
     property color lineColor: {
         if (chart.width < 1) return "#888888";
@@ -181,7 +191,7 @@ Canvas {
     // with a uniform font size for all planets within the house.
     function drawPlanets(ctx, pts, cx, cy, hw, baseFont, maxH, forceAbbr, hwAtY) {
         if (!pts || pts.length === 0) return;
-        var full = glyphs[langKey] || glyphs["en"];
+        var full = glyphs[normLang];
         var n = pts.length;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -300,8 +310,8 @@ Canvas {
         ctx.lineTo(sx(o[3][0]), sy(o[3][1]));
         ctx.stroke();
 
-        var gly = glyphs[langKey] || glyphs["en"];
-        var rgly = rashiGlyphs[langKey] || rashiGlyphs["en"];
+        var gly = glyphs[normLang];
+        var rgly = rashiGlyphs[normLang];
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
 
@@ -414,8 +424,8 @@ Canvas {
         }
         ctx.stroke();
 
-        var gly = glyphs[langKey] || glyphs["en"];
-        var rgly = rashiGlyphs[langKey] || rashiGlyphs["en"];
+        var gly = glyphs[normLang];
+        var rgly = rashiGlyphs[normLang];
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
 
@@ -453,7 +463,7 @@ Canvas {
             if (s === ascRashi) {
                 ctx.font = "bold " + Math.max(10, nf2) + "px sans-serif";
                 ctx.fillStyle = asciiMarkerColor;
-                ctx.fillText(langKey === "devanagari" ? "लग्न" : "Lagna", cellX + cw - 24, cellY + 6);
+                ctx.fillText(chartLabels[normLang].lagna, cellX + cw - 24, cellY + 6);
             }
 
             drawPlanets(ctx, pts, cellX + cw / 2, cellY + ch / 2 + 8, cw / 2, pf, ch / 2 - 12, false);
@@ -470,18 +480,19 @@ Canvas {
     function drawLegend(ctx) {
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
+        var lbls = chartLabels[normLang];
         // Vakri marker
         ctx.font = "bold 9px sans-serif";
         ctx.fillStyle = retroColor;
-        ctx.fillText("ᴿ " + (langKey === "devanagari" ? "वक्री" : "Vakri"), 10, chart.height - 7);
+        ctx.fillText("ᴿ " + lbls.vakri, 10, chart.height - 7);
         // Asta marker
         var vakriW = 0;
-        try { vakriW = ctx.measureText("ᴿ " + (langKey === "devanagari" ? "वक्री" : "Vakri")).width; } catch (e) {}
+        try { vakriW = ctx.measureText("ᴿ " + lbls.vakri).width; } catch (e) {}
         ctx.font = "9px sans-serif";
         ctx.fillStyle = combustColor;
         ctx.beginPath();
         ctx.arc(10 + vakriW + 12, chart.height - 7, 3, 0, 2 * Math.PI);
         ctx.fill();
-        ctx.fillText(langKey === "devanagari" ? "अस्त" : "Asta", 10 + vakriW + 20, chart.height - 7);
+        ctx.fillText(lbls.asta, 10 + vakriW + 20, chart.height - 7);
     }
 }

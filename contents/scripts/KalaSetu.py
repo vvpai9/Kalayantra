@@ -20,6 +20,7 @@ from urllib.parse import urlparse, parse_qs
 import KalaChakra
 import KalaUtsavachakra
 import KalaKosha
+import KalaI18n
 
 def get_config_dir():
     """Return the platform-appropriate Kalayantra configuration directory."""
@@ -412,8 +413,8 @@ class ConfigManager:
                 "id": lid,
                 "en": override.get("name") or lid.replace("_", " ").title(),
                 "iast": override.get("iast") or override.get("name") or lid.replace("_", " ").title(),
-                "devanagari": override.get("devanagari") or override.get("name") or lid.replace("_", " ").title(),
-                "kannada": override.get("kannada") or override.get("name") or lid.replace("_", " ").title(),
+                "sa": override.get("sa") or override.get("devanagari") or override.get("name") or lid.replace("_", " ").title(),
+                "kn": override.get("kn") or override.get("kannada") or override.get("name") or lid.replace("_", " ").title(),
                 "color": override.get("color", "#14b8a6"),
                 "description": override.get("description", f"User festival list ({lid})."),
                 "editable": override.get("editable", True),
@@ -475,9 +476,10 @@ class ConfigManager:
                             item.setdefault("list_id", lid)
                             if override.get("name"):
                                 item.setdefault("list_name", override["name"])
-                            for lk in ("kannada", "devanagari", "iast"):
+                            for lk in ("kn", "sa", "iast", "kannada", "devanagari"):
                                 if override.get(lk):
-                                    item.setdefault(f"list_name_{lk}", override[lk])
+                                    norm_lk = KalaI18n.normalize_lang(lk)
+                                    item.setdefault(f"list_name_{norm_lk}", override[lk])
                             public_obs.append(item)
         private_list = []
         private_dir = os.path.join(CONFIG_DIR, "private")
@@ -590,14 +592,28 @@ class ConfigManager:
         with self.lock:
             try:
                 with open(LAST_COORDS_PATH, "r", encoding="utf-8") as f:
-                    self._last_coords_cache = json.load(f)
-                    return json.loads(json.dumps(self._last_coords_cache))
+                    data = json.load(f)
+                if isinstance(data, dict) and "lang" in data:
+                    orig_lang = data["lang"]
+                    norm_lang = KalaI18n.normalize_lang(orig_lang)
+                    if norm_lang != orig_lang:
+                        data["lang"] = norm_lang
+                        try:
+                            with open(LAST_COORDS_PATH, "w", encoding="utf-8") as wf:
+                                json.dump(data, wf)
+                        except Exception:
+                            pass
+                self._last_coords_cache = data
+                return json.loads(json.dumps(self._last_coords_cache))
             except Exception as e:
                 logger.error(f"Error loading last coordinates: {e}")
                 return {"lat": 23.1765, "lon": 75.7885, "alt": 0.0, "tz": 5.5, "calendar_system": "shaka", "month_system": "amavasyanta", "lang": "en"}
 
     def save_last_coordinates(self, coords):
         self.ensure_config_exists()
+        if isinstance(coords, dict) and "lang" in coords:
+            coords = dict(coords)
+            coords["lang"] = KalaI18n.normalize_lang(coords["lang"])
         with self.lock:
             try:
                 with open(LAST_COORDS_PATH, "w", encoding="utf-8") as f:
@@ -1218,7 +1234,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             calendar_system = query.get('calendar_system', ['shaka'])[0]
             month_system = query.get('month_system', ['amavasyanta'])[0]
             festival_rule = query.get('festival_rule', ['vaishnava'])[0]
-            lang = query.get('lang', ['en'])[0]
+            lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
             saved_coords = load_last_coordinates() or {}
             ayanamsa = query.get('ayanamsa', [saved_coords.get('ayanamsa', 'raman')])[0]
             KalaChakra.set_ayanamsa(ayanamsa)
@@ -1311,7 +1327,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             calendar_system = query.get('calendar_system', ['shaka'])[0]
             month_system = query.get('month_system', ['amavasyanta'])[0]
             festival_rule = query.get('festival_rule', ['vaishnava'])[0]
-            lang = query.get('lang', ['en'])[0]
+            lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
             ayanamsa = query.get('ayanamsa', [(load_last_coordinates() or {}).get('ayanamsa', 'raman')])[0]
             KalaChakra.set_ayanamsa(ayanamsa)
             
@@ -1390,7 +1406,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                 calendar_system = query.get('calendar_system', ['shaka'])[0]
                 month_system = query.get('month_system', ['amavasyanta'])[0]
                 festival_rule = query.get('festival_rule', ['vaishnava'])[0]
-                lang = query.get('lang', ['en'])[0]
+                lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
                 ayanamsa = query.get('ayanamsa', [(load_last_coordinates() or {}).get('ayanamsa', 'raman')])[0]
                 KalaChakra.set_ayanamsa(ayanamsa)
 
@@ -1864,7 +1880,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             tz = float(query.get('tz', [5.5])[0])
             calendar_system = query.get('calendar_system', ['shaka'])[0]
             month_system = query.get('month_system', ['amavasyanta'])[0]
-            lang = query.get('lang', ['en'])[0]
+            lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
             
             if not date_str:
                 now_utc = datetime.datetime.now(datetime.timezone.utc)
@@ -1942,7 +1958,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             hour = float(query.get('hour', [12.0])[0])
             minute = float(query.get('minute', [0])[0])
             ayanamsa = query.get('ayanamsa', ['raman'])[0]
-            lang = query.get('lang', ['en'])[0]
+            lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
             dasha_depth = int(query.get('dasha_depth', ['3'])[0])
 
             kd = KalaChakra.calculate_kundali(
@@ -2057,7 +2073,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             hour = float(query.get('hour', [12.0])[0])
             minute = float(query.get('minute', [0])[0])
             ayanamsa = query.get('ayanamsa', ['raman'])[0]
-            lang = query.get('lang', ['en'])[0]
+            lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
 
             dasha_depth = int(query.get('dasha_depth', ['3'])[0])
             kd = KalaChakra.calculate_kundali(
@@ -2090,7 +2106,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             hour = float(query.get('hour', [12.0])[0])
             minute = float(query.get('minute', [0])[0])
             ayanamsa = query.get('ayanamsa', ['raman'])[0]
-            lang = query.get('lang', ['en'])[0]
+            lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
             dasha_depth = int(query.get('dasha_depth', ['3'])[0])
             sensitivity = query.get('sensitivity', ['false'])[0].lower() in ('true', '1')
 
@@ -2131,7 +2147,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             hour = float(query.get('hour', [12.0])[0])
             minute = float(query.get('minute', [0])[0])
             ayanamsa = query.get('ayanamsa', ['raman'])[0]
-            lang = query.get('lang', ['en'])[0]
+            lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
             dasha_depth = int(query.get('dasha_depth', ['3'])[0])
             question = query.get('question', [None])[0]
             use_llm = query.get('llm', ['false'])[0].lower() in ('true', '1')
@@ -2170,7 +2186,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
         ignored."""
         try:
             import KalaVidya
-            lang = query.get('lang', ['en'])[0]
+            lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
             concept_ref = query.get('concept', [None])[0]
             if concept_ref is not None:
                 entry = KalaVidya.get_concept(concept_ref, lang)
@@ -2220,7 +2236,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             hour = float(query.get('hour', [12.0])[0])
             minute = float(query.get('minute', [0])[0])
             ayanamsa = query.get('ayanamsa', ['raman'])[0]
-            lang = query.get('lang', ['en'])[0]
+            lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
             dasha_depth = int(query.get('dasha_depth', ['3'])[0])
 
             t_date_str = query.get('transit_date', [None])[0]
@@ -2252,7 +2268,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             lon = float(query.get('lon', [75.7885])[0])
             alt = float(query.get('alt', [0.0])[0])
             tz = float(query.get('tz', [5.5])[0])
-            lang = query.get('lang', ['en'])[0]
+            lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
             if not date_str:
                 now_local = datetime.datetime.now() + datetime.timedelta(hours=tz)
                 dt = now_local
@@ -2273,7 +2289,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             lon = float(query.get('lon', [75.7885])[0])
             alt = float(query.get('alt', [0.0])[0])
             tz = float(query.get('tz', [5.5])[0])
-            lang = query.get('lang', ['en'])[0]
+            lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
             if not date_str:
                 now_local = datetime.datetime.now() + datetime.timedelta(hours=tz)
                 dt = now_local
@@ -2296,7 +2312,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             alt = float(query.get('alt', [0.0])[0])
             tz = float(query.get('tz', [5.5])[0])
             ayanamsa = query.get('ayanamsa', ['raman'])[0]
-            lang = query.get('lang', ['en'])[0]
+            lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
             days = int(query.get('days', [15])[0])
             janma_rashi = int(query.get('janma_rashi', [0])[0])
             janma_nakshatra = int(query.get('janma_nakshatra', [0])[0])
@@ -2327,7 +2343,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
         try:
             janma_nak = int(query.get('janma_nakshatra', [0])[0])
             transit_nak = query.get('transit_nakshatra', [None])[0]
-            lang = query.get('lang', ['en'])[0]
+            lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
             data = {
                 "chakra": KalaChakra.build_tarabala_chakra(janma_nak, lang=lang),
             }
@@ -2342,7 +2358,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
     def handle_agnivasa(self, query):
         """Return Agnivasa calculation (by tithi_idx+vaara_idx or date) and the 30x7 lookup table."""
         try:
-            lang = query.get('lang', ['en'])[0]
+            lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
             tithi_q = query.get('tithi_idx', [None])[0]
             vaara_q = query.get('vaara_idx', [None])[0]
             date_str = query.get('date', [None])[0]
@@ -2379,7 +2395,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             tz = float(query.get('tz', [5.5])[0])
             month_system = query.get('month_system', ['amavasyanta'])[0]
             festival_rule = query.get('festival_rule', ['vaishnava'])[0]
-            lang = query.get('lang', ['en'])[0]
+            lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
             q_filter = (query.get('q', [''])[0] or '').strip().lower()
             type_filter = (query.get('type', [''])[0] or '').strip().lower()
             list_filter = (query.get('list_id', ['all'])[0] or 'all').strip().lower()
@@ -2466,10 +2482,10 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
                 # Collapse consecutive-day Vriddhi / multi-day occurrences of the same (list_id, name)
                 vriddhi_msg = (
                     "ವೃದ್ಧಿ ತಿಥಿ — ಎರಡು ದಿನ ವ್ಯಾಪಿಸಿದೆ. *ಅಂತಿಮ ದಿನಾಂಕಕ್ಕೆ ಪುರೋಹಿತರನ್ನು ಸಂಪರ್ಕಿಸಿ."
-                    if lang == "kannada"
+                    if lang == "kn"
                     else (
-                        "वृद्धि तिथि — दो दिन व्याप्त। *अंतिम तिथि हेतु पुरोहित से परामर्श करें।"
-                        if lang == "devanagari"
+                        "वृद्धितिथिः — दिनद्वये व्याप्ता। *अन्तिमतिथये पुरोहितं पृच्छतु।"
+                        if lang == "sa"
                         else "Vriddhi tithi — prevails two days. *Consult Purohit for final date."
                     )
                 )
@@ -2811,7 +2827,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
     def handle_ashtakoota(self, query):
         try:
             ayanamsa = query.get('ayanamsa', ['raman'])[0]
-            lang = query.get('lang', ['en'])[0]
+            lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
             bride = self.person_from_query(query, "bride")
             groom = self.person_from_query(query, "groom")
             if not bride or not groom:
@@ -2866,7 +2882,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             ("calendar_system", "shaka | vikram | kartak | saura"),
             ("month_system", "amavasyanta | purnimanta"),
             ("festival_rule", "vaishnava | smarta"),
-            ("lang", "en | iast | devanagari"),
+            ("lang", "en | iast | sa | kn"),
             ("format", "json | csv"),
         ]
         kundali_params = [
@@ -2878,7 +2894,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             ("alt", "Birth altitude in metres"),
             ("tz", "UTC offset in hours"),
             ("ayanamsa", "lahiri | raman | krishnamurti | true_citra | fagan_bradley | deluce | sayana"),
-            ("lang", "en | iast | devanagari"),
+            ("lang", "en | iast | sa | kn"),
         ]
         ashtakoota_params = [
             ("bride_year", "Bride birth year (flat params; or pass bride/groom objects in JSON body)"),
@@ -2900,7 +2916,7 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             ("groom_moon_nakshatra", "Groom moon nakshatra (0-26)"),
             ("groom_moon_pada", "Groom moon pada (1-4)"),
             ("ayanamsa", "lahiri | raman | krishnamurti | true_citra | fagan_bradley | deluce"),
-            ("lang", "en | iast | devanagari"),
+            ("lang", "en | iast | sa | kn"),
         ]
 
         def build_op(summary, params, desc=""):
@@ -2932,9 +2948,9 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             ("/muhurta", "Day/night muhurtas with status", common_params, "15 day and 15 night muhurtas classified as Abhijit/Auspicious/Neutral/Inauspicious (Rahu, Yama, Gulika overlap).", True),
             ("/agnikarya", "Yagna/Homa/Agnikarya Muhurta Selector (Tarabala, Chandrabala, Agnivasa)", common_params + [("janma_rashi", "Janma Rashi index 0-11 (Mesha=0..Meena=11)"), ("janma_nakshatra", "Janma Nakshatra index 0-26 (Ashwini=0..Revati=26)"), ("days", "Days to scan (1-60, default 15)"), ("include_tables", "true to include Tarabala Chakra and 30x7 Agnivasa lookup table")], "Evaluates days using Tarabala Chakra, Chandrabala, and Agnivasa to select suitable muhurtas for Yagnas, Homas, and Agnikaryas.", True),
             ("/api/v1/agnikarya", "Yagna/Homa/Agnikarya Muhurta Selector (versioned alias)", common_params + [("janma_rashi", "Janma Rashi index 0-11"), ("janma_nakshatra", "Janma Nakshatra index 0-26"), ("days", "Days to scan (1-60)")], "Versioned alias of /agnikarya.", True),
-            ("/tarabala", "Tarabala Chakra (9 Taras x 3 Paryayas)", [("janma_nakshatra", "Janma Nakshatra index 0-26"), ("transit_nakshatra", "Optional transit Nakshatra index 0-26"), ("lang", "en | iast | devanagari")], "Full 9x3 Tarabala Chakra lookup table for a Janma Nakshatra and optional transit evaluation.", False),
-            ("/agnivasa", "Agnivasa calculator and 30x7 lookup table", [("tithi_idx", "Optional tithi index 0-29"), ("vaara_idx", "Optional weekday index 0-6 (Sun=0)"), ("date", "Optional DD-MM-YYYY"), ("lang", "en | iast | devanagari")], "Classical (Tithi + Vaara + 1) mod 4 Agnivasa formula and complete 30x7 lookup table.", False),
-            ("/festivals", "Annual Festival & Vrata directory", [("year", "Gregorian year"), ("q", "Search query"), ("type", "Filter by festival type"), ("lat", "Latitude"), ("lon", "Longitude"), ("tz", "UTC offset"), ("lang", "en | iast | devanagari")], "Searchable and filterable annual directory of festivals and vratas with exact Gregorian dates.", False),
+            ("/tarabala", "Tarabala Chakra (9 Taras x 3 Paryayas)", [("janma_nakshatra", "Janma Nakshatra index 0-26"), ("transit_nakshatra", "Optional transit Nakshatra index 0-26"), ("lang", "en | iast | sa | kn")], "Full 9x3 Tarabala Chakra lookup table for a Janma Nakshatra and optional transit evaluation.", False),
+            ("/agnivasa", "Agnivasa calculator and 30x7 lookup table", [("tithi_idx", "Optional tithi index 0-29"), ("vaara_idx", "Optional weekday index 0-6 (Sun=0)"), ("date", "Optional DD-MM-YYYY"), ("lang", "en | iast | sa | kn")], "Classical (Tithi + Vaara + 1) mod 4 Agnivasa formula and complete 30x7 lookup table.", False),
+            ("/festivals", "Annual Festival & Vrata directory", [("year", "Gregorian year"), ("q", "Search query"), ("type", "Filter by festival type"), ("lat", "Latitude"), ("lon", "Longitude"), ("tz", "UTC offset"), ("lang", "en | iast | sa | kn")], "Searchable and filterable annual directory of festivals and vratas with exact Gregorian dates.", False),
             ("/ashtakoota", "Ashtakoota (Guna Milan) compatibility", ashtakoota_params, "Eight-fold compatibility of bride and groom from their Moon rashi/nakshatra/pada or birth data, with Nadi and Bhakoot dosha cancellations.", True),
             ("/analysis", "Offline rule-based chart analysis", kundali_params, "Kundali plus heuristic analysis: lagna-lord strength, dignity, combustion/retrograde, Mangal Dosha, Navamsa checks. Runs fully offline.", True),
             ("/gochara", "Planetary transits against a natal chart (Gochara)", kundali_params + [("transit_date", "DD-MM-YYYY moment to evaluate (defaults to natal date)"), ("transit_hour", "Hour for the transit moment"), ("transit_minute", "Minute for the transit moment")], "Transit positions of all nine grahas with house/aspect mapping from the natal lagna, special transit yogas (Sade Sati, Ashtama Shani, Guru Gochara), upcoming sign changes and tight conjunctions with natal planets.", True),

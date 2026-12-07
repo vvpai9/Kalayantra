@@ -17,6 +17,7 @@ import re
 
 import KalaChakra
 import KalaKosha
+import KalaI18n
 
 
 _CUSTOM_TERM_KN = {
@@ -184,12 +185,12 @@ def _latin_word_to_kannada(word: str) -> str:
 
 
 def _localize_custom_obs_name(name: str, lang: str) -> str:
-    """Localize custom observance name for en (Mashel->Marcel) and kannada."""
+    """Localize custom observance name for en (Mashel->Marcel) and kn."""
     if not name:
         return name
     if lang == "en":
         return re.sub(r"\bMashel\b", "Marcel", name)
-    if lang == "kannada":
+    if lang == "kn":
         # If already contains Kannada characters, return as-is
         if any("\u0c80" <= ch <= "\u0cff" for ch in name):
             return name
@@ -226,8 +227,9 @@ def classify_common_list_id(festival_type: str) -> str:
 
 def resolve_festival_details(key: str, metadata_key: str, lang: str, list_id: str = "common") -> dict:
     """Build a festival dict from KalaKosha.FESTIVAL_METADATA."""
+    lang = KalaI18n.normalize_lang(lang)
     meta = KalaKosha.FESTIVAL_METADATA.get(metadata_key, {})
-    name = meta.get(lang, meta.get("en", metadata_key))
+    name = KalaI18n.pick(meta, lang, f"FESTIVAL_METADATA.{metadata_key}") if meta else metadata_key
     fest_type = meta.get("type", "Vrata")
     if not list_id or list_id == "common":
         list_id = classify_common_list_id(fest_type)
@@ -241,7 +243,7 @@ def resolve_festival_details(key: str, metadata_key: str, lang: str, list_id: st
         "rule": meta.get("rule", "Tithi prevailing at Sunrise"),
         "notify": meta.get("notify", "normal"),
         "list_id": list_id,
-        "list_name": list_meta.get(lang, list_meta.get("en", list_id)),
+        "list_name": KalaI18n.pick(list_meta, lang, f"FESTIVAL_LIST_META.{list_id}"),
     }
 
 
@@ -266,6 +268,7 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
                                   custom_observances=None,
                                   festival_rule: str = "vaishnava",
                                   lang: str = "en") -> list:
+    lang = KalaI18n.normalize_lang(lang)
     festivals = []
 
     sunrise_jd = astro_data["sunrise_jd"]
@@ -588,9 +591,9 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
         ekadashi_key = (masa_key, not shukla_ekadashi)
         ekadashi_meta = KalaKosha.EKADASHI_NAMES.get(
             ekadashi_key,
-            {"en": "Ekadashi", "iast": "Ekādaśī", "devanagari": "एकादशी", "kannada": "ಏಕಾದಶಿ"},
+            {"en": "Ekadashi", "iast": "Ekādaśī", "sa": "एकादशी", "kn": "ಏಕಾದಶಿ"},
         )
-        ekadashi_name = ekadashi_meta.get(lang, ekadashi_meta.get("en", "Ekadashi"))
+        ekadashi_name = KalaI18n.pick(ekadashi_meta, lang, "EKADASHI_NAMES")
 
         if festival_rule == "smarta":
             festivals.append({
@@ -648,9 +651,9 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
             ekadashi_key = (masa_key, not shukla_dwadashi)
             ekadashi_meta = KalaKosha.EKADASHI_NAMES.get(
                 ekadashi_key,
-                {"en": "Ekadashi", "iast": "Ekādaśī", "devanagari": "एकादशी", "kannada": "ಏಕಾದಶಿ"},
+                {"en": "Ekadashi", "iast": "Ekādaśī", "sa": "एकादशी", "kn": "ಏಕಾದಶಿ"},
             )
-            ekadashi_name = ekadashi_meta.get(lang, ekadashi_meta.get("en", "Ekadashi"))
+            ekadashi_name = KalaI18n.pick(ekadashi_meta, lang, "EKADASHI_NAMES")
             festivals.append({
                 "name": f"{ekadashi_name} (Vaishnava)",
                 "type": "Ekadashi",
@@ -820,8 +823,10 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
                     calc_year = int(astro_data["date"].split("-")[2])
                     anniversary = calc_year - int(g_year)
                     if anniversary > 0:
-                        if lang == "devanagari":
-                            ordinal = f"{anniversary}वीं"
+                        if lang == "sa":
+                            ordinal = f"{anniversary}-तमः"
+                        elif lang == "kn":
+                            ordinal = f"{anniversary}ನೇ"
                         else:
                             if 11 <= (anniversary % 100) <= 13:
                                 suffix = "th"
@@ -835,44 +840,46 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
                         if has_special:
                             anniversary_display = f"{ordinal} {obs.get('name', '')}"
                         else:
-                            ann_word = "वर्षगांठ" if lang == "devanagari" else (
-                                "Varṣagāṇṭha" if lang == "iast" else "Anniversary")
+                            ann_word = "वार्षिकम्" if lang == "sa" else (
+                                "ವಾರ್ಷಿಕೋತ್ಸವ" if lang == "kn" else (
+                                    "Varṣagāṇṭhaḥ" if lang == "iast" else "Anniversary"))
                             anniversary_display = f"{ordinal} {ann_word}"
 
                 obs_list_id = (obs.get("list_id") or "custom").strip().lower()
-                list_meta = KalaKosha.FESTIVAL_LIST_META.get(obs_list_id, {
-                    "id": obs_list_id,
-                    "en": obs.get("list_name") or obs_list_id.replace("_", " ").title(),
-                    "color": "#e91e63",
-                })
-                list_label = obs.get(f"list_name_{lang}") or list_meta.get(lang, list_meta.get("en", obs_list_id))
-                list_color = obs.get("color") or list_meta.get("color", "#e91e63")
-                notes = obs.get(f"notes_{lang}") or obs.get("notes") or ""
+                list_meta = KalaKosha.FESTIVAL_LIST_META.get(obs_list_id)
+                legacy_k = {"sa": "devanagari", "kn": "kannada"}.get(lang, lang)
+                if list_meta:
+                    list_label = obs.get(f"list_name_{lang}") or obs.get(f"list_name_{legacy_k}") or KalaI18n.pick(list_meta, lang, f"FESTIVAL_LIST_META.{obs_list_id}")
+                else:
+                    list_label = obs.get(f"list_name_{lang}") or obs.get(f"list_name_{legacy_k}") or obs.get("list_name") or obs_list_id.replace("_", " ").title()
+                list_color = obs.get("color") or (list_meta.get("color", "#e91e63") if list_meta else "#e91e63")
+                notes = obs.get(f"notes_{lang}") or obs.get(f"notes_{legacy_k}") or obs.get("notes") or ""
                 if shraddha_shift_note:
-                    if lang == "kannada":
+                    if lang == "kn":
                         if "Sankranti fell on Monday" in shraddha_shift_note:
                             shraddha_shift_note = "ಸಂಕ್ರಾಂತಿ ಸೋಮವಾರ ಬಂದಿರುವುದರಿಂದ ಮಂಗಳವಾರಕ್ಕೆ ಮುಂದೂಡಲಾಗಿದೆ."
                         elif "fell on Monday" in shraddha_shift_note:
                             shraddha_shift_note = f"{fd:02d}-{fm:02d} ಸೋಮವಾರ ಬಂದಿರುವುದರಿಂದ ಮಂಗಳವಾರಕ್ಕೆ ({greg_day:02d}-{greg_month:02d}) ಮುಂದೂಡಲಾಗಿದೆ."
                         else:
                             shraddha_shift_note = "ಮರುದಿನ ತಿಥಿ 18 ಘಳಿಗೆಗಿಂತ ಕಡಿಮೆ ಇರುವುದರಿಂದ ಹಿಂದಿನ ದಿನ ಆಚರಿಸಬೇಕು; ಅಂತಿಮ ದಿನಾಂಕಕ್ಕೆ ಪುರೋಹಿತರನ್ನು ಸಂಪರ್ಕಿಸಿ."
-                    elif lang == "devanagari":
+                    elif lang == "sa":
                         if "Sankranti fell on Monday" in shraddha_shift_note:
-                            shraddha_shift_note = "संक्रान्ति सोमवार को होने से मंगलवार को स्थानान्तरित।"
+                            shraddha_shift_note = "सङ्क्रान्तिः सोमवासरे पतित्वात् मङ्गलवासरे स्थानान्तरिता।"
                         elif "fell on Monday" in shraddha_shift_note:
-                            shraddha_shift_note = f"{fd:02d}-{fm:02d} सोमवार को होने से मंगलवार ({greg_day:02d}-{greg_month:02d}) को स्थानान्तरित।"
+                            shraddha_shift_note = f"{fd:02d}-{fm:02d} सोमवासरे पतित्वात् मङ्गलवासरे ({greg_day:02d}-{greg_month:02d}) स्थानान्तरितम्।"
                         else:
-                            shraddha_shift_note = "अगले दिन तिथि 18 घटी से कम होने से पूर्व दिन स्थानान्तरित; अंतिम तिथि हेतु पुरोहित से परामर्श करें।"
+                            shraddha_shift_note = "अग्रिमे दिने तिथिः १८ घटीभ्यः न्यूना अतः पूर्वस्मिन् दिने स्थानान्तरिता; अन्तिमतिथये पुरोहितं पृच्छतु।"
                     desc = f"{shraddha_shift_note} ({notes})" if notes else shraddha_shift_note
                 else:
                     desc = notes if notes else f"{list_label}: Recurring lunar observance ({obs_system.capitalize()} system)."
 
-                tithi_label_val = obs.get(f"tithi_label_{lang}") or obs.get("tithi_label") or ""
+                tithi_label_val = obs.get(f"tithi_label_{lang}") or obs.get(f"tithi_label_{legacy_k}") or obs.get("tithi_label") or ""
                 if match_type == "adhika_masa" and not tithi_label_val:
-                    masa_suffix = "ಮಾಸ" if lang == "kannada" else ("मास" if lang == "devanagari" else "Masa")
+                    masa_suffix = "ಮಾಸ" if lang == "kn" else ("मासः" if lang == "sa" else ("Māsaḥ" if lang == "iast" else "Masa"))
                     tithi_label_val = f"{astro_data.get('masa', '')} {masa_suffix}".strip()
+                obs_name = obs.get(f"name_{lang}") or obs.get(f"name_{legacy_k}") or _localize_custom_obs_name(obs.get("name", "My Tithi"), lang)
                 festivals.append({
-                    "name": obs.get(f"name_{lang}") or _localize_custom_obs_name(obs.get("name", "My Tithi"), lang),
+                    "name": obs_name,
                     "type": list_label,
                     "color": list_color,
                     "priority": 7 if obs_list_id == else 6,
@@ -894,7 +901,7 @@ def _calculate_festivals_internal(astro_data: dict, tz: float,
             f["list_id"] = lid
         lm = KalaKosha.FESTIVAL_LIST_META.get(lid, KalaKosha.FESTIVAL_LIST_META["common_festivals"])
         if "list_name" not in f or f.get("list_name") == KalaKosha.FESTIVAL_LIST_META["common"].get(lang):
-            f["list_name"] = lm.get(lang, lm.get("en", lid))
+            f["list_name"] = KalaI18n.pick(lm, lang, f"FESTIVAL_LIST_META.{lid}")
 
     festivals.sort(key=lambda x: x["priority"], reverse=True)
     return festivals
@@ -904,6 +911,7 @@ def calculate_festivals(astro_data: dict, tz: float,
                         custom_observances=None,
                         festival_rule: str = "vaishnava",
                         lang: str = "en") -> list:
+    lang = KalaI18n.normalize_lang(lang)
     """Top-level festival list for a panchanga record.
 
     When the day contains a kshaya (skipped) tithi, the solver runs a
@@ -933,10 +941,10 @@ def calculate_festivals(astro_data: dict, tz: float,
         existing_names = {f["name"] for f in festivals}
         kshaya_msg = (
             "ಕ್ಷಯ ತಿಥಿ — ಸೂರ್ಯೋದಯಕ್ಕೆ ಇಲ್ಲ. *ಅಂತಿಮ ದಿನಾಂಕಕ್ಕೆ ಪುರೋಹಿತರನ್ನು ಸಂಪರ್ಕಿಸಿ."
-            if lang == "kannada"
+            if lang == "kn"
             else (
-                "क्षय तिथि — सूर्योदय पर लुप्त। *अंतिम तिथि हेतु पुरोहित से परामर्श करें।"
-                if lang == "devanagari"
+                "क्षयतिथिः — सूर्योदये लुप्ता। *अन्तिमतिथये पुरोहितं पृच्छतु।"
+                if lang == "sa"
                 else "Kshaya tithi — omitted at sunrise. *Consult Purohit for final date."
             )
         )
@@ -957,7 +965,7 @@ def calculate_festivals(astro_data: dict, tz: float,
             f["list_id"] = lid
         lm = KalaKosha.FESTIVAL_LIST_META.get(lid, KalaKosha.FESTIVAL_LIST_META["common_festivals"])
         if "list_name" not in f or f.get("list_name") == KalaKosha.FESTIVAL_LIST_META["common"].get(lang):
-            f["list_name"] = lm.get(lang, lm.get("en", lid))
+            f["list_name"] = KalaI18n.pick(lm, lang, f"FESTIVAL_LIST_META.{lid}")
 
     festivals.sort(key=lambda x: x["priority"], reverse=True)
     return festivals

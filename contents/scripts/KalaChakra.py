@@ -35,6 +35,7 @@ import swisseph as swe
 
 import KalaKosha
 import KalaVartika
+import KalaI18n
 
 _YEAR_DAYS = 365.2425
 
@@ -538,7 +539,11 @@ def calculate_panchanga(year: int, month: int, day: int, tz: float,
         shaka_year_val = year_calc - 78 if sun_rashi < 9 else year_calc - 79
         vikram_year_val = year_calc + 57 if sun_rashi < 9 else year_calc + 56
         era_year = shaka_year_val
-        era_name = "Solar Shaka" if lang == "en" else "सौर शक"
+        era_name = KalaI18n.pick(
+            {"en": "Solar Shaka", "iast": "Saura Śakaḥ", "sa": "सौरशकः", "kn": "ಸೌರ ಶಕ"},
+            lang,
+            "era_name.saura",
+        )
     else:
         shaka_year_val = KalaVartika.shaka_year(year_calc, is_after_chaitra_prat)
         if calendar_system == "kartak":
@@ -1164,7 +1169,7 @@ def _jd_to_unix(jd: float) -> float:
 _COMBUSTION_ORBS = {1: 12.0, 2: 17.0, 3: 14.0, 4: 11.0, 5: 10.0, 6: 15.0}
 _VARGA_DIVISIONS = [2, 3, 4, 7, 8, 9, 10, 11, 12, 16, 20, 24, 27, 30, 40, 45, 60]
 
-_ADHIKA_PREFIX = {"en": "Adhika", "iast": "Adhika", "devanagari": "अधिक", "kannada": "ಅಧಿಕ"}
+_ADHIKA_PREFIX = {"en": "Adhika", "iast": "Adhika", "sa": "अधिक", "kn": "ಅಧಿಕ"}
 
 _DIGNITY_LABELS = {
     "en": {"exalted": "Exalted", "debilitated": "Debilitated",
@@ -1174,19 +1179,19 @@ _DIGNITY_LABELS = {
     "iast": {"exalted": "Uccatā", "debilitated": "Nīcatā",
              "moolatrikona": "Mūlatrikoṇa", "own": "Svārāśi",
              "friend": "Mitra", "neutral": "Sāmānya", "enemy": "Śatru"},
-    "devanagari": {"exalted": "उच्चता", "debilitated": "नीचता",
-                   "moolatrikona": "मूलत्रिकोण", "own": "स्वराशि",
-                   "friend": "मित्र", "neutral": "सामान्य", "enemy": "शत्रु"},
-    "kannada": {"exalted": "ಉಚ್ಚ", "debilitated": "ನೀಚ",
-                "moolatrikona": "ಮೂಲತ್ರಿಕೋಣ", "own": "ಸ್ವರಾಶಿ",
-                "friend": "ಮಿತ್ರ", "neutral": "ಸಾಮಾನ್ಯ", "enemy": "ಶತ್ರು"},
+    "sa": {"exalted": "उच्चता", "debilitated": "नीचता",
+           "moolatrikona": "मूलत्रिकोणम्", "own": "स्वराशिः",
+           "friend": "मित्रम्", "neutral": "समः", "enemy": "शत्रुः"},
+    "kn": {"exalted": "ಉಚ್ಚ", "debilitated": "ನೀಚ",
+           "moolatrikona": "ಮೂಲತ್ರಿಕೋಣ", "own": "ಸ್ವರಾಶಿ",
+           "friend": "ಮಿತ್ರ", "neutral": "ಸಾಮಾನ್ಯ", "enemy": "ಶತ್ರು"},
 }
 
 _CHART_TYPE_L10N = {
     "en": {"nirayana": "Nirayana (Sidereal)", "sayana": "Sayana (Tropical)"},
-    "iast": {"nirayana": "Nirayāṇa (Jyotiṣa)", "sayana": "Sayana (Tropical)"},
-    "devanagari": {"nirayana": "निरयण (ज्योतिष)", "sayana": "सायन (ट्रपिकल)"},
-    "kannada": {"nirayana": "ನಿರಯಣ (ಜ್ಯೋತಿಷ)", "sayana": "ಸಾಯನ (ಟ್ರಾಪಿಕಲ್)"},
+    "iast": {"nirayana": "Nirayaṇa (Sidereal)", "sayana": "Sāyana (Tropical)"},
+    "sa": {"nirayana": "निरयणम् (ज्योतिषम्)", "sayana": "सायनम्"},
+    "kn": {"nirayana": "ನಿರಯಣ (ಜ್ಯೋತಿಷ)", "sayana": "ಸಾಯನ (ಟ್ರಾಪಿಕಲ್)"},
 }
 
 
@@ -1333,11 +1338,12 @@ def calculate_special_lagnas(asc_sidereal: float, moon_lon: float,
         "lord": lord12_name,
         "lord_rashi": lord12_rashi,
         "lord_rashi_name": KalaKosha.RASIS[lang][lord12_rashi],
-        "note": ("Mainstream Jaimini formula (12th-sign Aruḍha). Phala Dīpikā "
-                 "adds: when the 12th lord is in the 3rd or the 9th the "
-                 "Upapada falls in the 3rd." if lang == "en" else
-                 "मुख्य जैमिनी सूत्र (द्वादश भावारूढ़)। फलदीपिका के अनुसार यदि "
-                 "द्वादशेश तृतीय या नवम में हो तो उपपद तृतीय में होता है।"),
+        "note": KalaI18n.pick({
+            "en": "Mainstream Jaimini formula (12th-sign Arudha). Phala Dipika adds: when the 12th lord is in the 3rd or the 9th the Upapada falls in the 3rd.",
+            "iast": "Mukhya Jaimini-sūtra (dvādaśa-bhāvārūḍhaḥ). Phaladīpikānusāram: dvādaśeśe tṛtīye navame vā sthite upapadaṁ tṛtīye bhavati.",
+            "sa": "मुख्यं जैमिनिसूत्रम् (द्वादशभावारूढः)। फलदीपिकानुसारं यदि द्वादशेशः तृतीये नवमे वा तिष्ठति तर्हि उपपदं तृतीये भवति।",
+            "kn": "ಮುಖ್ಯ ಜೈಮಿನಿ ಸೂತ್ರ (ದ್ವಾದಶ ಭಾವಾರೂಢ). ಫಲದೀಪಿಕೆಯ ಪ್ರಕಾರ ದ್ವಾದಶಾಧಿಪತಿ 3ನೇ ಅಥವಾ 9ನೇ ಭಾವದಲ್ಲಿದ್ದರೆ ಉಪಪದವು 3ನೇ ಭಾವದಲ್ಲಿ ಬರುತ್ತದೆ.",
+        }, lang, "upapada.note"),
     }
     if ul_note_idx is not None:
         upapada["adjusted_to"] = ul_note_idx
@@ -1350,10 +1356,12 @@ def calculate_special_lagnas(asc_sidereal: float, moon_lon: float,
         "rashi_name": KalaKosha.RASIS[lang][shree_rashi],
         "longitude": round(shree_lon, 4),
         "degree_in_sign": round(shree_lon - shree_rashi * 30.0, 4),
-        "note": ("Mainstream (Narasimha Rao): Lagna longitude + the nakṣatra "
-                 "portion traversed by the Moon." if lang == "en" else
-                 "मुख्यधारा (नरसिंह राव) विधि: लग्न देशांश + चन्द्र द्वारा तय "
-                 "नक्षत्रांश।"),
+        "note": KalaI18n.pick({
+            "en": "Mainstream (Narasimha Rao): Lagna longitude + the nakshatra portion traversed by the Moon.",
+            "iast": "Mukhya-vidhiḥ (Narasiṁha Rāva): lagna-sphuṭaḥ + candreṇa bhukta-nakṣatrāṁśaḥ.",
+            "sa": "मुख्यविधिः (नरसिंहराव): लग्नस्फुटः + चन्द्रेण भुक्तनक्षत्रांशः।",
+            "kn": "ಮುಖ್ಯ ವಿಧಾನ (ನರಸಿಂಹ ರಾವ್): ಲಗ್ನ ಸ್ಪುಟ + ಚಂದ್ರನು ಕ್ರಮಿಸಿದ ನಕ್ಷತ್ರಾಂಶ.",
+        }, lang, "shree_lagna.note"),
     }
 
     # ---- Indu Lagna ---------------------------------------------------
@@ -1372,11 +1380,12 @@ def calculate_special_lagnas(asc_sidereal: float, moon_lon: float,
         "moon_ninth_kala": _INDU_KALA[ninth_moon_lord],
         "kala_sum": kala_sum,
         "remainder": count,
-        "note": ("Kala method: sum the kala of the 9th lords from Lagna and "
-                 "Moon, count the remainder inclusively from the Moon sign. "
-                 "Rahu/Ketu take no kala." if lang == "en" else
-                 "कला विधि: लग्न एवं चन्द्र से नवमेशों की कला जोड़कर शेष को "
-                 "चन्द्र राशि से समावेशी गिनते हैं। राहु-केतु की कला नहीं होती।"),
+        "note": KalaI18n.pick({
+            "en": "Kala method: sum the kala of the 9th lords from Lagna and Moon, count the remainder inclusively from the Moon sign. Rahu/Ketu take no kala.",
+            "iast": "Kalā-vidhiḥ: lagna-candrābhyāṁ navameśayoḥ kalā-yogaḥ, śeṣaṁ candra-rāśeḥ prabhṛti gaṇayet. Rāhu-ketvoḥ kalā nāsti.",
+            "sa": "कलाविधिः: लग्नचन्द्राभ्यां नवमेशयोः कलायोगः, शेषं चन्द्रराशेः प्रभृति गणयेत्। राहुकेत्वोः कला नास्ति।",
+            "kn": "ಕಲಾ ವಿಧಾನ: ಲಗ್ನ ಮತ್ತು ಚಂದ್ರನಿಂದ ನವಮಾಧಿಪತಿಗಳ ಕಲೆಗಳನ್ನು ಕೂಡಿಸಿ, ಶೇಷವನ್ನು ಚಂದ್ರ ರಾಶಿಯಿಂದ ಎಣಿಸಲಾಗುತ್ತದೆ. ರಾಹು-ಕೇತುಗಳಿಗೆ ಕಲೆ ಇರುವುದಿಲ್ಲ.",
+        }, lang, "indu_lagna.note"),
     }
 
     return {"upapada": upapada, "shree": shree, "indu": indu}
@@ -1720,10 +1729,13 @@ def calculate_shadbala(jd_ut: float, lat: float, lon: float, alt: float,
                "(Sun & Moon 60); nodes have no classical Shadbala.")
     note_iast = ("PVN Rao / PyJHora tables. Cheṣṭā from apparent speed "
                  "(Sūrya & Candra 60); Rāhu/Keṭu have no classical Shadbala.")
-    note_dev = ("पीवीएन राव / PyJHora तालिकाएँ। चेष्टा गति से; राहु-केतु को "
-                "शास्त्रीय षड्बल प्राप्त नहीं।")
-    note = {"en": note_en, "iast": note_iast,
-            "devanagari": note_dev}.get(lang, note_en)
+    note_sa = ("पीवीएन् राव / PyJHora सारण्यः। चेष्टाबलं गत्या (सूर्यचन्द्रयोः ६०); "
+               "राहुकेत्वोः शास्त्रीयं षड्बलं नास्ति।")
+    note_kn = ("PVN ರಾವ್ / PyJHora ಕೋಷ್ಟಕಗಳು. ಚೇಷ್ಟಾಬಲವು ಗತಿಯಿಂದ "
+               "(ಸೂರ್ಯ-ಚಂದ್ರರಿಗೆ 60); ರಾಹು-ಕೇತುಗಳಿಗೆ ಶಾಸ್ತ್ರೀಯ ಷಡ್ಬಲವಿಲ್ಲ.")
+    note = KalaI18n.pick({
+        "en": note_en, "iast": note_iast, "sa": note_sa, "kn": note_kn,
+    }, lang, "shadbala.note")
     for n in (names[7], names[8]):
         planets_out[n] = {
             "name": n, "sthana": {"total": 0.0}, "dig": 0.0,
@@ -2201,9 +2213,12 @@ def calculate_karakas(planets: dict, lang: str = "en") -> dict:
     return {
         "seven": rank(False, _KARAKA_SEVEN),
         "eight": rank(True, _KARAKA_EIGHT),
-        "note": ("Ranked by degree within the sign — highest = Atmakaraka, "
-                 "lowest = Darakaraka. The eight-karaka scheme counts Rahu "
-                 "backward (30° − degree); Ketu is excluded."),
+        "note": KalaI18n.pick({
+            "en": "Ranked by degree within the sign — highest = Atmakaraka, lowest = Darakaraka. The eight-karaka scheme counts Rahu backward (30° − degree); Ketu is excluded.",
+            "iast": "Rāśyantaragata-aṁśānusāreṇa kramaḥ — adhikaḥ Ātmakārakaḥ, nyūnaḥ Dārakārakaḥ. Aṣṭa-kāraka-vidhau Rāhoḥ vilomāṁśaḥ (30° − aṁśaḥ) gaṇyate; Ketuḥ tyajyate.",
+            "sa": "राश्यन्तर्गत-अंशानुसारेण क्रमः — अधिकः आत्मकारकः, न्यूनः दारकारकः। अष्टकारकविधौ राहोः विलोमांशः (३०° − अंशः) गण्यते; केतुः त्यज्यते।",
+            "kn": "ರಾಶಿಯಲ್ಲಿರುವ ಅಂಶಗಳ ಆಧಾರದ ಮೇಲೆ ಶ್ರೇಣಿ — ಗರಿಷ್ಠ ಅಂಶ ಆತ್ಮಕಾರಕ, ಕನಿಷ್ಠ ಅಂಶ ದಾರಕಾರಕ. ಅಷ್ಟ-ಕಾರಕ ಪದ್ಧತಿಯಲ್ಲಿ ರಾಹುವನ್ನು ಹಿಮ್ಮುಖವಾಗಿ (30° − ಅಂಶ) ಎಣಿಸಲಾಗುತ್ತದೆ; ಕೇತುವನ್ನು ಪರಿಗಣಿಸಲಾಗುವುದಿಲ್ಲ.",
+        }, lang, "karakas.note"),
     }
 
 
@@ -2419,6 +2434,7 @@ def calculate_ashtakoota(bride: dict, groom: dict,
 
 def generate_analysis(kundali: dict, lang: str = "en") -> dict:
     """Offline rule-based chart analysis (no external services)."""
+    lang = KalaI18n.normalize_lang(lang)
     highlights = []
     planets = kundali["planets"]
     lagna = kundali["lagna"]
@@ -2429,34 +2445,64 @@ def generate_analysis(kundali: dict, lang: str = "en") -> dict:
         if pdata["idx"] == lagna_lord_idx:
             house = pdata["house"]
             if house in (1, 4, 7, 10):
-                highlights.append(f"Lagna lord {pname} in {house}th house (strong)")
+                highlights.append(KalaI18n.pick({
+                    "en": f"Lagna lord {pname} in {house}th house (strong)",
+                    "iast": f"Lagneśaḥ {pname} {house}-bhāve (balavān)",
+                    "sa": f"लग्नेशः {pname} {house}-भावे (बलवान्)",
+                    "kn": f"ಲಗ್ನಾಧಿಪತಿ {pname} {house}ನೇ ಭಾವದಲ್ಲಿ (ಬಲಿಷ್ಠ)",
+                }, lang, "analysis.lagna_strong"))
             elif house in (6, 8, 12):
-                highlights.append(f"Lagna lord {pname} in {house}th house (challenging)")
+                highlights.append(KalaI18n.pick({
+                    "en": f"Lagna lord {pname} in {house}th house (challenging)",
+                    "iast": f"Lagneśaḥ {pname} {house}-bhāve (kaṣṭakaraḥ)",
+                    "sa": f"लग्नेशः {pname} {house}-भावे (कष्टकरः)",
+                    "kn": f"ಲಗ್ನಾಧಿಪತಿ {pname} {house}ನೇ ಭಾವದಲ್ಲಿ (ಪ್ರತಿಕೂಲ)",
+                }, lang, "analysis.lagna_weak"))
             break
 
     # Mangal Dosha check
-    mangal_house = planets.get("Mangala", {}).get("house")
+    mangal_house = next((p.get("house") for p in planets.values() if p.get("idx") == 2), None)
     if mangal_house in (1, 2, 4, 7, 8, 12):
-        highlights.append("Mangal Dosha present")
+        highlights.append(KalaI18n.pick({
+            "en": "Mangal Dosha present",
+            "iast": "Maṅgala-doṣaḥ vidyate",
+            "sa": "मङ्गलदोषः विद्यते",
+            "kn": "ಕುಜ ದೋಷ ಇದೆ",
+        }, lang, "analysis.mangal"))
 
     # Combust planets
     for pname, pdata in planets.items():
         if pdata["combust"]:
-            highlights.append(f"{pname} is combust (near Sun)")
+            highlights.append(KalaI18n.pick({
+                "en": f"{pname} is combust (near Sun)",
+                "iast": f"{pname} astangataḥ (Sūrya-samīpe)",
+                "sa": f"{pname} अस्तङ्गतः (सूर्यसमीपे)",
+                "kn": f"{pname} ಅಸ್ತಂಗತವಾಗಿದೆ (ಸೂರ್ಯನ ಸಮೀಪ)",
+            }, lang, "analysis.combust"))
 
     # Retrograde planets
     for pname, pdata in planets.items():
         if pdata["retrograde"]:
-            highlights.append(f"{pname} is retrograde (Vakri)")
+            highlights.append(KalaI18n.pick({
+                "en": f"{pname} is retrograde (Vakri)",
+                "iast": f"{pname} vakrī asti",
+                "sa": f"{pname} वक्री अस्ति",
+                "kn": f"{pname} ವಕ್ರಿಯಾಗಿದೆ",
+            }, lang, "analysis.retro"))
 
     # Navamsa Moon dignity
     if "D9" in kundali.get("vargas", {}):
         d9_planets = kundali["vargas"]["D9"].get("planets", {})
-        moon_d9 = d9_planets.get("Chandra", {})
+        moon_d9 = next((p for p in d9_planets.values() if p.get("idx") == 1), {})
         if "rashi" in moon_d9:
             d9_lord = KalaKosha.RASHI_LORD[moon_d9["rashi"]]
             d9_lord_name = KalaKosha.GRAHAS[lang][d9_lord]
-            highlights.append(f"Navamsa Moon lord: {d9_lord_name}")
+            highlights.append(KalaI18n.pick({
+                "en": f"Navamsa Moon lord: {d9_lord_name}",
+                "iast": f"Navāṁśa-candreśaḥ: {d9_lord_name}",
+                "sa": f"नवांशचन्द्रेशः: {d9_lord_name}",
+                "kn": f"ನವಾಂಶ ಚಂದ್ರಾಧಿಪತಿ: {d9_lord_name}",
+            }, lang, "analysis.d9_moon"))
 
     return {"kundali": kundali, "highlights": highlights}
 
@@ -2657,83 +2703,149 @@ def calculate_gochara(birth_data: dict, year: int, month: int, day: int,
                 moon_to_saturn = (transit_saturn_rashi - moon_rashi) % 12
                 # Sade Sati: Shani in 12th, 1st, or 2nd from natal Moon
                 if moon_to_saturn in (11, 0, 1):
-                    phase = {11: "Vidhya (12th)", 0: "Peeda (1st)", 1: "Adha (2nd)"}[moon_to_saturn]
+                    phase = KalaI18n.pick({
+                        "en": {11: "Vidhya (12th)", 0: "Peeda (1st)", 1: "Adha (2nd)"}[moon_to_saturn],
+                        "iast": {11: "12-bhāve (Ādyaḥ)", 0: "1-bhāve (Madhyaḥ)", 1: "2-bhāve (Antyaḥ)"}[moon_to_saturn],
+                        "sa": {11: "द्वादशभावे (आद्यः)", 0: "प्रथमभावे (मध्यः)", 1: "द्वितीयभावे (अन्त्यः)"}[moon_to_saturn],
+                        "kn": {11: "12ನೇ ಭಾವ (ಮೊದಲ ಹಂತ)", 0: "1ನೇ ಭಾವ (ಮಧ್ಯ ಹಂತ)", 1: "2ನೇ ಭಾವ (ಕೊನೆಯ ಹಂತ)"}[moon_to_saturn],
+                    }, lang, "gochara.sadesati_phase")
+                    t_rashi_s = KalaKosha.RASIS[lang][transit_saturn_rashi]
+                    m_rashi_s = KalaKosha.RASIS[lang][moon_rashi]
                     yogas.append({
-                        "name": "Sade Sati",
+                        "name": KalaI18n.pick({
+                            "en": "Sade Sati",
+                            "iast": "Sāḍhesātī (Śani-daśā)",
+                            "sa": "साढेसाती (शनिसञ्चारः)",
+                            "kn": "ಸಾಡೆಸಾತಿ (ಏಳರಾಟ ಶನಿ)",
+                        }, lang, "gochara.sadesati"),
                         "severity": "high",
-                        "description": f"Shani transiting {KalaKosha.RASIS[lang][transit_saturn_rashi]}, which is {phase} from natal Chandra ({KalaKosha.RASIS[lang][moon_rashi]}).",
+                        "description": KalaI18n.pick({
+                            "en": f"Shani transiting {t_rashi_s}, which is {phase} from natal Chandra ({m_rashi_s}).",
+                            "iast": f"Śaniḥ {t_rashi_s}-rāśau sañcarati — janma-candrāt ({m_rashi_s}) {phase}.",
+                            "sa": f"शनिः {t_rashi_s}-राशौ सञ्चरति — जन्मचन्द्रात् ({m_rashi_s}) {phase}।",
+                            "kn": f"ಶನಿಯು {t_rashi_s} ರಾಶಿಯಲ್ಲಿ ಸಂಚರಿಸುತ್ತಿದ್ದಾನೆ — ಜನ್ಮ ಚಂದ್ರನಿಂದ ({m_rashi_s}) {phase}.",
+                        }, lang, "gochara.sadesati_desc"),
                     })
                 elif moon_to_saturn == 7:
+                    t_rashi_s = KalaKosha.RASIS[lang][transit_saturn_rashi]
                     yogas.append({
-                        "name": "Ashtama Shani",
+                        "name": KalaI18n.pick({
+                            "en": "Ashtama Shani",
+                            "iast": "Aṣṭama-Śaniḥ",
+                            "sa": "अष्टमशनिः",
+                            "kn": "ಅಷ್ಟಮ ಶನಿ",
+                        }, lang, "gochara.ashtama"),
                         "severity": "medium",
-                        "description": f"Shani transiting {KalaKosha.RASIS[lang][transit_saturn_rashi]}, the 8th from natal Chandra.",
+                        "description": KalaI18n.pick({
+                            "en": f"Shani transiting {t_rashi_s}, the 8th from natal Chandra.",
+                            "iast": f"Śaniḥ janma-candrāt aṣṭame {t_rashi_s}-rāśau sañcarati.",
+                            "sa": f"शनिः जन्मचन्द्रात् अष्टमे {t_rashi_s}-राशौ सञ्चरति।",
+                            "kn": f"ಶನಿಯು ಜನ್ಮ ಚಂದ್ರನಿಂದ 8ನೇ ರಾಶಿಯಾದ {t_rashi_s} ದಲ್ಲಿ ಸಂಚರಿಸುತ್ತಿದ್ದಾನೆ.",
+                        }, lang, "gochara.ashtama_desc"),
                     })
                 elif moon_to_saturn == 3:
+                    t_rashi_s = KalaKosha.RASIS[lang][transit_saturn_rashi]
                     yogas.append({
-                        "name": "Ardhashtama / Kantaka Shani",
+                        "name": KalaI18n.pick({
+                            "en": "Ardhashtama / Kantaka Shani",
+                            "iast": "Ardhāṣṭama / Kaṇṭaka-Śaniḥ",
+                            "sa": "अर्धाष्टम / कण्टकशनिः",
+                            "kn": "ಅರ್ಧಾಷ್ಟಮ / ಕಂಟಕ ಶನಿ",
+                        }, lang, "gochara.ardhashtama"),
                         "severity": "medium",
-                        "description": f"Shani transiting the 4th from natal Chandra ({KalaKosha.RASIS[lang][transit_saturn_rashi]}) — Kantaka Shani (4th house).",
+                        "description": KalaI18n.pick({
+                            "en": f"Shani transiting the 4th from natal Chandra ({t_rashi_s}) — Kantaka Shani (4th house).",
+                            "iast": f"Śaniḥ janma-candrāt caturthe ({t_rashi_s}) sañcarati — Kaṇṭaka-Śaniḥ.",
+                            "sa": f"शनिः जन्मचन्द्रात् चतुर्थे ({t_rashi_s}) सञ्चरति — कण्टकशनिः।",
+                            "kn": f"ಶನಿಯು ಜನ್ಮ ಚಂದ್ರನಿಂದ 4ನೇ ಭಾವದಲ್ಲಿ ({t_rashi_s}) ಸಂಚರಿಸುತ್ತಿದ್ದಾನೆ — ಕಂಟಕ ಶನಿ.",
+                        }, lang, "gochara.ardhashtama_desc"),
                     })
                 elif moon_to_saturn == 9:
+                    t_rashi_s = KalaKosha.RASIS[lang][transit_saturn_rashi]
                     yogas.append({
-                        "name": "Dashama / Kantaka Shani",
+                        "name": KalaI18n.pick({
+                            "en": "Dashama / Kantaka Shani",
+                            "iast": "Daśama / Kaṇṭaka-Śaniḥ",
+                            "sa": "दशम / कण्टकशनिः",
+                            "kn": "ದಶಮ / ಕಂಟಕ ಶನಿ",
+                        }, lang, "gochara.dashama"),
                         "severity": "low",
-                        "description": f"Shani transiting the 10th from natal Chandra ({KalaKosha.RASIS[lang][transit_saturn_rashi]}) — Kantaka Shani (10th house).",
+                        "description": KalaI18n.pick({
+                            "en": f"Shani transiting the 10th from natal Chandra ({t_rashi_s}) — Kantaka Shani (10th house).",
+                            "iast": f"Śaniḥ janma-candrāt daśame ({t_rashi_s}) sañcarati — Kaṇṭaka-Śaniḥ.",
+                            "sa": f"शनिः जन्मचन्द्रात् दशमे ({t_rashi_s}) सञ्चरति — कण्टकशनिः।",
+                            "kn": f"ಶನಿಯು ಜನ್ಮ ಚಂದ್ರನಿಂದ 10ನೇ ಭಾವದಲ್ಲಿ ({t_rashi_s}) ಸಂಚರಿಸುತ್ತಿದ್ದಾನೆ — ಕಂಟಕ ಶನಿ.",
+                        }, lang, "gochara.dashama_desc"),
                     })
 
             if jupiter_rashi is not None:
-                # Guru Gochara is measured as the forward house count from the
-                # natal Guru sign (1 = a return to the natal sign) and from the
-                # natal Lagna (classical Guru-Gochara practice).
                 guru_from_natal = ((transit_jupiter_rashi - jupiter_rashi) % 12) + 1
                 guru_from_lagna = ((transit_jupiter_rashi - natal_lagna_rashi) % 12) + 1
                 transit_guru_sign = KalaKosha.RASIS[lang][transit_jupiter_rashi]
                 natal_guru_sign = KalaKosha.RASIS[lang][jupiter_rashi]
                 if guru_from_natal == 1:
-                    desc = (
-                        f"Guru ({transit_guru_sign}) has returned to its natal "
-                        f"sign ({natal_guru_sign}) — Sva-kshetra, a strongly "
-                        f"beneficial Guru Gochara. It transits the "
-                        f"{_ordinal(guru_from_lagna)} house from the natal Lagna."
-                    )
+                    desc = KalaI18n.pick({
+                        "en": f"Guru ({transit_guru_sign}) has returned to its natal sign ({natal_guru_sign}) — Sva-kshetra, a strongly beneficial Guru Gochara. It transits the {_ordinal(guru_from_lagna)} house from the natal Lagna.",
+                        "iast": f"Guruḥ ({transit_guru_sign}) sva-janma-rāśau ({natal_guru_sign}) pratyāgataḥ — śubhaḥ Guru-gocaraḥ. Janma-lagnāt {guru_from_lagna}-bhāve sañcarati.",
+                        "sa": f"गुरुः ({transit_guru_sign}) स्वजन्मराशौ ({natal_guru_sign}) प्रत्यागतः — शुभः गुरुगोचरः। जन्मलग्नात् {guru_from_lagna}-भावे सञ्चरति।",
+                        "kn": f"ಗುರುವು ({transit_guru_sign}) ತನ್ನ ಜನ್ಮ ರಾಶಿಗೆ ({natal_guru_sign}) ಮರಳಿದ್ದಾನೆ — ಶುಭ ಗುರು ಗೋಚಾರ. ಜನ್ಮ ಲಗ್ನದಿಂದ {guru_from_lagna}ನೇ ಭಾವದಲ್ಲಿದ್ದಾನೆ.",
+                    }, lang, "gochara.guru_return")
                 else:
-                    desc = (
-                        f"Guru ({transit_guru_sign}) transits the "
-                        f"{_ordinal(guru_from_natal)} house from its natal sign "
-                        f"({natal_guru_sign}) and the {_ordinal(guru_from_lagna)} "
-                        f"house from the natal Lagna."
-                    )
+                    desc = KalaI18n.pick({
+                        "en": f"Guru ({transit_guru_sign}) transits the {_ordinal(guru_from_natal)} house from its natal sign ({natal_guru_sign}) and the {_ordinal(guru_from_lagna)} house from the natal Lagna.",
+                        "iast": f"Guruḥ ({transit_guru_sign}) sva-janma-rāśeḥ ({natal_guru_sign}) {guru_from_natal}-bhāve, janma-lagnāt {guru_from_lagna}-bhāve ca sañcarati.",
+                        "sa": f"गुरुः ({transit_guru_sign}) स्वजन्मराशेः ({natal_guru_sign}) {guru_from_natal}-भावे, जन्मलग्नात् {guru_from_lagna}-भावे च सञ्चरति।",
+                        "kn": f"ಗುರುವು ({transit_guru_sign}) ಜನ್ಮ ಗುರುವಿನಿಂದ ({natal_guru_sign}) {guru_from_natal}ನೇ ಭಾವದಲ್ಲಿ ಹಾಗೂ ಜನ್ಮ ಲಗ್ನದಿಂದ {guru_from_lagna}ನೇ ಭಾವದಲ್ಲಿ ಸಂಚರಿಸುತ್ತಿದ್ದಾನೆ.",
+                    }, lang, "gochara.guru_desc")
                 yogas.append({
-                    "name": "Guru Gochara",
+                    "name": KalaI18n.pick({
+                        "en": "Guru Gochara",
+                        "iast": "Guru-gocaraḥ",
+                        "sa": "गुरुगोचरः",
+                        "kn": "ಗುರು ಗೋಚಾರ",
+                    }, lang, "gochara.guru"),
                     "severity": "medium",
                     "description": desc,
                 })
 
-            # Guru from natal lagna (general benefic transit)
             guru_house_from_lagna = ((get_rashi(t_jupiter_idx) - natal_lagna_rashi) % 12) + 1
             yogas.append({
-                "name": "Guru Transit",
+                "name": KalaI18n.pick({
+                    "en": "Guru Transit",
+                    "iast": "Guru-sañcāraḥ",
+                    "sa": "गुरुसञ्चारः",
+                    "kn": "ಗುರು ಸಂಚಾರ",
+                }, lang, "gochara.guru_transit"),
                 "severity": "low",
-                "description": f"Guru transits house {guru_house_from_lagna} from natal Lagna.",
+                "description": KalaI18n.pick({
+                    "en": f"Guru transits house {guru_house_from_lagna} from natal Lagna.",
+                    "iast": f"Guruḥ janma-lagnāt {guru_house_from_lagna}-bhāve sañcarati.",
+                    "sa": f"गुरुः जन्मलग्नात् {guru_house_from_lagna}-भावे सञ्चरति।",
+                    "kn": f"ಗುರುವು ಜನ್ಮ ಲಗ್ನದಿಂದ {guru_house_from_lagna}ನೇ ಭಾವದಲ್ಲಿ ಸಂಚರಿಸುತ್ತಿದ್ದಾನೆ.",
+                }, lang, "gochara.guru_transit_desc"),
             })
 
-        # Budha-Aditya Yoga: a Yuti (same-rashi conjunction, matching the
-        # natal conjunction doctrine) of Surya and Budha in the transit chart.
         sun_rashi = get_rashi(transit_lon[0])
         budha_rashi = get_rashi(transit_lon[3])
         budha_sun_sep = abs((transit_lon[3] - transit_lon[0]) % 360.0)
         if budha_sun_sep > 180.0:
             budha_sun_sep = 360.0 - budha_sun_sep
         if budha_rashi == sun_rashi:
+            s_rashi_s = KalaKosha.RASIS[lang][sun_rashi]
             yogas.append({
-                "name": "Budha-Aditya Yoga",
+                "name": KalaI18n.pick({
+                    "en": "Budha-Aditya Yoga",
+                    "iast": "Budhāditya-yogaḥ",
+                    "sa": "बुधादित्ययोगः",
+                    "kn": "ಬುಧಾದಿತ್ಯ ಯೋಗ",
+                }, lang, "gochara.budhaditya"),
                 "severity": "low",
-                "description": (
-                    f"Surya and Budha are in a Yuti in {KalaKosha.RASIS[lang][sun_rashi]} "
-                    f"(angular separation {budha_sun_sep:.1f}\u00B0) — a favourable yoga "
-                    "bestowing sharp intellect, eloquence and quick grasping power."
-                ),
+                "description": KalaI18n.pick({
+                    "en": f"Surya and Budha are in a Yuti in {s_rashi_s} (angular separation {budha_sun_sep:.1f}\u00B0) — a favourable yoga bestowing sharp intellect, eloquence and quick grasping power.",
+                    "iast": f"Sūrya-Budhau {s_rashi_s}-rāśau yutau ({budha_sun_sep:.1f}\u00B0) — tīkṣṇa-buddhi-vākpaṭutā-pradaḥ śubha-yogaḥ.",
+                    "sa": f"सूर्यबुधौ {s_rashi_s}-राशौ युतौ ({budha_sun_sep:.1f}\u00B0) — तीक्ष्णबुद्धिवाक्पटुताप्रदः शुभयोगः।",
+                    "kn": f"ಸೂರ್ಯ ಮತ್ತು ಬುಧರು {s_rashi_s} ರಾಶಿಯಲ್ಲಿ ಯುತಿಯಲ್ಲಿದ್ದಾರೆ ({budha_sun_sep:.1f}\u00B0) — ತೀಕ್ಷ್ಣ ಬುದ್ಧಿ ಮತ್ತು ವಾಕ್ಪಟುತ್ವ ನೀಡುವ ಶುಭ ಯೋಗ.",
+                }, lang, "gochara.budhaditya_desc"),
             })
 
         # ---- Next sign ingress (transit edges) ----
@@ -2833,15 +2945,14 @@ def calculate_tarabala(janma_nak_idx: int, transit_nak_idx: int, lang: str = "en
         "status": meta["status"],
         "auspicious": meta["auspicious"],
         "score": meta["score"],
-        "effect": meta["effect"],
+        "effect": KalaI18n.pick(meta.get("effect_l10n", {"en": meta["effect"]}), lang, "tarabala.effect"),
     }
 
 
 def build_tarabala_chakra(janma_nak_idx: int, lang: str = "en") -> dict:
     """Build the complete 9-Tara × 3-Paryaya Tarabala Chakra lookup table
     for a given *janma_nak_idx* (0..26)."""
-    if lang not in KalaKosha.NAKSHATRAS:
-        lang = "en"
+    lang = KalaI18n.normalize_lang(lang)
     j_idx = int(janma_nak_idx) % 27
     rows = []
     for tara_idx in range(9):
@@ -2862,7 +2973,7 @@ def build_tarabala_chakra(janma_nak_idx: int, lang: str = "en") -> dict:
             "status": meta["status"],
             "auspicious": meta["auspicious"],
             "score": meta["score"],
-            "effect": meta["effect"],
+            "effect": KalaI18n.pick(meta.get("effect_l10n", {"en": meta["effect"]}), lang, "tarabala.effect"),
             "nakshatras": paryayas,
         })
     return {
@@ -2875,8 +2986,7 @@ def build_tarabala_chakra(janma_nak_idx: int, lang: str = "en") -> dict:
 
 def calculate_chandrabala(janma_rashi_idx: int, transit_rashi_idx: int, lang: str = "en") -> dict:
     """Evaluate Chandrabala of *transit_rashi_idx* (0..11) from *janma_rashi_idx* (0..11)."""
-    if lang not in KalaKosha.RASIS:
-        lang = "en"
+    lang = KalaI18n.normalize_lang(lang)
     j_idx = int(janma_rashi_idx) % 12
     t_idx = int(transit_rashi_idx) % 12
     house = KalaVartika.chandrabala_house(j_idx, t_idx)
@@ -2885,22 +2995,42 @@ def calculate_chandrabala(janma_rashi_idx: int, transit_rashi_idx: int, lang: st
         status = "auspicious"
         auspicious = True
         score = 3 if house in (1, 7, 11) else 2
-        effect = f"Transit Moon in {_ordinal(house)} house from Janma Rashi — Strong Chandrabala (auspicious for Yagna/Homa)."
+        effect = KalaI18n.pick({
+            "en": f"Transit Moon in {_ordinal(house)} house from Janma Rashi — Strong Chandrabala (auspicious for Yagna/Homa).",
+            "iast": f"Janma-rāśeḥ {house}-bhāve gocara-candraḥ — Uttama-candrabalam (yajña-homa-śubham).",
+            "sa": f"जन्मराशेः {house}-भावे गोचरचन्द्रः — उत्तमचन्द्रबलम् (यज्ञहोमशुभम्)।",
+            "kn": f"ಜನ್ಮ ರಾಶಿಯಿಂದ {house}ನೇ ಭಾವದಲ್ಲಿ ಗೋಚಾರ ಚಂದ್ರ — ಉತ್ತಮ ಚಂದ್ರಬಲ (ಯಜ್ಞ-ಹೋಮಕ್ಕೆ ಶುಭ).",
+        }, lang, "chandrabala.auspicious")
     elif house in KalaKosha.CHANDRABALA_NEUTRAL:
         status = "neutral"
         auspicious = True
         score = 1
-        effect = f"Transit Moon in {_ordinal(house)} house from Janma Rashi — Moderate Chandrabala (acceptable if Tarabala & Agnivasa are strong)."
+        effect = KalaI18n.pick({
+            "en": f"Transit Moon in {_ordinal(house)} house from Janma Rashi — Moderate Chandrabala (acceptable if Tarabala & Agnivasa are strong).",
+            "iast": f"Janma-rāśeḥ {house}-bhāve gocara-candraḥ — Madhyama-candrabalam (tārābalāgnivāsau balavantau cet grāhyam).",
+            "sa": f"जन्मराशेः {house}-भावे गोचरचन्द्रः — मध्यमचन्द्रबलम् (ताराबलाग्निवासौ बलवन्तौ चेत् ग्राह्यम्)।",
+            "kn": f"ಜನ್ಮ ರಾಶಿಯಿಂದ {house}ನೇ ಭಾವದಲ್ಲಿ ಗೋಚಾರ ಚಂದ್ರ — ಮಧ್ಯಮ ಚಂದ್ರಬಲ (ತಾರಾಬಲ-ಅಗ್ನಿವಾಸ ಬಲವಾಗಿದ್ದರೆ ಗ್ರಾಹ್ಯ).",
+        }, lang, "chandrabala.neutral")
     elif house in KalaKosha.CHANDRABALA_CHANDRASHTAMA:
         status = "chandrashtama"
         auspicious = False
         score = 0
-        effect = "Transit Moon in 8th house from Janma Rashi — Chandrashtama (strictly avoid for Yagna, Homa, and major auspicious rites)."
+        effect = KalaI18n.pick({
+            "en": "Transit Moon in 8th house from Janma Rashi — Chandrashtama (strictly avoid for Yagna, Homa, and major auspicious rites).",
+            "iast": "Janma-rāśeḥ 8-bhāve gocara-candraḥ — Candrāṣṭamam (yajña-homa-śubha-karmasu nitarāṁ tyājyam).",
+            "sa": "जन्मराशेः ८-भावे गोचरचन्द्रः — चन्द्राष्टमम् (यज्ञहोमशुभकर्मसु नितरां त्याज्यम्)।",
+            "kn": "ಜನ್ಮ ರಾಶಿಯಿಂದ 8ನೇ ಭಾವದಲ್ಲಿ ಗೋಚಾರ ಚಂದ್ರ — ಚಂದ್ರಾಷ್ಟಮ (ಯಜ್ಞ, ಹೋಮ ಮತ್ತು ಶುಭಕಾರ್ಯಗಳಿಗೆ ಕಟ್ಟುನಿಟ್ಟಾಗಿ ವರ್ಜ್ಯ).",
+        }, lang, "chandrabala.chandrashtama")
     else:
         status = "inauspicious"
         auspicious = False
         score = 0
-        effect = f"Transit Moon in {_ordinal(house)} house from Janma Rashi — Weak Chandrabala (avoid for kamya homas and agnikaryas)."
+        effect = KalaI18n.pick({
+            "en": f"Transit Moon in {_ordinal(house)} house from Janma Rashi — Weak Chandrabala (avoid for kamya homas and agnikaryas).",
+            "iast": f"Janma-rāśeḥ {house}-bhāve gocara-candraḥ — Durbala-candrabalam (kāmya-homāgnikāryeṣu tyājyam).",
+            "sa": f"जन्मराशेः {house}-भावे गोचरचन्द्रः — दुर्बलचन्द्रबलम् (काम्यहोमाग्निकार्येषु त्याज्यम्)।",
+            "kn": f"ಜನ್ಮ ರಾಶಿಯಿಂದ {house}ನೇ ಭಾವದಲ್ಲಿ ಗೋಚಾರ ಚಂದ್ರ — ದುರ್ಬಲ ಚಂದ್ರಬಲ (ಕಾಮ್ಯ ಹೋಮ-ಅಗ್ನಿಕಾರ್ಯಗಳಿಗೆ ವರ್ಜ್ಯ).",
+        }, lang, "chandrabala.weak")
 
     return {
         "janma_rashi_idx": j_idx,
@@ -2920,15 +3050,14 @@ def calculate_agnivasa(tithi_idx: int, vaara_idx: int, lang: str = "en") -> dict
         (Tithi_number_1_to_30 + Vaara_number_1_to_7 + 1) % 4
     Remainder 0 or 3 -> Prithivi (Auspicious); 1 -> Akasha (Inauspicious); 2 -> Patala (Inauspicious).
     """
-    if lang not in KalaKosha.TITHIS:
-        lang = "en"
+    lang = KalaI18n.normalize_lang(lang)
     t_idx = int(tithi_idx) % 30
     v_idx = int(vaara_idx) % 7
     tithi_num, vaara_num, total, rem, loc = KalaVartika.agnivasa_calc(t_idx, v_idx)
     meta = KalaKosha.AGNIVASA_META[loc]
     paksha_key = 0 if t_idx < 15 else 1
     paksha_name = KalaKosha.PAKSHAS[lang][paksha_key]
-    fruit = meta["fruit_devanagari"] if lang == "devanagari" else meta["fruit"]
+    fruit = KalaI18n.pick(meta["fruit"], lang, f"agnivasa.{loc}")
 
     return {
         "tithi_idx": t_idx,
@@ -2951,8 +3080,7 @@ def calculate_agnivasa(tithi_idx: int, vaara_idx: int, lang: str = "en") -> dict
 
 def build_agnivasa_table(lang: str = "en") -> dict:
     """Build the complete 30-Tithi × 7-Vaara Agnivasa lookup table (Sun=1 .. Sat=7)."""
-    if lang not in KalaKosha.TITHIS:
-        lang = "en"
+    lang = KalaI18n.normalize_lang(lang)
     # KalaKosha.VAARAS is Sun=0..Sat=6; order columns Sun=1 (idx 0), Mon=2 (1), ..., Sat=7 (6)
     sun_first_order = [0, 1, 2, 3, 4, 5, 6]
     vaaras = [
@@ -3046,27 +3174,30 @@ def _evaluate_agnikarya_day(panchanga: dict, janma_rashi: int, janma_nakshatra: 
 
     if agni["auspicious"] and tara["auspicious"] and chandra["status"] == "auspicious" and not cautions:
         verdict = "uttama"
-        verdict_label = {
+        verdict_label = KalaI18n.pick({
             "en": "Uttama (Highly Suitable)",
-            "iast": "Uttama (Highly Suitable)",
-            "devanagari": "उत्तम (अत्यन्त शुभ)",
-        }.get(lang, "Uttama (Highly Suitable)")
+            "iast": "Uttamam (Atyanta Śubham)",
+            "sa": "उत्तमम् (अत्यन्तशुभम्)",
+            "kn": "ಉತ್ತಮ (ಅತ್ಯಂತ ಶುಭ)",
+        }, lang, "agnikarya.verdict.uttama")
         suitable = True
     elif agni["auspicious"] and tara["auspicious"] and chandra["auspicious"]:
         verdict = "madhyama"
-        verdict_label = {
+        verdict_label = KalaI18n.pick({
             "en": "Madhyama (Suitable with Caution)" if cautions else "Madhyama (Suitable)",
-            "iast": "Madhyama (Suitable with Caution)" if cautions else "Madhyama (Suitable)",
-            "devanagari": "मध्यम (सावधानी सहित शुभ)" if cautions else "मध्यम (शुभ)",
-        }.get(lang, "Madhyama (Suitable)")
+            "iast": "Madhyamam (Sāvadhānatayā Śubham)" if cautions else "Madhyamam (Śubham)",
+            "sa": "मध्यमम् (सावधानतया शुभम्)" if cautions else "मध्यमम् (शुभम्)",
+            "kn": "ಮಧ್ಯಮ (ಎಚ್ಚರಿಕೆಯೊಂದಿಗೆ ಶುಭ)" if cautions else "ಮಧ್ಯಮ (ಶುಭ)",
+        }, lang, "agnikarya.verdict.madhyama")
         suitable = True
     else:
         verdict = "varjya"
-        verdict_label = {
+        verdict_label = KalaI18n.pick({
             "en": "Varjya (Avoid for Agnikarya)",
-            "iast": "Varjya (Avoid for Agnikārya)",
-            "devanagari": "वर्ज्य (अग्निकार्य हेतु अशुभ)",
-        }.get(lang, "Varjya (Avoid for Agnikarya)")
+            "iast": "Varjyam (Agnikārye Varjyam)",
+            "sa": "वर्ज्यम् (अग्निकार्यार्थम् अशुभम्)",
+            "kn": "ವರ್ಜ್ಯ (ಅಗ್ನಿಕಾರ್ಯಕ್ಕೆ ಅಶುಭ)",
+        }, lang, "agnikarya.verdict.varjya")
         suitable = False
 
     # Recommended auspicious windows for the day

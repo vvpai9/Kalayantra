@@ -1,0 +1,560 @@
+{
+  "common": {
+    "appName": {
+      "en": "Kalayantra",
+      "iast": "Kālayantra",
+      "sa": "कालयन्त्रम्",
+      "kn": "ಕಾಲಯಂತ್ರ"
+    },
+    "loading": {
+      "en": "Loading...",
+      "iast": "Āropyate...",
+      "sa": "आरोप्यते...",
+      "kn": "ಲೋಡ್ ಆಗುತ್ತಿದೆ..."
+    },
+    "none": {
+      "en": "None",
+      "iast": "Na kiñcit",
+      "sa": "न किञ्चित्",
+      "kn": "ಯಾವುದೂ ಇಲ್ಲ"
+    },
+    "close": {
+      "en": "Close",
+      "iast": "Pidadhātu",
+      "sa": "पिदधातु",
+      "kn": "ಮುಚ್ಚಿ"
+    },
+    "save": {
+      "en": "Save",
+      "iast": "Saṃgṛhṇātu",
+      "sa": "संगृह्णातु",
+      "kn": "ಉಳಿಸಿ"
+    },
+    "cancel": {
+      "en": "Cancel",
+      "iast": "Nirasyatu",
+      "sa": "निरस्यतु",
+      "kn": "ರದ್ದುಮಾಡಿ"
+    },
+    "delete": {
+      "en": "Delete",
+      "iast": "Vilopayatu",
+      "sa": "विलोपयतु",
+      "kn": "ಅಳಿಸಿ"
+    },
+    "refresh": {
+      "en": "Refresh",
+      "iast": "Punarnavīkaraṇam",
+      "sa": "पुनर्नवीकरणम्",
+      "kn": "ನವೀಕರಿಸಿ"
+    },
+    "search": {
+      "en": "Search",
+      "iast": "Anveṣaṇam",
+      "sa": "अन्वेषणम्",
+      "kn": "ಹುಡುಕಿ"
+    },
+    "today": {
+      "en": "Today",
+      "iast": "Adya",
+      "sa": "अद्य",
+      "kn": "ಇಂದು"
+    },
+    "days": {
+      "en": "Days",
+      "iast": "Dināni",
+      "sa": "दिनानि",
+      "kn": "ದಿನಗಳು"
+    },
+    "years": {
+      "en": "Years",
+      "iast": "Varṣāṇi",
+      "sa": "वर्षाणि",
+      "kn": "ವರ್ಷಗಳು"
+    },
+    "hours": {
+      "en": "Hours",
+      "iast": "Horāḥ",
+      "sa": "होराः",
+      "kn": "ಗಂಟೆಗಳು"
+    },
+    "minutes": {
+      "en": "Minutes",
+      "iast": "Nimeṣāḥ",
+      "sa": "निमेषाः",
+      "kn": "ನಿಮಿಷಗಳು"
+    },
+    "ghadi": {
+      "en": "Ghadi",
+      "iast": "Ghaṭī",
+      "sa": "घटी",
+      "kn": "ಘಳಿಗೆ"
+    },
+    "ghadiShort": {
+      "en": "Gh",
+      "iast": "Gha",
+      "sa": "घ",
+      "kn": "ಘ"
+    },
+    "vipal": {
+      "en": "Vipal",
+      "iast": "Vighaṭī",
+      "sa": "विघटी",
+      "kn": "ವಿಘಳಿಗೆ"
+    },
+    "settings": {
+      "en": "Settings",
+      "iast": "Vinyāsāḥ",
+      "sa": "विन्यासाः",
+      "kn": "ಸಿದ್ಧತೆಗಳು"
+    },
+    "openApp": {
+      "en": "Open App",
+      "iast": "Anuprayogaṃ Udghāṭayatu",
+      "sa": "अनुप्रयोगम् उद्घाटयतु",
+      "kn": "ಆ್ಯಪ್ ತೆರೆಯಿರಿ"
+    },
+    "openAppTooltip": {
+      "en": "Open the full application",
+      "iast": "Pūrṇam anuprayogaṃ udghāṭayatu",
+      "sa": "पूर्णम् अनुप्रयोगम् उद्घाटयतु",
+      "kn": "ಪೂರ್ಣ ಅಪ್ಲಿಕೇಶನ್ ತೆರೆಯಿರಿ"
+    },
+    "error": {
+      "en": "Error",
+      "iast": "Doṣaḥ",
+      "sa": "दोषः",
+      "kn": "ದೋಷ"
+    },
+    "warning": {
+      "en": "Warning",
+      "iast": "Sāvadhanatā",
+      "sa": "सावधानता",
+      "kn": "ಎಚ್ಚರಿಕೆ"
+    },
+    "suitable": {
+      "en": "Suitable",
+      "iast": "Śubham",
+      "sa": "शुभम्",
+      "kn": "ಶುಭ / ಸೂಕ್ತ"
+    },
+    "avoid": {
+      "en": "Avoid",
+      "iast": "Varjyam",
+      "sa": "वर्ज्यम्",
+      "kn": "ತ್ಯಜಿಸಿ"
+    }
+  },
+  "langNames": {
+    "en": {
+      "en": "English",
+      "iast": "English",
+      "sa": "आङ्ग्लभाषा",
+      "kn": "ಇಂಗ್ಲಿಷ್"
+    },
+    "iast": {
+      "en": "IAST (Transliteration)",
+      "iast": "IAST (Lipyanuvādaḥ)",
+      "sa": "अन्तर्राष्ट्रीय-संस्कृत-लिप्यन्तरणम् (IAST)",
+      "kn": "ಅಂತರರಾಷ್ಟ್ರೀಯ ಸಂಸ್ಕೃತ ಲಿಪ್ಯಂತರಣ (IAST)"
+    },
+    "sa": {
+      "en": "Sanskrit (Devanagari)",
+      "iast": "Saṃskṛtam (Devanāgarī)",
+      "sa": "संस्कृतम् (देवनागरी)",
+      "kn": "ಸಂಸ್ಕೃತ (ದೇವನಾಗರಿ)"
+    },
+    "kn": {
+      "en": "Kannada",
+      "iast": "Kannaḍa",
+      "sa": "कन्नडभाषा",
+      "kn": "ಕನ್ನಡ"
+    }
+  },
+  "nav": {
+    "kaladarshana": {
+      "en": "Kaladarshana",
+      "iast": "Kāladarśanam",
+      "sa": "कालदर्शनम्",
+      "kn": "ಕಾಲದರ್ಶನ"
+    },
+    "panchanga": {
+      "en": "Panchanga",
+      "iast": "Pañcāṅgam",
+      "sa": "पञ्चाङ्गम्",
+      "kn": "ಪಂಚಾಂಗ"
+    },
+    "kundali": {
+      "en": "Kundali",
+      "iast": "Kuṇḍalī",
+      "sa": "कुण्डली",
+      "kn": "ಕುಂಡಲಿ"
+    },
+    "gochara": {
+      "en": "Gochara",
+      "iast": "Gocaraḥ",
+      "sa": "गोचरः",
+      "kn": "ಗೋಚಾರ"
+    },
+    "muhurta": {
+      "en": "Hora & Muhurta",
+      "iast": "Horā & Muhūrtaḥ",
+      "sa": "होरा एवं मुहूर्तः",
+      "kn": "ಹೋರಾ ಮತ್ತು ಮುಹೂರ್ತ"
+    },
+    "agnikarya": {
+      "en": "Muhurta Selector",
+      "iast": "Muhūrta Cayanakartā",
+      "sa": "मुहूर्त चयनकर्ता",
+      "kn": "ಮುಹೂರ್ತ ಆಯ್ಕೆಗಾರ"
+    },
+    "festivals": {
+      "en": "Festivals",
+      "iast": "Utsavāḥ",
+      "sa": "उत्सवाः",
+      "kn": "ಹಬ್ಬಗಳು"
+    },
+    "ashtakoota": {
+      "en": "Ashtakoota",
+      "iast": "Aṣṭakūṭam",
+      "sa": "अष्टकूटम्",
+      "kn": "ಅಷ್ಟಕೂಟ"
+    },
+    "analysis": {
+      "en": "Analysis",
+      "iast": "Viśleṣaṇam",
+      "sa": "विश्लेषणम्",
+      "kn": "ವಿಶ್ಲೇಷಣೆ"
+    },
+    "vidya": {
+      "en": "KalaVidya",
+      "iast": "Kālavidyā",
+      "sa": "कालविद्या",
+      "kn": "ಕಾಲವಿದ್ಯಾ"
+    },
+    "settings": {
+      "en": "Settings",
+      "iast": "Vinyāsāḥ",
+      "sa": "विन्यासाः",
+      "kn": "ಸಿದ್ಧತೆಗಳು"
+    }
+  },
+  "panchanga": {
+    "title": {
+      "en": "Panchanga",
+      "iast": "Pañcāṅgam",
+      "sa": "पञ्चाङ्गम्",
+      "kn": "ಪಂಚಾಂಗ"
+    },
+    "tithi": {
+      "en": "Tithi",
+      "iast": "Tithiḥ",
+      "sa": "तिथिः",
+      "kn": "ತಿಥಿ"
+    },
+    "nakshatra": {
+      "en": "Nakshatra",
+      "iast": "Nakṣatram",
+      "sa": "नक्षत्रम्",
+      "kn": "ನಕ್ಷತ್ರ"
+    },
+    "yoga": {
+      "en": "Yoga",
+      "iast": "Yogaḥ",
+      "sa": "योगः",
+      "kn": "ಯೋಗ"
+    },
+    "karana": {
+      "en": "Karana",
+      "iast": "Karaṇam",
+      "sa": "करणम्",
+      "kn": "ಕರಣ"
+    },
+    "vaara": {
+      "en": "Vaara",
+      "iast": "Vāraḥ",
+      "sa": "वारः",
+      "kn": "ವಾರ"
+    },
+    "masa": {
+      "en": "Masa",
+      "iast": "Māsaḥ",
+      "sa": "मासः",
+      "kn": "ಮಾಸ"
+    },
+    "paksha": {
+      "en": "Paksha",
+      "iast": "Pakṣaḥ",
+      "sa": "पक्षः",
+      "kn": "ಪಕ್ಷ"
+    },
+    "samvatsara": {
+      "en": "Samvatsara",
+      "iast": "Saṃvatsaraḥ",
+      "sa": "संवत्सरः",
+      "kn": "ಸಂವತ್ಸರ"
+    },
+    "lagna": {
+      "en": "Lagna",
+      "iast": "Lagnam",
+      "sa": "लग्नम्",
+      "kn": "ಲಗ್ನ"
+    },
+    "suryaNakshatra": {
+      "en": "Surya Nakshatra",
+      "iast": "Sūrya Nakṣatram",
+      "sa": "सूर्यनक्षत्रम्",
+      "kn": "ಸೂರ್ಯ ನಕ್ಷತ್ರ"
+    },
+    "sunrise": {
+      "en": "Sunrise",
+      "iast": "Sūryodayaḥ",
+      "sa": "सूर्योदयः",
+      "kn": "ಸೂರ್ಯೋದಯ"
+    },
+    "sunset": {
+      "en": "Sunset",
+      "iast": "Sūryāstaḥ",
+      "sa": "सूर्यास्तः",
+      "kn": "ಸೂರ್ಯಾಸ್ತ"
+    },
+    "moonrise": {
+      "en": "Moonrise",
+      "iast": "Candrodayaḥ",
+      "sa": "चन्द्रोदयः",
+      "kn": "ಚಂದ್ರೋದಯ"
+    },
+    "moonset": {
+      "en": "Moonset",
+      "iast": "Candrāstaḥ",
+      "sa": "चन्द्रास्तः",
+      "kn": "ಚಂದ್ರಾಸ್ತ"
+    },
+    "vedicTime": {
+      "en": "Vedic Time",
+      "iast": "Vaidika Kālaḥ",
+      "sa": "वैदिककालः",
+      "kn": "ವೈದಿಕ ಸಮಯ"
+    },
+    "currentGhadiVipal": {
+      "en": "Current Ghadi:Vipal time:",
+      "iast": "Vartamāna Ghaṭī:Vighaṭī kālaḥ:",
+      "sa": "वर्तमानः घटी:विघटी कालः:",
+      "kn": "ಪ್ರಸ್ತುತ ಘಳಿಗೆ:ವಿಘಳಿಗೆ ಸಮಯ:"
+    },
+    "festival": {
+      "en": "Festival",
+      "iast": "Utsavaḥ",
+      "sa": "उत्सवः",
+      "kn": "ಹಬ್ಬ / ಉತ್ಸವ"
+    },
+    "solarDay": {
+      "en": "Solar Day",
+      "iast": "Saura Dinam",
+      "sa": "सौरदिनम्",
+      "kn": "ಸೌರ ದಿನ"
+    },
+    "saura": {
+      "en": "Saura",
+      "iast": "Sauram",
+      "sa": "सौरम्",
+      "kn": "ಸೌರ"
+    },
+    "kshaya": {
+      "en": "Kshaya",
+      "iast": "Kṣayaḥ",
+      "sa": "क्षयः",
+      "kn": "ಕ್ಷಯ"
+    },
+    "vriddhi": {
+      "en": "Vriddhi",
+      "iast": "Vṛddhiḥ",
+      "sa": "वृद्धिः",
+      "kn": "ವೃದ್ಧಿ"
+    },
+    "ends": {
+      "en": "Ends",
+      "iast": "Samāptiḥ",
+      "sa": "समाप्तिः",
+      "kn": "ಅಂತ್ಯ"
+    },
+    "agnivasa": {
+      "en": "Agnivasa",
+      "iast": "Agnivāsaḥ",
+      "sa": "अग्निवासः",
+      "kn": "ಅಗ್ನಿವಾಸ"
+    },
+    "tarabala": {
+      "en": "Tarabala",
+      "iast": "Tārābalam",
+      "sa": "ताराबलम्",
+      "kn": "ತಾರಾಬಲ"
+    },
+    "chandrabala": {
+      "en": "Chandrabala",
+      "iast": "Candrabalam",
+      "sa": "चन्द्रबलम्",
+      "kn": "ಚಂದ್ರಬಲ"
+    },
+    "gurubala": {
+      "en": "Gurubala",
+      "iast": "Gurubalam",
+      "sa": "गुरुबलम्",
+      "kn": "ಗುರುಬಲ"
+    },
+    "janmaRashi": {
+      "en": "Janma Rashi",
+      "iast": "Janma Rāśiḥ",
+      "sa": "जन्मराशिः",
+      "kn": "ಜನ್ಮ ರಾಶಿ"
+    },
+    "janmaNakshatra": {
+      "en": "Janma Nakshatra",
+      "iast": "Janma Nakṣatram",
+      "sa": "जन्मनक्षत्रम्",
+      "kn": "ಜನ್ಮ ನಕ್ಷತ್ರ"
+    },
+    "rahuKalam": {
+      "en": "Rahu Kalam",
+      "iast": "Rāhu Kālaḥ",
+      "sa": "राहुकालः",
+      "kn": "ರಾಹು ಕಾಲ"
+    },
+    "yamaganda": {
+      "en": "Yamaganda",
+      "iast": "Yamagaṇḍaḥ",
+      "sa": "यमगण्डः",
+      "kn": "ಯಮಗಂಡ"
+    },
+    "gulikaKalam": {
+      "en": "Gulika Kalam",
+      "iast": "Gulika Kālaḥ",
+      "sa": "गुलिककालः",
+      "kn": "ಗುಳಿಕ ಕಾಲ"
+    },
+    "abhijitMuhurta": {
+      "en": "Abhijit Muhurta",
+      "iast": "Abhijit Muhūrtaḥ",
+      "sa": "अभिजिन्मुहूर्तः",
+      "kn": "ಅಭಿಜಿತ್ ಮುಹೂರ್ತ"
+    },
+    "brahmaMuhurta": {
+      "en": "Brahma Muhurta",
+      "iast": "Brāhma Muhūrtaḥ",
+      "sa": "ब्राह्ममुहूर्तः",
+      "kn": "ಬ್ರಾಹ್ಮ ಮುಹೂರ್ತ"
+    },
+    "godhuliMuhurta": {
+      "en": "Godhuli Muhurta",
+      "iast": "Godhūli Muhūrtaḥ",
+      "sa": "गोधूलिमुहूर्तः",
+      "kn": "ಗೋಧೂಳಿ ಮುಹೂರ್ತ"
+    },
+    "vijayaMuhurta": {
+      "en": "Vijaya Muhurta",
+      "iast": "Vijaya Muhūrtaḥ",
+      "sa": "विजयमुहूर्तः",
+      "kn": "ವಿಜಯ ಮುಹೂರ್ತ"
+    }
+  },
+  "muhurtaSelector": {
+    "title": {
+      "en": "Muhurta Selector",
+      "iast": "Muhūrta Cayanakartā",
+      "sa": "मुहूर्त चयनकर्ता",
+      "kn": "ಮುಹೂರ್ತ ಆಯ್ಕೆಗಾರ"
+    },
+    "eventType": {
+      "en": "Event Type",
+      "iast": "Kāryakrama Prakāraḥ",
+      "sa": "कार्यक्रमप्रकारः",
+      "kn": "ಕಾರ್ಯಕ್ರಮದ ಪ್ರಕಾರ"
+    },
+    "general": {
+      "en": "General (Agnikarya / Homa)",
+      "iast": "Sāmānyam (Agnikāryam / Homaḥ)",
+      "sa": "सामान्यम् (अग्निकार्यम् / होमः)",
+      "kn": "ಸಾಮಾನ್ಯ (ಅಗ್ನಿಕಾರ್ಯ / ಹೋಮ)"
+    },
+    "vivaha": {
+      "en": "Vivaha (Marriage)",
+      "iast": "Vivāhaḥ",
+      "sa": "विवाहः",
+      "kn": "ವಿವಾಹ"
+    },
+    "upanayana": {
+      "en": "Upanayana (Sacred Thread)",
+      "iast": "Upanayanam",
+      "sa": "उपनयनम्",
+      "kn": "ಉಪನಯನ"
+    },
+    "grihaPravesha": {
+      "en": "Griha Pravesha (Housewarming)",
+      "iast": "Gṛha Praveśaḥ",
+      "sa": "गृहप्रवेशः",
+      "kn": "ಗೃಹಪ್ರವೇಶ"
+    },
+    "startDate": {
+      "en": "Start Date",
+      "iast": "Ārambha Dināṅkaḥ",
+      "sa": "आरम्भदिनाङ्कः",
+      "kn": "ಪ್ರಾರಂಭ ದಿನಾಂಕ"
+    },
+    "scanDays": {
+      "en": "Scan Days",
+      "iast": "Avadhiḥ (Dināni)",
+      "sa": "अवधिः (दिनानि)",
+      "kn": "ಪರಿಶೀಲನಾ ದಿನಗಳು"
+    },
+    "findMuhurtas": {
+      "en": "Find Muhurtas",
+      "iast": "Muhūrtān Anveṣayatu",
+      "sa": "मुहूर्तान् अन्वेषयतु",
+      "kn": "ಮುಹೂರ್ತಗಳನ್ನು ಹುಡುಕಿ"
+    },
+    "suitableOnly": {
+      "en": "Suitable days only",
+      "iast": "Kevalaṃ śubha dināni",
+      "sa": "केवलं शुभदिनानि",
+      "kn": "ಕೇವಲ ಶುಭ ದಿನಗಳನ್ನು ತೋರಿಸಿ"
+    },
+    "tarabalaChakra": {
+      "en": "Tarabala Chakra",
+      "iast": "Tārābala Cakram",
+      "sa": "ताराबलचक्रम्",
+      "kn": "ತಾರಾಬಲ ಚಕ್ರ"
+    },
+    "agnivasaTable": {
+      "en": "Agnivasa Formula & Table",
+      "iast": "Agnivāsa Sūtraṃ Sāraṇī ca",
+      "sa": "अग्निवाससूत्रं सारणी च",
+      "kn": "ಅಗ್ನಿವಾಸ ಸೂತ್ರ ಮತ್ತು ಪಟ್ಟಿ"
+    }
+  },
+  "errors": {
+    "invalidLat": {
+      "en": "Latitude must be a valid number between -90 and 90.",
+      "iast": "Akṣāṃśaḥ -90 taḥ 90 madhye bhavet.",
+      "sa": "अक्षांशः -९० तः ९० मध्ये वैधसंख्या भवेत्।",
+      "kn": "ಅಕ್ಷಾಂಶವು -90 ಮತ್ತು 90 ರ ನಡುವಿನ ಮಾನ್ಯ ಸಂಖ್ಯೆಯಾಗಿರಬೇಕು."
+    },
+    "invalidLon": {
+      "en": "Longitude must be a valid number between -180 and 180.",
+      "iast": "Deśāntaraḥ -180 taḥ 180 madhye bhavet.",
+      "sa": "देशान्तरः -१८० तः १८० मध्ये वैधसंख्या भवेत्।",
+      "kn": "ರೇಖಾಂಶವು -180 ಮತ್ತು 180 ರ ನಡುವಿನ ಮಾನ್ಯ ಸಂಖ್ಯೆಯಾಗಿರಬೇಕು."
+    },
+    "invalidAlt": {
+      "en": "Altitude must be a valid number.",
+      "iast": "Unnatāṃśaḥ vaidhā saṅkhyā bhavet.",
+      "sa": "उन्नतांशः वैधसंख्या भवेत्।",
+      "kn": "ಎತ್ತರವು ಮಾನ್ಯ ಸಂಖ್ಯೆಯಾಗಿರಬೇಕು."
+    },
+    "invalidTz": {
+      "en": "Timezone offset must be a valid number between -12 and 14.",
+      "iast": "Samayavibhāgaḥ -12 taḥ 14 madhye bhavet.",
+      "sa": "समयविभागः -१२ तः १४ मध्ये वैधसंख्या भवेत्।",
+      "kn": "ಸಮಯ ವಲಯವು -12 ಮತ್ತು 14 ರ ನಡುವಿನ ಮಾನ್ಯ ಸಂಖ್ಯೆಯಾಗಿರಬೇಕು."
+    }
+  }
+}

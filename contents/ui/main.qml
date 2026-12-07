@@ -1,6 +1,7 @@
 import QtQuick
 import org.kde.plasma.plasmoid
 import org.kde.kirigami as Kirigami
+import "I18n.js" as I18n
 
 PlasmoidItem {
     id: root
@@ -8,8 +9,8 @@ PlasmoidItem {
     width: Kirigami.Units.gridUnit * 42
     height: Kirigami.Units.gridUnit * 28
 
-    // Bind to configuration to ensure reactivity
-    readonly property string configLang: plasmoid.configuration.lang
+    // Bind to configuration to ensure reactivity (normalize legacy identifiers)
+    readonly property string configLang: I18n.normalizeLang(plasmoid.configuration.lang)
     readonly property double configLatitude: plasmoid.configuration.latitude
     readonly property double configLongitude: plasmoid.configuration.longitude
     readonly property double configAltitude: plasmoid.configuration.altitude
@@ -31,17 +32,17 @@ PlasmoidItem {
     onConfigTithiModeChanged: if (!_syncingFromBackend) reloadAll()
     onConfigAyanamsaChanged: if (!_syncingFromBackend) reloadAll()
 
-    toolTipMainText: currentPanchanga ? (currentPanchanga.paksha ? `${currentPanchanga.masa} • ${currentPanchanga.paksha} ${configLang === "devanagari" ? "पक्ष" : "Paksha"} • ${tithiDisplay(currentPanchanga)}` : `${currentPanchanga.masa} • ${tithiDisplay(currentPanchanga)}`) : i18n("Kālayantra")
+    toolTipMainText: currentPanchanga ? (currentPanchanga.paksha ? `${currentPanchanga.masa} • ${currentPanchanga.paksha} ${I18n.tr("panchanga.paksha", configLang)} • ${tithiDisplay(currentPanchanga)}` : `${currentPanchanga.masa} • ${tithiDisplay(currentPanchanga)}`) : I18n.tr("common.appName", configLang)
     toolTipSubText: currentPanchanga ? (
         `${currentPanchanga.vaara}, ${formatGregorianDateStr(currentPanchanga.date)} (${currentPanchanga.era_name} ${currentPanchanga.era_year})\n\n` +
-        (configLang === "devanagari" ? "सूर्योदय: " : "Sunrise: ") + `${currentPanchanga.sunrise}  •  ` + (configLang === "devanagari" ? "सूर्यास्त: " : "Sunset: ") + `${currentPanchanga.sunset}\n` +
-        (configLang === "devanagari" ? "चंद्रोदय: " : "Moonrise: ") + `${currentPanchanga.moonrise}  •  ` + (configLang === "devanagari" ? "चंद्रास्त: " : "Moonset: ") + `${currentPanchanga.moonset}\n\n` +
-        (configLang === "devanagari" ? (currentPanchanga.paksha ? "तिथि: " : "") : (currentPanchanga.paksha ? "Tithi: " : "")) + `${tithiDisplay(currentPanchanga)}\n` +
-        (configLang === "devanagari" ? "नक्षत्र: " : "Nakshatra: ") + `${currentPanchanga.nakshatra}\n` +
-        (configLang === "devanagari" ? "योग: " : "Yoga: ") + `${currentPanchanga.yoga}\n` +
-        (configLang === "devanagari" ? "करण: " : "Karana: ") + `${currentPanchanga.karana}\n` +
-        (configLang === "devanagari" ? "वैदिक समय: " : "Vedic Time: ") + `${liveGhadiTime.split(':')[0]} Ghadi, ${liveGhadiTime.split(':')[1] || "00"} Vipal\n\n` +
-        (configLang === "devanagari" ? "पर्व/उत्सव: " : "Festival: ") + `${currentPanchanga.festivals && currentPanchanga.festivals.length > 0 ? (currentPanchanga.festivals[0].name + (currentPanchanga.festivals[0].anniversary_display ? " (" + currentPanchanga.festivals[0].anniversary_display + ")" : "")) : (configLang === "devanagari" ? "कोई नहीं" : "None")}`
+        `${I18n.tr("panchanga.sunrise", configLang)}: ${currentPanchanga.sunrise}  •  ${I18n.tr("panchanga.sunset", configLang)}: ${currentPanchanga.sunset}\n` +
+        `${I18n.tr("panchanga.moonrise", configLang)}: ${currentPanchanga.moonrise}  •  ${I18n.tr("panchanga.moonset", configLang)}: ${currentPanchanga.moonset}\n\n` +
+        (currentPanchanga.paksha ? `${I18n.tr("panchanga.tithi", configLang)}: ` : "") + `${tithiDisplay(currentPanchanga)}\n` +
+        `${I18n.tr("panchanga.nakshatra", configLang)}: ${currentPanchanga.nakshatra}\n` +
+        `${I18n.tr("panchanga.yoga", configLang)}: ${currentPanchanga.yoga}\n` +
+        `${I18n.tr("panchanga.karana", configLang)}: ${currentPanchanga.karana}\n` +
+        `${I18n.tr("panchanga.vedicTime", configLang)}: ${liveGhadiTime.split(':')[0]} ${I18n.tr("common.ghadi", configLang)}, ${liveGhadiTime.split(':')[1] || "00"} ${I18n.tr("common.vipal", configLang)}\n\n` +
+        `${I18n.tr("panchanga.festival", configLang)}: ${currentPanchanga.festivals && currentPanchanga.festivals.length > 0 ? (currentPanchanga.festivals[0].name + (currentPanchanga.festivals[0].anniversary_display ? " (" + currentPanchanga.festivals[0].anniversary_display + ")" : "")) : I18n.tr("common.none", configLang)}`
     ) : ""
 
     // Calendar state properties
@@ -197,11 +198,13 @@ PlasmoidItem {
     }
 
     function getGregorianMonthName(m) {
-        var names = [
-            i18n("January"), i18n("February"), i18n("March"), i18n("April"), 
-            i18n("May"), i18n("June"), i18n("July"), i18n("August"), 
-            i18n("September"), i18n("October"), i18n("November"), i18n("December")
-        ];
+        var byLang = {
+            "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+            "iast": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+            "sa": ["जनवरी", "फेब्रुवरी", "मार्च", "एप्रिल्", "मे", "जून्", "जुलै", "अगस्त्", "सितम्बर्", "अक्तूबर्", "नवम्बर्", "दिसम्बर्"],
+            "kn": ["ಜನವರಿ", "ಫೆಬ್ರವರಿ", "ಮಾರ್ಚ್", "ಏಪ್ರಿಲ್", "ಮೇ", "ಜೂನ್", "ಜುಲೈ", "ಆಗಸ್ಟ್", "ಸೆಪ್ಟೆಂಬರ್", "ಅಕ್ಟೋಬರ್", "ನವೆಂಬರ್", "ಡಿಸೆಂಬರ್"]
+        };
+        var names = byLang[I18n.normalizeLang(configLang)];
         return names[m - 1];
     }
 

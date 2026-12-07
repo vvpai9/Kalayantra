@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "I18n.js" as I18n
 
 Item {
     id: kaladarshana
@@ -12,13 +13,86 @@ Item {
     Layout.preferredHeight: implicitHeight
     Layout.minimumWidth: 900
     Layout.minimumHeight: 580
-    
+
+    readonly property string langCode: I18n.normalizeLang(root.configLang)
+    readonly property var uiTxt: ({
+        "en": {
+            "saura": "Saura", "paksha": "Paksha", "goToToday": "Go to Today",
+            "openApp": "Open App", "openAppTip": "Open the full application",
+            "selectDay": "Select a day", "kshaya": "Kshaya", "sunrise": "Sunrise",
+            "suryaNakshatra": "Surya Nakshatra:", "lagna": "Lagna:", "agnivasa": "Agnivasa:",
+            "sunMoonTimes": "Daily Sun & Moon Times:", "rise": "Rise:", "set": "Set:", "brahma": "Brahma:",
+            "periods": "Auspicious / Inauspicious Periods:",
+            "abhijit": "Abhijit Muhurta:", "vijaya": "Vijaya Muhurta:", "godhuli": "Godhuli Muhurta:",
+            "nishita": "Nishita Kaal:", "rahuKala": "Rahu Kala:", "yamaghanta": "Yamaghanta:", "gulika": "Gulika:",
+            "choghadiya": "Choghadiya Muhurtas:", "daytime": "Daytime", "nighttime": "Nighttime",
+            "currentGhadi": "Current Ghadi:Vipal time:",
+            "shaka": "Shaka", "vikram": "Vikram", "kali": "Kali",
+            "weekdays": ["Bhanu", "Indu", "Bhauma", "Saumya", "Guru", "Bhargava", "Sthira"],
+            "shortMonths": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+            "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+        },
+        "iast": {
+            "saura": "Saura", "paksha": "Pakṣa", "goToToday": "Adya gaccha",
+            "openApp": "App udghāṭaya", "openAppTip": "Pūrṇa-yantraṁ udghāṭaya",
+            "selectDay": "Dinaṁ cinotu", "kshaya": "Kṣaya", "sunrise": "Sūryodayaḥ",
+            "suryaNakshatra": "Sūrya-nakṣatram:", "lagna": "Lagna:", "agnivasa": "Agnivāsaḥ:",
+            "sunMoonTimes": "Dainika-sūrya-candra-kālāḥ:", "rise": "Udayaḥ:", "set": "Astaḥ:", "brahma": "Brāhma:",
+            "periods": "Śubhāśubha-kālāḥ:",
+            "abhijit": "Abhijin-muhūrtaḥ:", "vijaya": "Vijaya-muhūrtaḥ:", "godhuli": "Godhūli-muhūrtaḥ:",
+            "nishita": "Niśītha-kālaḥ:", "rahuKala": "Rāhu-kālaḥ:", "yamaghanta": "Yamaghaṇṭā:", "gulika": "Gulikaḥ:",
+            "choghadiya": "Caughaḍiyā-muhūrtāḥ:", "daytime": "Divasaḥ", "nighttime": "Rātriḥ",
+            "currentGhadi": "Vartamāna-ghaṭī-vipala-kālaḥ:",
+            "shaka": "Śaka", "vikram": "Vikrama", "kali": "Kali",
+            "weekdays": ["Bhānu", "Indu", "Bhauma", "Saumya", "Guru", "Bhārgava", "Sthira"],
+            "shortMonths": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+            "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+        },
+        "sa": {
+            "saura": "सौरः", "paksha": "पक्षः", "goToToday": "अद्य गच्छतु",
+            "openApp": "अनुप्रयोगं उद्घाटयतु", "openAppTip": "पूर्णानुप्रयोगं उद्घाटयतु",
+            "selectDay": "दिनं चिनोतु", "kshaya": "क्षयः", "sunrise": "सूर्योदयः",
+            "suryaNakshatra": "सूर्यनक्षत्रम्:", "lagna": "लग्नम्:", "agnivasa": "अग्निवासः:",
+            "sunMoonTimes": "दैनिकसूर्यचन्द्रकालाः:", "rise": "उदयः:", "set": "अस्तः:", "brahma": "ब्राह्मः:",
+            "periods": "शुभाशुभकालाः:",
+            "abhijit": "अभिजिन्मुहूर्तः:", "vijaya": "विजयमुहूर्तः:", "godhuli": "गोधूलिमुहूर्तः:",
+            "nishita": "निशीथकालः:", "rahuKala": "राहुकालः:", "yamaghanta": "यमघण्टा:", "gulika": "गुलिकः:",
+            "choghadiya": "चौघडियामुहूर्ताः:", "daytime": "दिवसः", "nighttime": "रात्रिः",
+            "currentGhadi": "वर्तमानघटीविपलकालः:",
+            "shaka": "शकः", "vikram": "विक्रमः", "kali": "कलिः",
+            "weekdays": ["भानुः", "इन्दुः", "भौमः", "सौम्यः", "गुरुः", "भार्गवः", "स्थिरः"],
+            "shortMonths": ["जन", "फेब", "मार्च", "एप्रि", "मे", "जून", "जुलै", "अग", "सित", "अक्तू", "नव", "दिस"],
+            "months": ["जनवरी", "फेब्रुवरी", "मार्च", "एप्रिल्", "मे", "जून्", "जुलै", "अगस्त्", "सितम्बर्", "अक्तूबर्", "नवम्बर्", "दिसम्बर्"]
+        },
+        "kn": {
+            "saura": "ಸೌರ", "paksha": "ಪಕ್ಷ", "goToToday": "ಇಂದಿನ ದಿನಕ್ಕೆ ಹೋಗಿ",
+            "openApp": "ಆ್ಯಪ್ ತೆರೆಯಿರಿ", "openAppTip": "ಪೂರ್ಣ ಅಪ್ಲಿಕೇಶನ್ ತೆರೆಯಿರಿ",
+            "selectDay": "ದಿನವನ್ನು ಆಯ್ಕೆಮಾಡಿ", "kshaya": "ಕ್ಷಯ", "sunrise": "ಸೂರ್ಯೋದಯ",
+            "suryaNakshatra": "ಸೂರ್ಯ ನಕ್ಷತ್ರ:", "lagna": "ಲಗ್ನ:", "agnivasa": "ಅಗ್ನಿವಾಸ:",
+            "sunMoonTimes": "ದೈನಂದಿನ ಸೂರ್ಯ-ಚಂದ್ರ ಸಮಯ:", "rise": "ಉದಯ:", "set": "ಅಸ್ತ:", "brahma": "ಬ್ರಾಹ್ಮೀ:",
+            "periods": "ಶುಭ / ಅಶುಭ ಕಾಲಗಳು:",
+            "abhijit": "ಅಭಿಜಿತ್ ಮುಹೂರ್ತ:", "vijaya": "ವಿಜಯ ಮುಹೂರ್ತ:", "godhuli": "ಗೋಧೂಳಿ ಮುಹೂರ್ತ:",
+            "nishita": "ನಿಶೀಥ ಕಾಲ:", "rahuKala": "ರಾಹುಕಾಲ:", "yamaghanta": "ಯಮಗಂಡಕಾಲ:", "gulika": "ಗುಳಿಕಕಾಲ:",
+            "choghadiya": "ಚೌಘಡಿಯಾ ಮುಹೂರ್ತಗಳು:", "daytime": "ಹಗಲು", "nighttime": "ರಾತ್ರಿ",
+            "currentGhadi": "ಪ್ರಸ್ತುತ ಘಟಿ:ವಿಪಲ ಸಮಯ:",
+            "shaka": "ಶಕ", "vikram": "ವಿಕ್ರಮ", "kali": "ಕಲಿ",
+            "weekdays": ["ಭಾನು", "ಇಂದು", "ಭೌಮ", "ಸೌಮ್ಯ", "ಗುರು", "ಭಾರ್ಗವ", "ಸ್ಥಿರ"],
+            "shortMonths": ["ಜನ", "ಫೆಬ್ರ", "ಮಾರ್ಚ್", "ಏಪ್ರಿ", "ಮೇ", "ಜೂನ್", "ಜುಲೈ", "ಆಗ", "ಸೆಪ್ಟೆ", "ಅಕ್ಟೋ", "ನವೆಂ", "ಡಿಸೆಂ"],
+            "months": ["ಜನವರಿ", "ಫೆಬ್ರವರಿ", "ಮಾರ್ಚ್", "ಏಪ್ರಿಲ್", "ಮೇ", "ಜೂನ್", "ಜುಲೈ", "ಆಗಸ್ಟ್", "ಸೆಪ್ಟೆಂಬರ್", "ಅಕ್ಟೋಬರ್", "ನವೆಂಬರ್", "ಡಿಸೆಂಬರ್"]
+        }
+    })
+    function txt(key) {
+        var t = uiTxt[langCode];
+        if (!t || t[key] === undefined) return "[MISSING:" + langCode + ":" + key + "]";
+        return t[key];
+    }
+
     property var selectedDayData: null
     property bool userSelectedDate: false
     property bool editingDate: false
     // Widget-mode renders Panchanga only; the standalone app enables all tools.
     property bool showTools: false
-    property var tabs: ["Panchanga", "Kundali", "Hora / Muhurta", "Agnikarya / Homa", "Ashtakoota", "Gochara", "Festivals", "KalaVidya", "Settings"]
+    property var tabKeys: ["nav.panchanga", "nav.kundali", "nav.hora", "nav.muhurtaSelector", "nav.ashtakoota", "nav.gochara", "nav.festivals", "nav.kalavidya", "nav.settings"]
     
     function navigateToDate(y, m, d) {
         var dateStr = `${String(d).padStart(2, '0')}-${String(m).padStart(2, '0')}-${y}`;
@@ -123,10 +197,10 @@ Item {
         target: kundaliView
         function onRequestAnalysis() {
             if (kaladarshana.showTools) {
-                var idx = kaladarshana.tabs.indexOf("Analyse");
+                var idx = kaladarshana.tabKeys.indexOf("nav.analyse");
                 if (idx < 0) {
-                    kaladarshana.tabs = kaladarshana.tabs.concat(["Analyse"]);
-                    idx = kaladarshana.tabs.length - 1;
+                    kaladarshana.tabKeys = kaladarshana.tabKeys.concat(["nav.analyse"]);
+                    idx = kaladarshana.tabKeys.length - 1;
                 }
                 detailTabBar.currentIndex = idx;
                 analysisView.runWithParams(kundaliView.currentParamsObject());
@@ -138,12 +212,7 @@ Item {
 
     // Helper to format Gregorian Month name
     function getGregorianMonthName(m) {
-        var names = [
-            i18n("January"), i18n("February"), i18n("March"), i18n("April"), 
-            i18n("May"), i18n("June"), i18n("July"), i18n("August"), 
-            i18n("September"), i18n("October"), i18n("November"), i18n("December")
-        ];
-        return names[m - 1];
+        return kaladarshana.txt("months")[m - 1];
     }
 
     // Filter and update the active grid list
@@ -420,9 +489,9 @@ Item {
                         level: 3
                         text: {
                             if (root.configCalendarSystem === "saura") {
-                                return selectedMasaName + (root.configLang === "devanagari" ? " · सौर" : " · Saura");
+                                return selectedMasaName + " · " + kaladarshana.txt("saura");
                             }
-                            return selectedDayData ? (selectedDayData.paksha ? `${selectedMasaName} ${selectedDayData.paksha} ${root.configLang === "devanagari" ? "पक्ष" : "Paksha"}` : selectedMasaName) : selectedMasaName;
+                            return selectedDayData ? (selectedDayData.paksha ? `${selectedMasaName} ${selectedDayData.paksha} ${kaladarshana.txt("paksha")}` : selectedMasaName) : selectedMasaName;
                         }
                         font.bold: true
                         Layout.fillWidth: true
@@ -449,12 +518,7 @@ Item {
                             var endParts = endDay.date.split('-');
                             
                             var getShortMonthName = function(m) {
-                                var names = [
-                                    i18n("Jan"), i18n("Feb"), i18n("Mar"), i18n("Apr"), 
-                                    i18n("May"), i18n("Jun"), i18n("Jul"), i18n("Aug"), 
-                                    i18n("Sep"), i18n("Oct"), i18n("Nov"), i18n("Dec")
-                                ];
-                                return names[m - 1];
+                                return kaladarshana.txt("shortMonths")[m - 1];
                             };
                             
                             var startMonth = getShortMonthName(parseInt(startParts[1]));
@@ -483,7 +547,7 @@ Item {
                     icon.name: "go-jump-today"
                     flat: true
                     display: AbstractButton.IconOnly
-                    ToolTip.text: i18n("Go to Today")
+                    ToolTip.text: kaladarshana.txt("goToToday")
                     ToolTip.visible: hovered
                     onClicked: {
                         var today = new Date();
@@ -498,10 +562,10 @@ Item {
                 }
 
                 Button {
-                    text: root.configLang === "devanagari" ? "ऐप खोलें" : "Open App"
+                    text: kaladarshana.txt("openApp")
                     icon.name: "kalayantra"
                     visible: !kaladarshana.showTools
-                    ToolTip.text: root.configLang === "devanagari" ? "पूर्ण ऐप खोलें" : "Open the full application"
+                    ToolTip.text: kaladarshana.txt("openAppTip")
                     ToolTip.visible: hovered
                     onClicked: {
                         var req = new XMLHttpRequest();
@@ -529,10 +593,7 @@ Item {
 
                 // Weekday Header Labels (Row 1)
                 Repeater {
-                    model: [
-                        i18n("Bhanu"), i18n("Indu"), i18n("Bhauma"), i18n("Saumya"), 
-                        i18n("Guru"), i18n("Bhargava"), i18n("Sthira")
-                    ]
+                    model: kaladarshana.txt("weekdays")
                     
                     Label {
                         text: modelData
@@ -698,9 +759,9 @@ Item {
                     }
 
                     Repeater {
-                        model: kaladarshana.tabs
+                        model: kaladarshana.tabKeys
                         TabButton {
-                            text: i18n(modelData)
+                            text: I18n.tr(modelData, kaladarshana.langCode)
                             contentItem: Label {
                                 text: parent.text
                                 font.bold: parent.checked
@@ -866,7 +927,7 @@ Item {
                          Kirigami.Heading {
                              level: 2
                              text: {
-                                 if (!kaladarshana.selectedDayData) return i18n("Select a day");
+                                 if (!kaladarshana.selectedDayData) return kaladarshana.txt("selectDay");
                                  var d = kaladarshana.selectedDayData;
                                  if (root.configCalendarSystem === "saura") {
                                      return `${d.masa} · ${d.solar_day}`;
@@ -906,7 +967,7 @@ Item {
                                     wrapMode: Text.WordWrap
 
                                     ToolTip.visible: festivalMouse.containsMouse
-                                    ToolTip.text: (modelData.description ? modelData.description + "\n" : "") + (modelData.rule ? `Rule: ${modelData.rule}` : "")
+                                    ToolTip.text: (modelData.description ? modelData.description + "\n" : "") + (modelData.rule ? (({ "en": "Rule:", "iast": "Niyamaḥ:", "sa": "नियमः:", "kn": "ನಿಯಮ:" })[kaladarshana.langCode] + " " + modelData.rule) : "")
 
                                     MouseArea {
                                         id: festivalMouse
@@ -928,18 +989,16 @@ Item {
                         Layout.fillWidth: true
 
                         // Row: Masa
-                        Label { text: i18n("Masa:"); font.bold: true; opacity: 0.8 }
+                        Label { text: I18n.tr("panchanga.masa", kaladarshana.langCode) + ":"; font.bold: true; opacity: 0.8 }
                         Label { text: kaladarshana.selectedDayData ? kaladarshana.selectedDayData.masa : "--"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
 
                         // Row: Tithi
-                        Label { text: i18n("Tithi:"); font.bold: true; opacity: 0.8 }
+                        Label { text: I18n.tr("panchanga.tithi", kaladarshana.langCode) + ":"; font.bold: true; opacity: 0.8 }
                         Label {
                             text: {
                                 if (!kaladarshana.selectedDayData) return "--";
                                 var d = kaladarshana.selectedDayData;
-                                var kshayaTag = d.tithi_kshaya
-                                    ? (root.configLang === "devanagari" ? "क्षय" : (root.configLang === "iast" ? "Kṣaya" : "Kshaya"))
-                                    : "";
+                                var kshayaTag = d.tithi_kshaya ? kaladarshana.txt("kshaya") : "";
                                 return kaladarshana.formatAstroElement(
                                     d.tithi_1,
                                     d.tithi_1_end,
@@ -959,7 +1018,7 @@ Item {
                         }
 
                         // Row: Nakshatra
-                        Label { text: i18n("Chandra Nakshatra:"); font.bold: true; opacity: 0.8 }
+                        Label { text: I18n.tr("panchanga.nakshatra", kaladarshana.langCode) + ":"; font.bold: true; opacity: 0.8 }
                         Label {
                             text: {
                                 if (!kaladarshana.selectedDayData) return "--";
@@ -980,11 +1039,7 @@ Item {
 
                         // Row: Sūrya Nakṣatra
                         Label {
-                            text: {
-                                if (root.configLang === "devanagari") return "सूर्य नक्षत्र:";
-                                if (root.configLang === "iast") return "Sūrya Nakṣatra:";
-                                return "Surya Nakshatra:";
-                            }
+                            text: kaladarshana.txt("suryaNakshatra")
                             font.bold: true
                             opacity: 0.8
                         }
@@ -1010,7 +1065,7 @@ Item {
                         }
 
                         // Row: Yoga
-                        Label { text: i18n("Yoga:"); font.bold: true; opacity: 0.8; visible: root.configCalendarSystem !== "saura" }
+                        Label { text: I18n.tr("panchanga.yoga", kaladarshana.langCode) + ":"; font.bold: true; opacity: 0.8; visible: root.configCalendarSystem !== "saura" }
                         Label {
                             visible: root.configCalendarSystem !== "saura"
                             text: {
@@ -1031,7 +1086,7 @@ Item {
                         }
 
                         // Row: Karana
-                        Label { text: i18n("Karana:"); font.bold: true; opacity: 0.8; visible: root.configCalendarSystem !== "saura" }
+                        Label { text: I18n.tr("panchanga.karana", kaladarshana.langCode) + ":"; font.bold: true; opacity: 0.8; visible: root.configCalendarSystem !== "saura" }
                         Label {
                             visible: root.configCalendarSystem !== "saura"
                             text: {
@@ -1052,11 +1107,11 @@ Item {
                         }
 
                         // Row: Ritu & Ayana
-                        Label { text: i18n("Ritu & Ayana:"); font.bold: true; opacity: 0.8 }
+                        Label { text: I18n.tr("panchanga.ritu", kaladarshana.langCode) + " & " + I18n.tr("panchanga.ayana", kaladarshana.langCode) + ":"; font.bold: true; opacity: 0.8 }
                         Label { text: kaladarshana.selectedDayData ? `${kaladarshana.selectedDayData.ritu} • ${kaladarshana.selectedDayData.ayana}` : "--"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
 
                         // Row: Jovian Samvatsara & Years
-                        Label { text: i18n("Samvatsara:"); font.bold: true; opacity: 0.8 }
+                        Label { text: I18n.tr("panchanga.samvatsara", kaladarshana.langCode) + ":"; font.bold: true; opacity: 0.8 }
                         Label { 
                             text: kaladarshana.selectedDayData ? `${kaladarshana.selectedDayData.samvatsara}` : "--"
                             font.bold: true
@@ -1064,9 +1119,9 @@ Item {
                             wrapMode: Text.WordWrap
                         }
 
-                        Label { text: i18n("Era Years:"); font.bold: true; opacity: 0.8 }
+                        Label { text: I18n.tr("panchanga.eraYears", kaladarshana.langCode) + ":"; font.bold: true; opacity: 0.8 }
                         Label { 
-                            text: kaladarshana.selectedDayData ? `Shaka ${kaladarshana.selectedDayData.shaka_year} • Vikram ${kaladarshana.selectedDayData.vikram_year} • Kali ${kaladarshana.selectedDayData.kali_year}` : "--"
+                            text: kaladarshana.selectedDayData ? `${kaladarshana.txt("shaka")} ${kaladarshana.selectedDayData.shaka_year} • ${kaladarshana.txt("vikram")} ${kaladarshana.selectedDayData.vikram_year} • ${kaladarshana.txt("kali")} ${kaladarshana.selectedDayData.kali_year}` : "--"
                             font.pixelSize: Kirigami.Units.gridUnit * 0.7
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
@@ -1074,14 +1129,14 @@ Item {
 
                         // Row: Lagna (at sunrise) & its adhipati
                         Label {
-                            text: root.configLang === "devanagari" ? "लग्न:" : (root.configLang === "iast" ? "Lagna:" : "Lagna:")
+                            text: kaladarshana.txt("lagna")
                             font.bold: true
                             opacity: 0.8
                         }
                         Label {
                             text: kaladarshana.selectedDayData
                                   ? (kaladarshana.selectedDayData.lagna_live
-                                     ? `${kaladarshana.selectedDayData.lagna_live} (${kaladarshana.selectedDayData.lagna_live_adhipati}) · ${i18n("Sunrise")}: ${kaladarshana.selectedDayData.lagna}`
+                                     ? `${kaladarshana.selectedDayData.lagna_live} (${kaladarshana.selectedDayData.lagna_live_adhipati}) · ${kaladarshana.txt("sunrise")}: ${kaladarshana.selectedDayData.lagna}`
                                      : `${kaladarshana.selectedDayData.lagna} (${kaladarshana.selectedDayData.lagna_adhipati})`)
                                   : "--"
                             Layout.fillWidth: true
@@ -1096,7 +1151,7 @@ Item {
                         Layout.fillWidth: true
                         spacing: Kirigami.Units.smallSpacing * 1.5
 
-                        Label { text: i18n("Daily Sun & Moon Times:"); font.bold: true }
+                        Label { text: kaladarshana.txt("sunMoonTimes"); font.bold: true }
                         
                         GridLayout {
                             columns: 3
@@ -1106,19 +1161,19 @@ Item {
                             
                             ColumnLayout {
                                 spacing: 4
-                                Label { text: `☀️ Rise: ${kaladarshana.selectedDayData ? kaladarshana.selectedDayData.sunrise : "--"}` }
-                                Label { text: `☀️ Set:  ${kaladarshana.selectedDayData ? kaladarshana.selectedDayData.sunset : "--"}` }
+                                Label { text: `☀️ ${kaladarshana.txt("rise")} ${kaladarshana.selectedDayData ? kaladarshana.selectedDayData.sunrise : "--"}` }
+                                Label { text: `☀️ ${kaladarshana.txt("set")}  ${kaladarshana.selectedDayData ? kaladarshana.selectedDayData.sunset : "--"}` }
                             }
 
                             ColumnLayout {
                                 spacing: 4
-                                Label { text: `🌙 Rise: ${kaladarshana.selectedDayData ? kaladarshana.selectedDayData.moonrise : "--"}` }
-                                Label { text: `🌙 Set:  ${kaladarshana.selectedDayData ? kaladarshana.selectedDayData.moonset : "--"}` }
+                                Label { text: `🌙 ${kaladarshana.txt("rise")} ${kaladarshana.selectedDayData ? kaladarshana.selectedDayData.moonrise : "--"}` }
+                                Label { text: `🌙 ${kaladarshana.txt("set")}  ${kaladarshana.selectedDayData ? kaladarshana.selectedDayData.moonset : "--"}` }
                             }
 
                             ColumnLayout {
                                 spacing: 4
-                                Label { text: `✨ Brahma:` }
+                                Label { text: `✨ ${kaladarshana.txt("brahma")}` }
                                 Label { text: `${kaladarshana.selectedDayData ? kaladarshana.selectedDayData.brahma_muhurta : "--"}` }
                             }
                         }
@@ -1129,26 +1184,26 @@ Item {
                         Layout.fillWidth: true
                         spacing: Kirigami.Units.smallSpacing * 1.5
 
-                        Label { text: i18n("Auspicious / Inauspicious Periods:"); font.bold: true }
+                        Label { text: kaladarshana.txt("periods"); font.bold: true }
                         
                         GridLayout {
                             columns: 2
                             rowSpacing: Kirigami.Units.smallSpacing * 1.2
                             columnSpacing: Kirigami.Units.largeSpacing * 1.5
 
-                            Label { text: "Abhijit Muhurta:" }
+                            Label { text: kaladarshana.txt("abhijit") }
                             Label { text: kaladarshana.selectedDayData ? kaladarshana.selectedDayData.abhijit_muhurta : "--"; font.bold: true; color: "#2ecc71" }
 
-                            Label { text: "Vijaya Muhurta:" }
+                            Label { text: kaladarshana.txt("vijaya") }
                             Label { text: kaladarshana.selectedDayData && kaladarshana.selectedDayData.vijaya_muhurta ? kaladarshana.selectedDayData.vijaya_muhurta : "--"; font.bold: true; color: "#2ecc71" }
 
-                            Label { text: "Godhuli Muhurta:" }
+                            Label { text: kaladarshana.txt("godhuli") }
                             Label { text: kaladarshana.selectedDayData && kaladarshana.selectedDayData.godhuli_muhurta ? kaladarshana.selectedDayData.godhuli_muhurta : "--"; font.bold: true; color: "#2ecc71" }
 
-                            Label { text: "Nishita Kaal:" }
+                            Label { text: kaladarshana.txt("nishita") }
                             Label { text: kaladarshana.selectedDayData && kaladarshana.selectedDayData.nishita_muhurta ? kaladarshana.selectedDayData.nishita_muhurta : "--"; font.bold: true; color: "#9b59b6" }
 
-                            Label { text: root.configLang === "devanagari" ? "अग्निवास:" : "Agnivasa:" }
+                            Label { text: kaladarshana.txt("agnivasa") }
                             Label {
                                 text: kaladarshana.selectedDayData && kaladarshana.selectedDayData.agnivasa
                                     ? kaladarshana.selectedDayData.agnivasa.location
@@ -1159,13 +1214,13 @@ Item {
                                     : "#e74c3c"
                             }
 
-                            Label { text: "Rahu Kala:" }
+                            Label { text: kaladarshana.txt("rahuKala") }
                             Label { text: kaladarshana.selectedDayData ? kaladarshana.selectedDayData.rahu_kala : "--"; font.bold: true; color: "#e74c3c" }
 
-                            Label { text: "Yamaghanta:" }
+                            Label { text: kaladarshana.txt("yamaghanta") }
                             Label { text: kaladarshana.selectedDayData ? kaladarshana.selectedDayData.yamaghanta : "--"; font.bold: true; color: "#e74c3c" }
 
-                            Label { text: "Gulika:" }
+                            Label { text: kaladarshana.txt("gulika") }
                             Label { text: kaladarshana.selectedDayData ? kaladarshana.selectedDayData.gulika : "--"; font.bold: true; color: "#f1c40f" }
                         }
                     }
@@ -1177,13 +1232,13 @@ Item {
                         Layout.fillWidth: true
                         spacing: Kirigami.Units.smallSpacing * 1.5
 
-                        Label { text: i18n("Choghadiya Muhurtas:"); font.bold: true }
+                        Label { text: kaladarshana.txt("choghadiya"); font.bold: true }
 
                         TabBar {
                             id: choghadiyaTabBar
                             Layout.fillWidth: true
-                            TabButton { text: i18n("Daytime") }
-                            TabButton { text: i18n("Nighttime") }
+                            TabButton { text: kaladarshana.txt("daytime") }
+                            TabButton { text: kaladarshana.txt("nighttime") }
                         }
 
                         ColumnLayout {
@@ -1237,7 +1292,7 @@ Item {
                         visible: kaladarshana.selectedDayData && kaladarshana.selectedDayData.date === root.getTodayString()
                         
                         Label {
-                            text: (root.configLang === "devanagari") ? "वर्तमान घडी:विपल काल:" : i18n("Current Ghadi:Vipal time:")
+                            text: kaladarshana.txt("currentGhadi")
                             font.bold: true
                         }
                         

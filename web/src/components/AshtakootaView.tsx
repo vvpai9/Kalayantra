@@ -96,7 +96,7 @@ export const AshtakootaView: React.FC<AshtakootaViewProps> = ({ language = 'en' 
 
             <div className="grid grid-cols-3 gap-2 text-xs">
               <div className="col-span-2">
-                <label className="block text-slate-400 text-[10px] uppercase mb-1">{language === 'iast' ? 'Nakṣatra' : 'Nakshatra'}</label>
+                <label className="block text-slate-400 text-[10px] uppercase mb-1">{pickLang({ en: 'Nakshatra', iast: 'Nakṣatra', sa: 'नक्षत्रम्', kn: 'ನಕ್ಷತ್ರ' }, language)}</label>
                 <select
                   value={brideNakIdx}
                   onChange={(e) => setBrideNakIdx(Number(e.target.value))}
@@ -111,7 +111,7 @@ export const AshtakootaView: React.FC<AshtakootaViewProps> = ({ language = 'en' 
               </div>
 
               <div>
-                <label className="block text-slate-400 text-[10px] uppercase mb-1">{language === 'iast' ? 'Pāda' : 'Pada'}</label>
+                <label className="block text-slate-400 text-[10px] uppercase mb-1">{pickLang({ en: 'Pada', iast: 'Pāda', sa: 'पादः', kn: 'ಪಾದ' }, language)}</label>
                 <select
                   value={bridePada}
                   onChange={(e) => setBridePada(Number(e.target.value))}
@@ -119,7 +119,7 @@ export const AshtakootaView: React.FC<AshtakootaViewProps> = ({ language = 'en' 
                 >
                   {[1, 2, 3, 4].map(p => (
                     <option key={`bp-${p}`} value={p} className="bg-slate-900 text-slate-100">
-                      {language === 'iast' ? 'Pāda' : 'Pada'} {p}
+                      {pickLang({ en: 'Pada', iast: 'Pāda', sa: 'पादः', kn: 'ಪಾದ' }, language)} {p}
                     </option>
                   ))}
                 </select>
@@ -154,7 +154,7 @@ export const AshtakootaView: React.FC<AshtakootaViewProps> = ({ language = 'en' 
             </div>
 
             <h3 className="font-heading text-lg font-bold text-slate-100 mt-1">
-              {language === 'iast' ? 'Guṇa Milāna Assessment' : 'Guna Milan Assessment'}
+              {pickLang({ en: 'Guna Milan Assessment', iast: 'Guṇa-melana-nirṇayaḥ', sa: 'गुणमेलननिर्णयः', kn: 'ಗುಣ ಮಿಲನ ನಿರ್ಣಯ' }, language)}
             </h3>
 
             <p className="text-xs text-slate-300 mt-0.5 max-w-xl">
@@ -189,7 +189,7 @@ export const AshtakootaView: React.FC<AshtakootaViewProps> = ({ language = 'en' 
             <div className="bg-rose-950/30 border border-rose-500/40 rounded-xl p-4 space-y-2">
               <div className="flex items-center gap-2 text-xs font-bold text-rose-300 uppercase tracking-wider">
                 <AlertTriangle className="w-4 h-4 text-rose-400" />
-                <span>{language === 'iast' ? 'Active Doṣa Flags' : 'Active Dosha Flags'} ({doshas.length})</span>
+                <span>{pickLang({ en: 'Active Dosha Flags', iast: 'Vidyamāna-doṣāḥ', sa: 'विद्यमानदोषाः', kn: 'ಸಕ್ರಿಯ ದೋಷಗಳು' }, language)} ({doshas.length})</span>
               </div>
               <ul className="space-y-1 text-xs text-rose-200/90 list-disc list-inside">
                 {doshas.map((d, i) => (
@@ -203,7 +203,7 @@ export const AshtakootaView: React.FC<AshtakootaViewProps> = ({ language = 'en' 
             <div className="bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-4 space-y-2">
               <div className="flex items-center gap-2 text-xs font-bold text-emerald-300 uppercase tracking-wider">
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                <span>{language === 'iast' ? 'Classical Doṣa Cancellations' : 'Classical Dosha Cancellations'} ({cancellations.length})</span>
+                <span>{pickLang({ en: 'Classical Dosha Cancellations', iast: 'Śāstrīya-doṣa-parihārāḥ', sa: 'शास्त्रीयदोषपरिहाराः', kn: 'ಶಾಸ್ತ್ರೀಯ ದೋಷ ಪರಿಹಾರಗಳು' }, language)} ({cancellations.length})</span>
               </div>
               <ul className="space-y-1 text-xs text-emerald-200/90 list-disc list-inside">
                 {cancellations.map((c, i) => (
@@ -219,7 +219,7 @@ export const AshtakootaView: React.FC<AshtakootaViewProps> = ({ language = 'en' 
       <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
         <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-800 text-xs">
           <span className="font-heading font-semibold text-sm text-slate-100">
-            {language === 'iast' ? 'Aṣṭakūṭa Detailed Factor Breakdown' : 'Ashtakoota Detailed Factor Breakdown'}
+            {pickLang({ en: 'Ashtakoota Detailed Factor Breakdown', iast: 'Aṣṭakūṭa-kūṭa-vibhāgaḥ', sa: 'अष्टकूटविभागः', kn: 'ಅಷ್ಟಕೂಟ ವಿವರವಾದ ವಿಭಾಗ' }, language)}
           </span>
           <span className="text-slate-400">
             Total 8 Factors (1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 = 36 Pts)

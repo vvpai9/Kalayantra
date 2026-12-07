@@ -830,15 +830,107 @@ def graha_fact_sheet(idx: int, ctx: dict, drishti: dict | None = None,
 #  Evidence graph  (conclusion → factors → rule → source)
 # ---------------------------------------------------------------------------
 
+_YOGA_L10N = {
+    "pancha_mahapurusha": {
+        "name": {"en": "Pancha Mahapurusha Yoga", "iast": "Pañca-mahāpuruṣa-yogaḥ", "sa": "पञ्चमहापुरुषयोगः", "kn": "ಪಂಚಮಹಾಪುರುಷ ಯೋಗ"},
+        "condition": {"en": "Mars/Mercury/Jupiter/Venus/Saturn in a kendra (1/4/7/10) in own or exalted sign", "iast": "Bhaumādīnāṁ pañcānāṁ kendre svakṣetre ucca-rāśau vā sthitiḥ", "sa": "भौमादीनां पञ्चानां केन्द्रे स्वक्षेत्रे उच्चराशौ वा स्थितिः", "kn": "ಕುಜ/ಬುಧ/ಗುರು/ಶುಕ್ರ/ಶನಿ ಕೇಂದ್ರದಲ್ಲಿ (1/4/7/10) ಸ್ವಕ್ಷೇತ್ರ ಅಥವಾ ಉಚ್ಚ ರಾಶಿಯಲ್ಲಿ ಸ್ಥಿತ"},
+        "interpretation": {"en": "Distinguished character and enduring accomplishment.", "iast": "Uttama-śīlaṁ dīrgha-kālikaṁ yaśaś ca.", "sa": "उत्तमशीलं दीर्घकालिकं यशश्च।", "kn": "ಉತ್ತಮ ವ್ಯಕ್ತಿತ್ವ ಹಾಗೂ ಶಾಶ್ವತ ಸಾಧನೆ."},
+    },
+    "gajakesari": {
+        "name": {"en": "Gajakesari Yoga", "iast": "Gajakesarī-yogaḥ", "sa": "गजकेसरीयोगः", "kn": "ಗಜಕೇಸರಿ ಯೋಗ"},
+        "condition": {"en": "Guru in a kendra (1/4/7/10) from Chandra", "iast": "Candrāt kendre Guruḥ", "sa": "चन्द्रात् केन्द्रे गुरुः", "kn": "ಚಂದ್ರನಿಂದ ಕೇಂದ್ರದಲ್ಲಿ (1/4/7/10) ಗುರು"},
+        "interpretation": {"en": "Wisdom, respected standing and steady prosperity.", "iast": "Prajñā, pratiṣṭhā, sthirā samṛddhiś ca.", "sa": "प्रज्ञा, प्रतिष्ठा, स्थिरा समृद्धिश्च।", "kn": "ಬುದ್ಧಿವಂತಿಕೆ, ಗೌರವ ಮತ್ತು ಸ್ಥಿರ ಸಮೃದ್ಧಿ."},
+    },
+    "budhaditya": {
+        "name": {"en": "Budhaditya Yoga", "iast": "Budhāditya-yogaḥ", "sa": "बुधादित्ययोगः", "kn": "ಬುಧಾದಿತ್ಯ ಯೋಗ"},
+        "condition": {"en": "Surya and Budha occupy the same sign", "iast": "Sūrya-Budhayoḥ eka-rāśau yutiḥ", "sa": "सूर्यबुधयोः एकराशौ युतिः", "kn": "ಸೂರ್ಯ ಮತ್ತು ಬುಧರು ಒಂದೇ ರಾಶಿಯಲ್ಲಿ ಯುತಿಯಲ್ಲಿದ್ದಾರೆ"},
+        "interpretation": {"en": "Sharp intellect, clarity of speech and analytical skill.", "iast": "Tīkṣṇa-buddhiḥ, vākpaṭutā, vivekaś ca.", "sa": "तीक्ष्णबुद्धिः, वाक्पटुता, विवेकश्च।", "kn": "ತೀಕ್ಷ್ಣ ಬುದ್ಧಿ, ವಾಕ್ಚಾತುರ್ಯ ಮತ್ತು ವಿಶ್ಲೇಷಣಾ ಕೌಶಲ್ಯ."},
+    },
+    "chandra_mangala": {
+        "name": {"en": "Chandra–Mangala Yoga", "iast": "Candra-Maṅgala-yogaḥ", "sa": "चन्द्रमङ्गलयोगः", "kn": "ಚಂದ್ರ-ಮಂಗಳ ಯೋಗ"},
+        "condition": {"en": "Chandra and Mangala conjunct or mutually aspect", "iast": "Candra-Maṅgalayoḥ yutiḥ paraspara-dṛṣṭiḥ vā", "sa": "चन्द्रमङ्गलयोः युतिः परस्परदृष्टिः वा", "kn": "ಚಂದ್ರ ಮತ್ತು ಮಂಗಳ ಯುತಿ ಅಥವಾ ಪರಸ್ಪರ ದೃಷ್ಟಿ"},
+        "interpretation": {"en": "Enterprise, financial drive and resolute action.", "iast": "Udyamaḥ, dhana-sañcayaḥ, dṛḍha-kriyā ca.", "sa": "उद्यमः, धनसञ्चयः, दृढक्रिया च।", "kn": "ಉದ್ಯಮಶೀಲತೆ, ಆರ್ಥಿಕ ಪ್ರಗತಿ ಮತ್ತು ದೃಢ ನಿರ್ಧಾರ."},
+    },
+    "adhi_yoga": {
+        "name": {"en": "Adhi Yoga", "iast": "Adhi-yogaḥ", "sa": "अधियोगः", "kn": "ಅಧಿ ಯೋಗ"},
+        "condition": {"en": "Natural benefics in the 6th, 7th or 8th from Chandra", "iast": "Candrāt 6/7/8-bhāveṣu śubha-grahāḥ", "sa": "चन्द्रात् ६/७/८-भावेशु शुभग्रहाः", "kn": "ಚಂದ್ರನಿಂದ 6, 7 ಅಥವಾ 8ನೇ ಭಾವಗಳಲ್ಲಿ ಶುಭ ಗ್ರಹಗಳು"},
+        "interpretation": {"en": "Leadership, composure and material stability.", "iast": "Netṛtvaṁ, dhairyaṁ, sampattiś ca.", "sa": "नेतृत्वं, धैर्यं, सम्पत्तिश्च।", "kn": "ನಾಯಕತ್ವ, ಸ್ಥೈರ್ಯ ಮತ್ತು ಸಂಪತ್ತು."},
+    },
+    "sunapha": {
+        "name": {"en": "Sunapha Yoga", "iast": "Sunaphā-yogaḥ", "sa": "सुनफायोगः", "kn": "ಸುನಫಾ ಯೋಗ"},
+        "condition": {"en": "A graha in the 2nd from Chandra", "iast": "Candrāt dvitīye grahaḥ", "sa": "चन्द्रात् द्वितीये ग्रहः", "kn": "ಚಂದ್ರನಿಂದ 2ನೇ ಭಾವದಲ್ಲಿ ಗ್ರಹ"},
+        "interpretation": {"en": "Intelligence, wealth and self-effort.", "iast": "Buddhiḥ, vittaṁ, svapuruṣārthaś ca.", "sa": "बुद्धिः, वित्तं, स्वपुरुषार्थश्च।", "kn": "ಬುದ್ಧಿವಂತಿಕೆ, ಸಂಪತ್ತು ಮತ್ತು ಸ್ವಪ್ರಯತ್ನ."},
+    },
+    "anapha": {
+        "name": {"en": "Anapha Yoga", "iast": "Anaphā-yogaḥ", "sa": "अनफायोगः", "kn": "ಅನಫಾ ಯೋಗ"},
+        "condition": {"en": "A graha in the 12th from Chandra", "iast": "Candrāt dvādaśe grahaḥ", "sa": "चन्द्रात् द्वादशे ग्रहः", "kn": "ಚಂದ್ರನಿಂದ 12ನೇ ಭಾವದಲ್ಲಿ ಗ್ರಹ"},
+        "interpretation": {"en": "Good conduct, poise and inner contentment.", "iast": "Sadācāraḥ, sthairyaṁ, manaḥśāntiś ca.", "sa": "सदाचारः, स्थैर्यं, मनःशान्तिश्च।", "kn": "ಸದಾಚಾರ, ಸಂಯಮ ಮತ್ತು ಮಾನಸಿಕ ನೆಮ್ಮದಿ."},
+    },
+    "durudhara": {
+        "name": {"en": "Durudhara Yoga", "iast": "Durudharā-yogaḥ", "sa": "दुरुधरायोगः", "kn": "ದುರುಧರಾ ಯೋಗ"},
+        "condition": {"en": "Grahas on both sides (2nd and 12th) of Chandra", "iast": "Candrāt ubhayataḥ (2/12) grahāḥ", "sa": "चन्द्रात् उभयतः (२/१२) ग्रहाः", "kn": "ಚಂದ್ರನ ಎರಡೂ ಬದಿಗಳಲ್ಲಿ (2 ಮತ್ತು 12) ಗ್ರಹಗಳು"},
+        "interpretation": {"en": "Generosity, support and balanced fortune.", "iast": "Audāryaṁ, sahāyaḥ, samatā ca.", "sa": "औदार्यं, सहायः, समता च।", "kn": "ಔದಾರ್ಯ, ಸಹಾಯ ಮತ್ತು ಸಮತೋಲಿತ ಭಾಗ್ಯ."},
+    },
+    "kemadruma": {
+        "name": {"en": "Kemadruma Yoga", "iast": "Kemadruma-yogaḥ", "sa": "केमद्रुमयोगः", "kn": "ಕೇಮದ್ರುಮ ಯೋಗ"},
+        "condition": {"en": "No grahas in 2nd/12th from Chandra", "iast": "Candrāt 2/12-bhāvau riktau", "sa": "चन्द्रात् २/१२-भावौ रिक्तौ", "kn": "ಚಂದ್ರನಿಂದ 2/12ನೇ ಭಾವಗಳಲ್ಲಿ ಗ್ರಹಗಳಿಲ್ಲ"},
+        "interpretation": {"en": "Self-reliance forged through solitary effort.", "iast": "Svāvalambanaṁ ekāki-śrameṇa siddhiḥ.", "sa": "स्वावलम्बनम् एकाकिश्रमेण सिद्धिः।", "kn": "ಸ್ವಾವಲಂಬನೆ ಮತ್ತು ಏಕಾಂಗಿ ಪ್ರಯತ್ನದಿಂದ ಯಶಸ್ಸು."},
+    },
+    "neecha_bhanga": {
+        "name": {"en": "Neecha Bhanga Raja Yoga", "iast": "Nīca-bhaṅga-rāja-yogaḥ", "sa": "नीचभङ्गराजयोगः", "kn": "ನೀಚಭಂಗ ರಾಜಯೋಗ"},
+        "condition": {"en": "Debilitation of a graha cancelled by classical rules", "iast": "Nīca-grahasya śāstrīya-bhaṅgaḥ", "sa": "नीचग्रहस्य शास्त्रीयभङ्गः", "kn": "ನೀಚ ಗ್ರಹದ ನೀಚತ್ವಕ್ಕೆ ಶಾಸ್ತ್ರೀಯ ಭಂಗ"},
+        "interpretation": {"en": "Initial struggle gives way to resilience and rise.", "iast": "Ārambha-saṅgharṣāt param utthānam.", "sa": "आरम्भसङ्घर्षात् परम् उत्थानम्।", "kn": "ಆರಂಭಿಕ ಹೋರಾಟದ ನಂತರ ಉನ್ನತಿ ಮತ್ತು ಯಶಸ್ಸು."},
+    },
+    "vipareeta": {
+        "name": {"en": "Vipareeta Raja Yoga", "iast": "Viparīta-rāja-yogaḥ", "sa": "विपरीतराजयोगः", "kn": "ವಿಪರೀತ ರಾಜಯೋಗ"},
+        "condition": {"en": "Dusthana lord (6/8/12) placed in another dusthana", "iast": "Dusthānādhipatiḥ (6/8/12) dusthāne sthitaḥ", "sa": "दुःस्थानाधिपतिः (६/८/१२) दुःस्थाने स्थितः", "kn": "ದುಸ್ಥಾನಾಧಿಪತಿ (6/8/12) ಮತ್ತೊಂದು ದುಸ್ಥಾನದಲ್ಲಿ ಸ್ಥಿತ"},
+        "interpretation": {"en": "Adversity is converted into success; gains after struggle.", "iast": "Vipadaḥ siddhau pariṇatiḥ; saṅgharṣāt lābhaḥ.", "sa": "विपदः सिद्धौ परिणतिः; सङ्घर्षात् लाभः।", "kn": "ಕಷ್ಟಗಳೇ ಯಶಸ್ಸಾಗಿ ಪರಿವರ್ತನೆ; ಹೋರಾಟದ ನಂತರ ಲಾಭ."},
+    },
+    "raja_yoga": {
+        "name": {"en": "Raja Yoga (kendra–trikona)", "iast": "Rāja-yogaḥ (Kendra-Trikoṇa)", "sa": "राजयोगः (केन्द्र-त्रिकोण)", "kn": "ರಾಜಯೋಗ (ಕೇಂದ್ರ-ತ್ರಿಕೋಣ)"},
+        "condition": {"en": "A kendra lord and a trikona lord conjunct, exchange signs, or mutually aspect", "iast": "Kendra-trikoṇa-patyoḥ yutiḥ parivartanaṁ dṛṣṭiḥ vā", "sa": "केन्द्रत्रिकोणपत्योः युतिः परिवर्तनं दृष्टिः वा", "kn": "ಕೇಂದ್ರಾಧಿಪತಿ ಮತ್ತು ತ್ರಿಕೋಣಾಧಿಪತಿಗಳ ಯುತಿ, ಪರಿವರ್ತನೆ ಅಥವಾ ಪರಸ್ಪರ ದೃಷ್ಟಿ"},
+        "interpretation": {"en": "Authority, status and success through rulership qualities.", "iast": "Adhikāraḥ, pratiṣṭhā, rājasī siddhiś ca.", "sa": "अधिकारः, प्रतिष्ठा, राजसी सिद्धिश्च।", "kn": "ಅಧಿಕಾರ, ಗೌರವ ಮತ್ತು ಉನ್ನತ ಪದವಿ."},
+    },
+    "dhana_yoga": {
+        "name": {"en": "Dhana Yoga", "iast": "Dhana-yogaḥ", "sa": "धनयोगः", "kn": "ಧನ ಯೋಗ"},
+        "condition": {"en": "Lords of wealth houses (2/11) linked with 1/5/9", "iast": "Dhana-lābheśayoḥ (2/11) lagna-pañcama-navameśaiḥ sambandhaḥ", "sa": "धनलाभेशयोः (२/११) लग्नपञ्चमनवमेशैः सम्बन्धः", "kn": "ಧನ-ಲಾಭಾಧಿಪತಿಗಳಿಗೆ (2/11) 1/5/9ನೇ ಅಧಿಪತಿಗಳೊಂದಿಗೆ ಸಂಬಂಧ"},
+        "interpretation": {"en": "Prosperity and resourcefulness.", "iast": "Samṛddhiḥ, vitta-lābhaś ca.", "sa": "समृद्धिः, वित्तलाभश्च।", "kn": "ಸಂಪತ್ತು, ಐಶ್ವರ್ಯ ಮತ್ತು ಆರ್ಥಿಕ ಲಾಭ."},
+    },
+}
+
+
+def _localize_yogas(yogas: list, lang: str) -> list:
+    import KalaI18n
+    lang = KalaI18n.normalize_lang(lang)
+    if lang == "en":
+        return yogas
+    out = []
+    for y in yogas:
+        yc = dict(y)
+        meta = _YOGA_L10N.get(yc.get("id", ""))
+        if meta:
+            yc["name"] = KalaI18n.pick(meta["name"], lang, f"yoga.{yc.get('id')}.name")
+            yc["condition"] = KalaI18n.pick(meta["condition"], lang, f"yoga.{yc.get('id')}.cond")
+            yc["interpretation"] = KalaI18n.pick(meta["interpretation"], lang, f"yoga.{yc.get('id')}.interp")
+        out.append(yc)
+    return out
+
+
 def _evidence_items(ctx: dict, drishti: dict, conjunctions: list,
                     yuddhas: list, yogas: list) -> list:
-    lang = ctx["lang"]
+    import KalaI18n
+    lang = KalaI18n.normalize_lang(ctx["lang"])
     planets = ctx["planets"]
     evidence = []
 
     for y in yogas:
         evidence.append({
-            "statement": f"{y['name']} is formed",
+            "statement": KalaI18n.pick({
+                "en": f"{y['name']} is formed",
+                "iast": f"{y['name']} sambhavati",
+                "sa": f"{y['name']} सम्भवति",
+                "kn": f"{y['name']} ಉಂಟಾಗಿದೆ",
+            }, lang, "bodha.yoga_formed"),
             "evidence": y.get("evidence", []),
             "rule": y.get("condition", ""),
             "source": y.get("source", ""),
@@ -852,7 +944,12 @@ def _evidence_items(ctx: dict, drishti: dict, conjunctions: list,
         g = KalaKosha.GRAHAS[lang][idx]
         for s in compute_graha_status(ctx).get(idx, []):
             evidence.append({
-                "statement": f"{g} carries the status {s['name']}",
+                "statement": KalaI18n.pick({
+                    "en": f"{g} carries the status {s['name']}",
+                    "iast": f"{g} — {s['name']}",
+                    "sa": f"{g} — {s['name']}",
+                    "kn": f"{g} — {s['name']}",
+                }, lang, "bodha.status"),
                 "evidence": [s.get("evidence", "")],
                 "rule": s.get("rule", ""),
                 "source": "Parāśarī Hora Śāstra",
@@ -862,8 +959,18 @@ def _evidence_items(ctx: dict, drishti: dict, conjunctions: list,
     for group in conjunctions:
         members = [KalaKosha.GRAHAS[lang][i] for i in group["grahas"]]
         evidence.append({
-            "statement": f"Conjunction (yuti) in {group['rashi_name']}",
-            "evidence": [f"{', '.join(members)} occupy {group['rashi_name']}"],
+            "statement": KalaI18n.pick({
+                "en": f"Conjunction (yuti) in {group['rashi_name']}",
+                "iast": f"{group['rashi_name']}-rāśau yutiḥ",
+                "sa": f"{group['rashi_name']}-राशौ युतिः",
+                "kn": f"{group['rashi_name']} ರಾಶಿಯಲ್ಲಿ ಯುತಿ",
+            }, lang, "bodha.conj"),
+            "evidence": [KalaI18n.pick({
+                "en": f"{', '.join(members)} occupy {group['rashi_name']}",
+                "iast": f"{', '.join(members)} — {group['rashi_name']}",
+                "sa": f"{', '.join(members)} — {group['rashi_name']}",
+                "kn": f"{', '.join(members)} — {group['rashi_name']}",
+            }, lang, "bodha.conj_ev")],
             "rule": "Same-rāśi occupancy on D1",
             "source": "Parāśarī Hora Śāstra",
             "weight": 1,
@@ -945,11 +1052,13 @@ def _answers_dict(ctx: dict, fact_sheets: dict,
 # ---------------------------------------------------------------------------
 
 def analyze_chart(kundali: dict, lang: str = "en") -> dict:
+    import KalaI18n
+    lang = KalaI18n.normalize_lang(lang)
     ctx = _build_context(kundali, lang)
     drishti = compute_drishti(ctx)
     conjunctions = compute_conjunctions(ctx)
     yuddhas = compute_yuddhas(ctx)
-    yogas = compute_yogas(ctx, drishti)
+    yogas = _localize_yogas(compute_yogas(ctx, drishti), lang)
     fact_sheets = {idx: graha_fact_sheet(idx, ctx, drishti, conjunctions, yogas, yuddhas)
                    for idx in range(9)}
     evidence = _evidence_items(ctx, drishti, conjunctions, yuddhas, yogas)
@@ -986,6 +1095,8 @@ def analyze_chart(kundali: dict, lang: str = "en") -> dict:
 # ---------------------------------------------------------------------------
 
 def query_chart(kundali: dict, lang: str = "en") -> dict:
+    import KalaI18n
+    lang = KalaI18n.normalize_lang(lang)
     """Return the programmatic Q&A answers for a Kundali (no AI involved)."""
     return analyze_chart(kundali, lang)["answers"]
 
