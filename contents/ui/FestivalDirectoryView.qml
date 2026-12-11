@@ -34,7 +34,7 @@ Item {
             "addHeader": "Add Recurring Lunar Event to a Separate List",
             "list": "List:",
             "eventName": "Event Name:",
-            "eventPlaceholder": "e.g. Peethadhipati Aradhana / Janmadin / Kuladevata Puja",
+            "eventPlaceholder": "e.g. Janmadin / Anniversary / Kuladevata Puja",
             "masa": "Masa:",
             "pakshaTithi": "Paksha / Tithi:",
             "system": "System:",
@@ -67,7 +67,7 @@ Item {
             "addHeader": "Pṛthak Sūcyāṁ Punaḥ-āvartamānaṁ Cāndra-kāryaṁ Yojayatu",
             "list": "Sūcī:",
             "eventName": "Kārya-nāma:",
-            "eventPlaceholder": "yathā — Pīṭhādhipati-ārādhanā / Janmadinam / Kuladevatā-pūjā",
+            "eventPlaceholder": "yathā — Janmadinam / Vārṣikotsavaḥ / Kuladevatā-pūjā",
             "masa": "Māsaḥ:",
             "pakshaTithi": "Pakṣaḥ / Tithiḥ:",
             "system": "Paddhatiḥ:",
@@ -100,7 +100,7 @@ Item {
             "addHeader": "पृथक् सूच्यां पुनरावर्तमानं चान्द्रकार्यं योजयतु",
             "list": "सूची:",
             "eventName": "कार्यनाम:",
-            "eventPlaceholder": "यथा — पीठाधिपति-आराधना / जन्मदिनम् / कुलदेवतापूजा",
+            "eventPlaceholder": "यथा — जन्मदिनम् / वार्षिकोत्सवः / कुलदेवतापूजा",
             "masa": "मासः:",
             "pakshaTithi": "पक्षः / तिथिः:",
             "system": "पद्धतिः:",
@@ -133,7 +133,7 @@ Item {
             "addHeader": "ಪ್ರತ್ಯೇಕ ಪಟ್ಟಿಗೆ ಪುನರಾವರ್ತಿತ ಚಾಂದ್ರ ಕಾರ್ಯಕ್ರಮ ಸೇರಿಸಿ",
             "list": "ಪಟ್ಟಿ:",
             "eventName": "ಕಾರ್ಯಕ್ರಮದ ಹೆಸರು:",
-            "eventPlaceholder": "ಉದಾ. ಪೀಠಾಧಿಪತಿ ಆರಾಧನೆ / ಜನ್ಮದಿನ / ಕುಲದೇವತಾ ಪೂಜೆ",
+            "eventPlaceholder": "ಉದಾ. ಜನ್ಮದಿನ / ವಾರ್ಷಿಕೋತ್ಸವ / ಕುಲದೇವತಾ ಪೂಜೆ",
             "masa": "ಮಾಸ:",
             "pakshaTithi": "ಪಕ್ಷ / ತಿಥಿ:",
             "system": "ಪದ್ಧತಿ:",
@@ -170,7 +170,8 @@ Item {
     ]
     readonly property var editableLists: [
         { "id": "custom", "label": "My Custom Tithis" },
-        { "id": "family", "label": "Family Functions" }
+        { "id": "family", "label": "Family Functions" },
+        { "id": "private", "label": "Private (Calendar Only)" }
     ]
     property bool showNotifPanel: false
     property var notifSettings: null
@@ -455,7 +456,7 @@ Item {
             }
         }
 
-        // Inline "Add to List" Form (Math Tradition / My Custom Tithis / Family Functions)
+        // Inline "Add to List" Form (My Custom Tithis / Family Functions)
         Rectangle {
             Layout.fillWidth: true
             visible: view.showAddForm
@@ -583,7 +584,7 @@ Item {
                 width: parent.width - 12
                 spacing: 6
 
-                // Saved definitions for editable lists (math / custom / family) with Delete button
+                // Saved definitions for editable lists (custom / family) with Delete button
                 ColumnLayout {
                     Layout.fillWidth: true
                     visible: view.activeListId !== "all" && view.activeListId !== "common" && view.listItems.length > 0

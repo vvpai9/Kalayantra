@@ -719,6 +719,54 @@ def _evaluate_dhana(ctx) -> list:
     return []
 
 
+def _evaluate_mangal_dosha(ctx: dict) -> list:
+    planets = ctx["planets"]
+    mars = planets.get(2, {})
+    h = mars.get("house")
+    if h not in (1, 2, 4, 7, 8, 12):
+        return []
+    dig = mars.get("dignity_code", "neutral")
+    cancelled = dig in ("own", "moolatrikona", "exalted")
+    return [{
+        "id": "mangal_dosha", "name": "Mangal Dosha (Kuja Dosha)",
+        "strength": 1 if cancelled else 2,
+        "participants": [2],
+        "source": "Bṛhat Parāśara Horā Śāstra / Muhūrta Cintāmaṇi",
+        "tradition": "Parāśarī",
+        "condition": f"Mangala in the {h}th house from Lagna",
+        "exception": "Mitigated when Mangala is in own or exalted sign" if cancelled else "",
+        "interpretation": "Intensifies martial drive in relationships; mitigated if strong or matched." if cancelled else "Requires Ashtakoota/Kuja compatibility check in marriage.",
+        "evidence": [f"{KalaKosha.GRAHAS[ctx['lang']][2]} in house {h}"],
+    }]
+
+
+def _evaluate_kala_sarpa(ctx: dict) -> list:
+    planets = ctx["planets"]
+    rahu_lon = planets.get(7, {}).get("longitude")
+    ketu_lon = planets.get(8, {}).get("longitude")
+    if rahu_lon is None or ketu_lon is None:
+        return []
+    # Check if all 7 planets (0..6) lie strictly on one side of the Rahu-Ketu axis
+    lons = [planets[i].get("longitude") for i in range(7) if planets.get(i, {}).get("longitude") is not None]
+    if len(lons) < 7:
+        return []
+    arc_rk = all(((l - rahu_lon) % 360.0) <= ((ketu_lon - rahu_lon) % 360.0) for l in lons)
+    arc_kr = all(((l - ketu_lon) % 360.0) <= ((rahu_lon - ketu_lon) % 360.0) for l in lons)
+    if not (arc_rk or arc_kr):
+        return []
+    return [{
+        "id": "kala_sarpa", "name": "Kala Sarpa Yoga",
+        "strength": 2,
+        "participants": [7, 8],
+        "source": "Classical Phalita Jyotiṣa",
+        "tradition": "Parāśarī",
+        "condition": "All seven grahas (Surya through Shani) hemmed between Rahu and Ketu",
+        "exception": "",
+        "interpretation": "Concentrates life-karma along the Rahu-Ketu axis; brings intense focus after early hurdles.",
+        "evidence": [f"{KalaKosha.GRAHAS[ctx['lang']][7]}–{KalaKosha.GRAHAS[ctx['lang']][8]} axis encloses all 7 grahas"],
+    }]
+
+
 def compute_yogas(ctx: dict, drishti: dict) -> list:
     ctx["_drishti"] = drishti
     evaluators = [
@@ -732,6 +780,8 @@ def compute_yogas(ctx: dict, drishti: dict) -> list:
         _evaluate_vipareeta,
         _evaluate_raja_yoga,
         _evaluate_dhana,
+        _evaluate_mangal_dosha,
+        _evaluate_kala_sarpa,
     ]
     result = []
     for fn in evaluators:
@@ -895,6 +945,16 @@ _YOGA_L10N = {
         "name": {"en": "Dhana Yoga", "iast": "Dhana-yogaḥ", "sa": "धनयोगः", "kn": "ಧನ ಯೋಗ"},
         "condition": {"en": "Lords of wealth houses (2/11) linked with 1/5/9", "iast": "Dhana-lābheśayoḥ (2/11) lagna-pañcama-navameśaiḥ sambandhaḥ", "sa": "धनलाभेशयोः (२/११) लग्नपञ्चमनवमेशैः सम्बन्धः", "kn": "ಧನ-ಲಾಭಾಧಿಪತಿಗಳಿಗೆ (2/11) 1/5/9ನೇ ಅಧಿಪತಿಗಳೊಂದಿಗೆ ಸಂಬಂಧ"},
         "interpretation": {"en": "Prosperity and resourcefulness.", "iast": "Samṛddhiḥ, vitta-lābhaś ca.", "sa": "समृद्धिः, वित्तलाभश्च।", "kn": "ಸಂಪತ್ತು, ಐಶ್ವರ್ಯ ಮತ್ತು ಆರ್ಥಿಕ ಲಾಭ."},
+    },
+    "mangal_dosha": {
+        "name": {"en": "Mangal Dosha (Kuja Dosha)", "iast": "Maṅgala-doṣaḥ (Kuja-doṣaḥ)", "sa": "मङ्गलदोषः (कुजदोषः)", "kn": "ಮಂಗಳ ದೋಷ (ಕುಜ ದೋಷ)"},
+        "condition": {"en": "Mangala in 1st, 2nd, 4th, 7th, 8th, or 12th house from Lagna", "iast": "Lagnāt 1/2/4/7/8/12-bhāveṣu Maṅgalaḥ", "sa": "लग्नात् १/२/४/७/८/१२-भावेषु मङ्गलः", "kn": "ಲಗ್ನದಿಂದ 1, 2, 4, 7, 8 ಅಥವಾ 12ನೇ ಭಾವದಲ್ಲಿ ಮಂಗಳ"},
+        "interpretation": {"en": "Requires Kuja compatibility check in marriage; mitigated if Mangala is in own/exalted sign.", "iast": "Vivāha-melane vicāryaḥ; svakṣetre ucca-rāśau vā parihāraḥ.", "sa": "विवाहमेलापके विचार्यः; स्वक्षेत्रे उच्चराशौ वा परिहारः।", "kn": "ವಿವಾಹ ಹೊಂದಾಣಿಕೆಯಲ್ಲಿ ಪರಿಶೀಲಿಸಬೇಕು; ಸ್ವಕ್ಷೇತ್ರ ಅಥವಾ ಉಚ್ಚ ರಾಶಿಯಲ್ಲಿದ್ದರೆ ಪರಿಹಾರವಾಗುತ್ತದೆ."},
+    },
+    "kala_sarpa": {
+        "name": {"en": "Kala Sarpa Yoga", "iast": "Kāla-sarpa-yogaḥ", "sa": "कालसर्पयोगः", "kn": "ಕಾಳಸರ್ಪ ಯೋಗ"},
+        "condition": {"en": "All seven grahas hemmed between Rahu and Ketu", "iast": "Rāhu-ketvor madhye sarve sapta grahāḥ", "sa": "राहुकेत्वोः मध्ये सर्वे सप्त ग्रहाः", "kn": "ರಾಹು ಮತ್ತು ಕೇತುಗಳ ನಡುವೆ ಎಲ್ಲಾ ಏಳು ಗ್ರಹಗಳು"},
+        "interpretation": {"en": "Concentrates karma along the Rahu-Ketu axis; brings intense focus after early hurdles.", "iast": "Rāhu-ketu-madhye karma-sañcayaḥ; prārambha-saṅgharṣāt param utkarṣaḥ.", "sa": "राहुकेतुमध्ये कर्मसञ्चयः; प्रारम्भसङ्घर्षात् परम् उत्कर्षः।", "kn": "ರಾಹು-ಕೇತು ಅಕ್ಷದಲ್ಲಿ ಕರ್ಮ ಕೇಂದ್ರೀಕೃತ; ಆರಂಭಿಕ ಅಡೆತಡೆಗಳ ನಂತರ ವಿಶೇಷ ಸಾಧನೆ."},
     },
 }
 

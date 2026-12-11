@@ -463,7 +463,7 @@ class ConfigManager:
         for o in public_obs:
             o.setdefault("list_id", "custom")
 
-        # Also merge separate festival lists (math, family, and any user-created lists)
+        # Also merge separate festival lists (custom, family, and any user-created lists)
         lists_dir = os.path.join(CONFIG_DIR, "festival_lists")
         local_meta = self._load_festival_lists_meta().get("lists", {})
         if os.path.isdir(lists_dir):

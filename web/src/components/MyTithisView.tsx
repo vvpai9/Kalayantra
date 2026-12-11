@@ -41,7 +41,7 @@ const TITHIS = [
 const FALLBACK_EDITABLE_LISTS = [
   { id: 'custom', label: 'My Custom Tithis', color: '#e91e63' },
   { id: 'family', label: 'Family Functions', color: '#14b8a6' },
-  ];
+];
 
 const MASA_ALIAS: Record<string, string> = {
   ashvina: 'ashwina',

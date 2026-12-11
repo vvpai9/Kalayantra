@@ -1306,6 +1306,75 @@ _CONCEPTS = [
         "keywords": ["agnivasa", "agni", "homa", "yagna", "agnikarya", "prithivi", "akasha", "patala", "havan"],
         "see_also": ["tarabala", "chandrabala", "tithi"],
     },
+    {
+        "id": "ashtakavarga",
+        "category": "varga",
+        "title": {"en": "Ashtakavarga (Bindu & Sarvashtakavarga)",
+                  "iast": "Aṣṭakavargaḥ",
+                  "sa": "अष्टकवर्गः",
+                  "kn": "ಅಷ್ಟಕವರ್ಗ"},
+        "summary": {"en": "Eight-source planetary strength grid summing to 337 Sarvashtakavarga bindus across 12 signs.",
+                    "iast": "Aṣṭa-varga-bindu-gaṇanā (337 Sarvāṣṭakavarga-bindavaḥ).",
+                    "sa": "अष्टवर्गबिन्दुगणना (३३७ सर्वाष्टकवर्गबिन्दवः)।",
+                    "kn": "12 ರಾಶಿಗಳಲ್ಲಿ 337 ಸರ್ವಾಷ್ಟಕವರ್ಗ ಬಿಂದುಗಳನ್ನು ನೀಡುವ ಅಷ್ಟ-ಮೂಲ ಬಲ ಪದ್ಧತಿ."},
+        "detail": ("Ashtakavarga evaluates the benefic points (Bindus) contributed to each of "
+                   "the 12 signs by the seven planets (Surya through Shani) plus the Lagna — "
+                   "8 sources in total. Each planet's individual Bhinnashtakavarga (BAV) sums "
+                   "to a fixed classical total (Surya 48, Chandra 49, Mangala 39, Budha 54, "
+                   "Guru 56, Shukra 52, Shani 39). Summing all seven BAVs yields the "
+                   "Sarvashtakavarga (SAV), which always totals 337 bindus. Signs with 28+ SAV "
+                   "bindus support strong transits (Gochara), while 30+ are highly auspicious."),
+        "formula": "SAV(rashi) = sum_{p in 7 grahas} BAV_p(rashi); sum_{rashi=0..11} SAV(rashi) = 337",
+        "example": "Guru has 56 total BAV bindus; if a rashi has 31 SAV bindus, transits through that sign yield strong results.",
+        "source": "Bṛhat Parāśara Horā Śāstra (Aṣṭakavarga Adhyāya); Phaladīpikā.",
+        "keywords": ["ashtakavarga", "sarvashtakavarga", "bhinnashtakavarga", "bindu", "337", "kaksha"],
+        "see_also": ["gochara", "lagna"],
+    },
+    {
+        "id": "gurubala",
+        "category": "muhurta",
+        "title": {"en": "Gurubala (Jupiter Transit Strength)",
+                  "iast": "Gurubalam",
+                  "sa": "गुरुबलम्",
+                  "kn": "ಗುರುಬಲ"},
+        "summary": {"en": "Auspiciousness of transit Guru in houses 2, 5, 7, 9, or 11 from Janma Rashi.",
+                    "iast": "Janma-rāśeḥ 2/5/7/9/11-bhāveṣu gocara-guroḥ śubhatvam.",
+                    "sa": "जन्मराशेः २/५/७/९/११-भावेषु गोचरगुरोः शुभत्वम्।",
+                    "kn": "ಜನ್ಮ ರಾಶಿಯಿಂದ 2, 5, 7, 9 ಅಥವಾ 11ನೇ ಭಾವದಲ್ಲಿ ಗೋಚಾರ ಗುರುವಿನ ಶುಭ ಬಲ."},
+        "detail": ("For major Samskaras such as Vivaha (marriage) and Upanayana (sacred thread), "
+                   "classical Muhurta texts check Gurubala alongside Tarabala and Chandrabala. "
+                   "Transit Jupiter in the 2nd, 5th, 7th, 9th, or 11th sign from the native's "
+                   "Janma Rashi confers full Gurubala. In Vivaha, Gurubala is checked for both "
+                   "Vara (groom) and Vadhu (bride)."),
+        "formula": "house = ((transit_guru_rashi - janma_rashi) mod 12) + 1; auspicious if house in {2, 5, 7, 9, 11}",
+        "example": "Janma Rashi Mesha (1) with Guru transiting Simha (5): house = 5 -> Gurubala present.",
+        "source": "Muhūrta Cintāmaṇi; Dharmaśāstra Vivāha/Upanayana Prakaraṇa.",
+        "keywords": ["gurubala", "guru", "jupiter", "vivaha", "upanayana", "muhurta"],
+        "see_also": ["chandrabala", "tarabala", "samskara_muhurta"],
+    },
+    {
+        "id": "samskara_muhurta",
+        "category": "muhurta",
+        "title": {"en": "Samskara Muhurta (Vivaha, Upanayana, Griha Pravesha)",
+                  "iast": "Saṁskāra-muhūrtaḥ",
+                  "sa": "संस्कारमुहूर्तः",
+                  "kn": "ಸಂಸ್ಕಾರ ಮುಹೂರ್ತ (ವಿವಾಹ, ಉಪನಯನ, ಗೃಹಪ್ರವೇಶ)"},
+        "summary": {"en": "Ayana, Chaturmasya, Tithi, Tarabala, Chandrabala, and Gurubala rules for life-cycle rites.",
+                    "iast": "Vivāha-Upanayana-Gṛhapraveśa-muhūrta-niyamāḥ.",
+                    "sa": "विवाह-उपनयन-गृहप्रवेश-मुहूर्तनियमाः।",
+                    "kn": "ವಿವಾಹ, ಉಪನಯನ ಮತ್ತು ಗೃಹಪ್ರವೇಶಗಳಿಗೆ ಆಯನ, ಚಾತುರ್ಮಾಸ್ಯ, ತಿಥಿ ಹಾಗೂ ಗ್ರಹಬಲ ನಿಯಮಗಳು."},
+        "detail": ("Different Vedic Samskaras carry strict seasonal and astronomical constraints: "
+                   "(1) Upanayana strictly requires Uttarayana (Makara Sankranti to Karkataka Sankranti); "
+                   "(2) Vivaha avoids Chaturmasya (Ashadha Shukla Ekadashi to Kartika Shukla Dwadashi / Tulsi Vivaha) "
+                   "and requires favourable Tarabala, Chandrabala, and Gurubala for both Vara and Vadhu; "
+                   "(3) Griha Pravesha favours Uttarayana and Vastu-auspicious lagnas; "
+                   "(4) Ekadashi is generally avoided for Kamya Homas and Agnikaryas."),
+        "formula": "Uttarayana: Makara Sankranti -> Karkataka Sankranti; Chaturmasya block for Vivaha; Ekadashi avoided",
+        "example": "Upanayana in April (Uttarayana, Shukla Panchami, Pushya Nakshatra, Gurubala) -> Uttama Muhurta.",
+        "source": "Muhūrta Cintāmaṇi; Nirṇayasindhu; Dharmasindhu.",
+        "keywords": ["vivaha", "upanayana", "griha pravesha", "chaturmasya", "uttarayana", "ekadashi", "muhurta"],
+        "see_also": ["gurubala", "tarabala", "chandrabala", "agnivasa"],
+    },
 ]
 
 

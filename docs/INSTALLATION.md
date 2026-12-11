@@ -128,7 +128,7 @@ Every tag push matching `v*` (e.g. `git tag v2.0.0 && git push origin v2.0.0`) o
 | `/day` | GET | Swiss Ephemeris Panchanga, transitions, and filtered festivals for a single date |
 | `/month`, `/range` | GET | Multi-day Panchanga & festival calendar data |
 | `/config`, `/save_config` | GET/POST | Shared location, calendar system, month system, ayanamsa, and language |
-| `/festival_list_prefs`, `/save_festival_list_prefs` | GET/POST | Calendar visibility toggles (`common_festivals`, `common_events`, `common_vratas`, `common_sankrantis`, `common_yogas`, `custom`, `custom`, `family`, plus local `_meta.json` sub-lists) |
+| `/festival_list_prefs`, `/save_festival_list_prefs` | GET/POST | Calendar visibility toggles (`common_festivals`, `common_events`, `common_vratas`, `common_sankrantis`, `common_yogas`, `custom`, `family`, plus local `_meta.json` sub-lists) |
 | `/festival_list_items`, `/save_festival_list_item`, `/delete_festival_list_item` | GET/POST | Manage editable user lists |
 | `/festivals` | GET | Annual searchable Festival & Vrata directory |
 | `/agnikarya`, `/tarabala`, `/agnivasa` | GET | Yagna/Homa Muhurta selector, 9×3 Tarabala Chakra, and 30×7 Agnivasa table |

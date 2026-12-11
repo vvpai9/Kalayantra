@@ -165,6 +165,7 @@ _INTENT_RE = {
     "lagna": re.compile(r"\b(lagna|ascendant|lagan|rising)\b", re.I),
     "describe": re.compile(r"\b(tell me about|describe|explain|about|read(ing)?|character|personality)\b", re.I),
     "karaka": re.compile(r"\b(karaka|karak|significator|natural signific)\b", re.I),
+    "ashtakavarga": re.compile(r"\b(ashtakavarga|sarvashtakavarga|bhinnashtakavarga|bindu|bindus|sav|bav)\b", re.I),
     "overview": re.compile(r"\b(overview|summary|general|chart as a whole)\b", re.I),
 }
 
@@ -246,6 +247,7 @@ def strengths_weaknesses(kundali: dict, lang: str = "en") -> dict:
 
     Score = dignity + house value + kendra/trikona from Chandra + Vargottama +
     retrogression (slightly polarizing) + participation in KalaBodha yogas."""
+    lang = KalaI18n.normalize_lang(lang)
     bodha = KalaBodha.analyze_chart(kundali, lang)
     ctx_build = _bodha_context(bodha, kundali)
     planets = {}
@@ -272,32 +274,67 @@ def strengths_weaknesses(kundali: dict, lang: str = "en") -> dict:
 
         if p.get("is_vargottam"):
             score += 1.5
-            why.append("Vargottamā (same rāśi in D1 and D9)")
+            why.append(KalaI18n.pick({
+                "en": "Vargottama (same rashi in D1 and D9)",
+                "iast": "Vargottamaḥ (D1-D9 samāna-rāśiḥ)",
+                "sa": "वर्गोत्तमः (D1-D9 समानराशिः)",
+                "kn": "ವರ್ಗೋತ್ತಮ (D1 ಮತ್ತು D9 ರಲ್ಲಿ ಒಂದೇ ರಾಶಿ)",
+            }, lang, "sw.vargottama"))
 
         if p.get("retrograde"):
             score += 0.5
-            why.append("Vakrī — retrograde (often intensifies the graha)")
+            why.append(KalaI18n.pick({
+                "en": "Vakri — retrograde (often intensifies the graha)",
+                "iast": "Vakrī (tīvra-phala-pradaḥ)",
+                "sa": "वक्री (तीव्रफलप्रदः)",
+                "kn": "ವಕ್ರೀ — ಹಿಮ್ಮುಖ ಗತಿ (ಪ್ರಭಾವ ತೀವ್ರ)",
+            }, lang, "sw.vakri"))
 
         if p.get("combust"):
             score -= 1.0
-            why.append("Asta — combust near the Sun")
+            why.append(KalaI18n.pick({
+                "en": "Asta — combust near the Sun",
+                "iast": "Astangataḥ (Sūrya-samīpe)",
+                "sa": "अस्तङ्गतः (सूर्यसमीपे)",
+                "kn": "ಅಸ್ತ — ಸೂರ್ಯನ ಸಮೀಪದಲ್ಲಿ ಅಸ್ತಂಗತ",
+            }, lang, "sw.combust"))
         elif p.get("asta"):
             score -= 1.0
-            why.append("Asta")
+            why.append(KalaI18n.pick({
+                "en": "Asta",
+                "iast": "Astaḥ",
+                "sa": "अस्तः",
+                "kn": "ಅಸ್ತ",
+            }, lang, "sw.asta"))
 
         hs = _house_score(house)
         if hs:
             score += hs
             if hs > 0:
-                why.append(f"{house}th house from Lagna")
+                why.append(KalaI18n.pick({
+                    "en": f"{house}th house from Lagna",
+                    "iast": f"Lagnāt {house}-bhāve",
+                    "sa": f"लग्नात् {house}-भावे",
+                    "kn": f"ಲಗ್ನದಿಂದ {house}ನೇ ಭಾವದಲ್ಲಿ",
+                }, lang, "sw.house_pos"))
             else:
-                why.append(f"{house}th house from Lagna (dusthāna)")
+                why.append(KalaI18n.pick({
+                    "en": f"{house}th house from Lagna (dusthana)",
+                    "iast": f"Lagnāt {house}-bhāve (dusthānam)",
+                    "sa": f"लग्नात् {house}-भावे (दुःस्थानम्)",
+                    "kn": f"ಲಗ್ನದಿಂದ {house}ನೇ ಭಾವದಲ್ಲಿ (ದುಸ್ಥಾನ)",
+                }, lang, "sw.house_neg"))
 
         if moon_rashi is not None:
             from_moon = (int(rashi) - int(moon_rashi)) % 12 + 1
             if from_moon in (1, 4, 5, 7, 9, 10):
                 score += 2.0
-                why.append(f"{from_moon}th from Chandra (kendra/trikona)")
+                why.append(KalaI18n.pick({
+                    "en": f"{from_moon}th from Chandra (kendra/trikona)",
+                    "iast": f"Candrāt {from_moon}-bhāve (kendra/trikoṇam)",
+                    "sa": f"चन्द्रात् {from_moon}-भावे (केन्द्र/त्रिकोणम्)",
+                    "kn": f"ಚಂದ್ರನಿಂದ {from_moon}ನೇ ಭಾವದಲ್ಲಿ (ಕೇಂದ್ರ/ತ್ರಿಕೋಣ)",
+                }, lang, "sw.moon_kt"))
 
         # Yogas (KalaBodha already verified them with evidence)
         for y in yogas:
@@ -354,11 +391,20 @@ def generate_narrative(bodha: dict, kundali: dict | None = None, lang: str = "en
 
     sections = {}
 
-    lagna_line = None
     if lagna.get("rashi_name"):
-        lagna_line = f"Lagna is {lagna['rashi_name']} (lord {lagna.get('lagnesh')})."
+        lagna_line = KalaI18n.pick({
+            "en": f"Lagna is {lagna['rashi_name']} (lord {lagna.get('lagnesh')}).",
+            "iast": f"Lagnaṁ {lagna['rashi_name']} (lagneśaḥ {lagna.get('lagnesh')}).",
+            "sa": f"लग्नं {lagna['rashi_name']} (लग्नेशः {lagna.get('lagnesh')})।",
+            "kn": f"ಲಗ್ನ {lagna['rashi_name']} (ಲಗ್ನಾಧಿಪತಿ {lagna.get('lagnesh')}).",
+        }, lang, "compose.lagna")
     else:
-        lagna_line = "Lagna could not be determined."
+        lagna_line = KalaI18n.pick({
+            "en": "Lagna could not be determined.",
+            "iast": "Lagnaṁ na nirṇītam.",
+            "sa": "लग्नं न निर्णीतम्।",
+            "kn": "ಲಗ್ನವನ್ನು ನಿರ್ಧರಿಸಲಾಗಲಿಲ್ಲ.",
+        }, lang, "compose.no_lagna")
     sections["lagna"] = lagna_line
 
     graha_lines = []
@@ -370,9 +416,19 @@ def generate_narrative(bodha: dict, kundali: dict | None = None, lang: str = "en
             continue
         parts = [name]
         if r:
-            parts.append(f"in {r}")
+            parts.append(KalaI18n.pick({
+                "en": f"in {r}",
+                "iast": f"{r}-rāśau",
+                "sa": f"{r}-राशौ",
+                "kn": f"{r} ರಾಶಿಯಲ್ಲಿ",
+            }, lang, "compose.in_rashi"))
         if h:
-            parts.append(f"({h}th house)")
+            parts.append(KalaI18n.pick({
+                "en": f"({h}th house)",
+                "iast": f"({h}-bhāve)",
+                "sa": f"({h}-भावे)",
+                "kn": f"({h}ನೇ ಭಾವ)",
+            }, lang, "compose.in_house"))
         dignity = fs.get("dignity", {}).get("label")
         if dignity:
             parts.append(f"· {dignity}")
@@ -388,7 +444,7 @@ def generate_narrative(bodha: dict, kundali: dict | None = None, lang: str = "en
     for y in yogas:
         line = f"{y['name']}: {y.get('interpretation', y.get('condition', ''))}"
         if y.get("source"):
-            line += f" (source: {y['source']})"
+            line += f" ({y['source']})"
         yoga_lines.append(line)
     sections["yogas"] = yoga_lines
 
@@ -396,9 +452,19 @@ def generate_narrative(bodha: dict, kundali: dict | None = None, lang: str = "en
         md = f"{dasha['mahadasha']}"
         ad = dasha.get("antardasha") or "—"
         pd = dasha.get("pratyantardasha") or "—"
-        dasha_line = f"Currently running {md} Mahadasha with {ad} Antardasha and {pd} Pratyantardasha."
+        dasha_line = KalaI18n.pick({
+            "en": f"Currently running {md} Mahadasha with {ad} Antardasha and {pd} Pratyantardasha.",
+            "iast": f"Vartamānā daśā: {md} Mahādaśā, {ad} Antardaśā, {pd} Pratyantardaśā.",
+            "sa": f"वर्तमाना दशा: {md} महादशा, {ad} अन्तर्दशा, {pd} प्रत्यन्तर्दशा।",
+            "kn": f"ಪ್ರಸ್ತುತ ದಶಾ: {md} ಮಹಾದಶಾ, {ad} ಅಂತರ್ದಶಾ, {pd} ಪ್ರತ್ಯಂತರ್ದಶಾ.",
+        }, lang, "compose.dasha")
     else:
-        dasha_line = "Dasha periods could not be derived."
+        dasha_line = KalaI18n.pick({
+            "en": "Dasha periods could not be derived.",
+            "iast": "Daśā-kālāḥ na prāptāḥ.",
+            "sa": "दशाकालाः न प्राप्ताः।",
+            "kn": "ದಶಾ ಅವಧಿಗಳನ್ನು ಲೆಕ್ಕಹಾಕಲಾಗಲಿಲ್ಲ.",
+        }, lang, "compose.no_dasha")
     sections["dasha"] = dasha_line
 
     # Pull a few strong pieces of evidence into a short "notable" list
@@ -450,6 +516,39 @@ def answer_question(question: str, kundali: dict, lang: str = "en") -> dict:
         return _answer_overview(bodha, answers, intents, lang, "Lagna")
     if "overview" in intents and idx is None:
         return _answer_overview(bodha, answers, intents, lang, None)
+
+    if idx is None and "ashtakavarga" in intents:
+        av = kundali.get("ashtakavarga") or {}
+        sav = av.get("sav") or []
+        if len(sav) == 12:
+            best_r = max(range(12), key=lambda r: sav[r])
+            worst_r = min(range(12), key=lambda r: sav[r])
+            best_name = KalaKosha.RASIS[lang][best_r]
+            worst_name = KalaKosha.RASIS[lang][worst_r]
+            return {
+                "question": question,
+                "intent": "ashtakavarga",
+                "graha": None,
+                "answer": KalaI18n.pick({
+                    "en": f"Sarvashtakavarga total is {sum(sav)} bindus. Strongest rashi: {best_name} ({sav[best_r]} bindus); lowest: {worst_name} ({sav[worst_r]} bindus).",
+                    "iast": f"Sarvāṣṭakavarga-yogaḥ {sum(sav)} bindavaḥ. Baliṣṭha-rāśiḥ: {best_name} ({sav[best_r]}); nyūnaḥ: {worst_name} ({sav[worst_r]}).",
+                    "sa": f"सर्वाष्टकवर्गयोगः {sum(sav)} बिन्दवः। बलिष्ठराशिः: {best_name} ({sav[best_r]}); न्यूनः: {worst_name} ({sav[worst_r]})।",
+                    "kn": f"ಸರ್ವಾಷ್ಟಕವರ್ಗ ಒಟ್ಟು {sum(sav)} ಬಿಂದುಗಳು. ಬಲಿಷ್ಠ ರಾಶಿ: {best_name} ({sav[best_r]}); ಕನಿಷ್ಠ: {worst_name} ({sav[worst_r]}).",
+                }, lang, "medha.ashtakavarga"),
+                "evidence": [{"statement": f"SAV={sav}", "rule": "Sarvashtakavarga (337 bindus)", "source": "KalaChakra"}],
+            }
+        return {
+            "question": question,
+            "intent": "ashtakavarga",
+            "graha": None,
+            "answer": KalaI18n.pick({
+                "en": "Sarvashtakavarga totals 337 bindus across 12 rashis (signs with 28+ bindus support strong transits). Open the Ashtakavarga section in Kundali to view the full Bhinnashtakavarga & SAV grid.",
+                "iast": "Sarvāṣṭakavarge dvādaśa-rāśiṣu 337 bindavaḥ bhavanti (28+ bindavaḥ śubhāḥ).",
+                "sa": "सर्वाष्टकवर्गे द्वादशराशिषु ३३७ बिन्दवः भवन्ति (२८+ बिन्दवः शुभाः)।",
+                "kn": "ಸರ್ವಾಷ್ಟಕವರ್ಗದಲ್ಲಿ 12 ರಾಶಿಗಳಲ್ಲಿ ಒಟ್ಟು 337 ಬಿಂದುಗಳಿರುತ್ತವೆ (28+ ಬಿಂದುಗಳು ಶುಭ).",
+            }, lang, "medha.ashtakavarga_info"),
+            "evidence": [{"statement": "337 SAV bindus", "rule": "Bṛhat Parāśara Horā Śāstra", "source": "KalaVidya"}],
+        }
 
     if idx is None and "dasha" in intents:
         ans = answers.get("current dasha", {})

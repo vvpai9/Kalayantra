@@ -304,7 +304,7 @@ export const KaladarshanaView: React.FC<KaladarshanaViewProps> = ({
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] sm:text-xs text-slate-300">
           <span className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block" />
             {localizeAstroName('Ekadashi', language)}
@@ -333,31 +333,34 @@ export const KaladarshanaView: React.FC<KaladarshanaViewProps> = ({
       </div>
 
       {/* 2. Main Calendar Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-xl overflow-hidden">
-          {/* Weekday Headers: Sanskrit Primary with Bhanu for Sunday */}
-          <div className="grid grid-cols-7 gap-1 mb-2 text-center">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="lg:col-span-2 bg-slate-900/80 border border-slate-800 rounded-xl sm:rounded-2xl p-2 sm:p-4 shadow-xl overflow-hidden">
+          {/* Weekday Headers: Compact on mobile, full Sanskrit + (EN) on desktop */}
+          <div className="grid grid-cols-7 gap-0.5 sm:gap-1 mb-1.5 sm:mb-2 text-center">
             {weekDayHeaders.map((w, idx) => (
               <div 
                 key={w.sanskrit} 
-                className={`py-1.5 px-1 rounded flex flex-col items-center justify-center ${
+                className={`py-1 sm:py-1.5 px-0.5 sm:px-1 rounded flex flex-col items-center justify-center ${
                   idx === 0 ? 'text-amber-400 bg-amber-500/10 font-bold' : 'text-slate-300'
                 }`}
               >
-                <span className="text-xs font-bold uppercase tracking-wide font-heading">{w.sanskrit}</span>
-                <span className="text-[10px] text-slate-500 font-mono">({w.en})</span>
+                <span className="text-[10px] sm:text-xs font-bold uppercase tracking-tight sm:tracking-wide font-heading truncate max-w-full">
+                  <span className="sm:hidden">{w.en.slice(0, 3)}</span>
+                  <span className="hidden sm:inline">{w.sanskrit}</span>
+                </span>
+                <span className="hidden sm:inline text-[10px] text-slate-500 font-mono">({w.en})</span>
               </div>
             ))}
           </div>
 
-          {/* Month Grid Cells: Panchanga Tithi Primary, Gregorian Date in Brackets Secondary */}
-          <div className="grid grid-cols-7 gap-1.5">
+          {/* Month Grid Cells: Compact & uncluttered on mobile, full details on tablet/desktop */}
+          <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
             {monthDays.map((item, idx) => {
               if (!item) {
                 return (
                   <div 
                     key={`empty-${idx}`} 
-                    className="min-h-[96px] bg-slate-950/20 rounded-xl border border-transparent"
+                    className="min-h-[62px] sm:min-h-[96px] bg-slate-950/20 rounded-lg sm:rounded-xl border border-transparent"
                   />
                 );
               }
@@ -400,101 +403,105 @@ export const KaladarshanaView: React.FC<KaladarshanaViewProps> = ({
                     borderColor: cellBorder,
                     borderWidth: isSelected || isToday ? '2px' : '1px',
                   }}
-                  className={`min-h-[104px] p-2 rounded-xl text-left border flex flex-col justify-between transition-all cursor-pointer relative overflow-hidden group hover:brightness-125 ${
+                  className={`min-h-[64px] sm:min-h-[104px] p-1 sm:p-2 rounded-lg sm:rounded-xl text-left border flex flex-col justify-between transition-all cursor-pointer relative overflow-hidden group hover:brightness-125 ${
                     isSelected ? 'shadow-md shadow-amber-500/20 ring-1 ring-amber-400' : ''
                   }`}
                 >
                   {/* Top Bar: Saura Solar Day OR Lunar Paksha/Tithi & Gregorian Date */}
-                  <div className="flex items-center justify-between w-full">
+                  <div className="flex items-center justify-between w-full gap-0.5">
                     {calendarSystem === 'saura' ? (
                       <span
-                        className="text-[11px] sm:text-xs font-bold px-1.5 py-0.5 rounded shadow-sm flex items-center gap-1 border"
+                        className="text-[10px] sm:text-xs font-bold px-1 sm:px-1.5 py-0 sm:py-0.5 rounded shadow-sm flex items-center gap-0.5 sm:gap-1 border"
                         style={{
                           color: primaryTextColor,
                           borderColor: isKrishna ? '#2e3b46' : '#c69b1280',
                           backgroundColor: isKrishna ? '#1c2b38' : '#3a2f0b',
                         }}
                       >
-                        <span className="text-[10px] opacity-80 font-medium">Day</span>
+                        <span className="hidden sm:inline text-[10px] opacity-80 font-medium">Day</span>
                         <span className="font-extrabold">{dayNum}</span>
                       </span>
                     ) : (
                       <span
-                        className="text-[11px] sm:text-xs font-bold px-1.5 py-0.5 rounded shadow-sm flex items-center gap-1 border"
+                        className="text-[10px] sm:text-xs font-bold px-1 sm:px-1.5 py-0 sm:py-0.5 rounded shadow-sm flex items-center gap-0.5 sm:gap-1 border"
                         style={{
                           color: primaryTextColor,
                           borderColor: isKrishna ? '#2e3b46' : '#c69b1280',
                           backgroundColor: isKrishna ? '#1c2b38' : '#3a2f0b',
                         }}
                       >
-                        <span className="text-[10px] opacity-80 font-medium">{pakshaAbbr}</span>
+                        <span className="text-[9px] sm:text-[10px] opacity-80 font-medium">
+                          <span className="sm:hidden">{pakshaAbbr.slice(0, 1)}</span>
+                          <span className="hidden sm:inline">{pakshaAbbr}</span>
+                        </span>
                         <span className="font-extrabold">{panchanga.tithi.tithiInPaksha}</span>
                       </span>
                     )}
 
-                    {/* Gregorian Date (e.g. 4 Dec) */}
-                    <span className={`text-[10px] font-medium px-1 rounded ${
+                    {/* Gregorian Date: day number on mobile, '4 Dec' on desktop */}
+                    <span className={`text-[10px] font-medium px-0.5 sm:px-1 rounded shrink-0 ${
                       isToday 
                         ? 'bg-sky-500/20 text-sky-300 border border-sky-400/50 font-bold' 
-                        : 'opacity-75 group-hover:opacity-100'
+                        : 'opacity-80 group-hover:opacity-100'
                     }`} style={!isToday ? { color: primaryTextColor } : undefined} title={gregDateFull}>
-                      {gregDateShort}
+                      <span className="sm:hidden">{date.getDate()}</span>
+                      <span className="hidden sm:inline">{gregDateShort}</span>
                     </span>
                   </div>
 
                   {/* Primary Centerpiece: Saura Day OR Lunar Tithi Name (with Kshaya/Vriddhi badge on Tithi) */}
-                  <div className="my-0.5">
+                  <div className="my-0.5 min-w-0">
                     {calendarSystem === 'saura' ? (
                       <>
-                        <div className="text-xs sm:text-[13px] font-bold transition-colors truncate" style={{ color: primaryTextColor }}>
+                        <div className="text-[10px] sm:text-[13px] font-bold transition-colors truncate leading-tight" style={{ color: primaryTextColor }}>
                           {panchanga.solar.sauraMasa} {dayNum}
                         </div>
-                        <div className="text-[10px] text-slate-400 truncate">
+                        <div className="hidden sm:block text-[10px] text-slate-400 truncate">
                           {panchanga.nakshatra.name}
                         </div>
                       </>
                     ) : (
                       <>
-                        <div className="flex items-center gap-1 min-w-0">
-                          <span className="text-xs sm:text-[13px] font-bold transition-colors truncate" style={{ color: primaryTextColor }}>
+                        <div className="flex items-center gap-0.5 sm:gap-1 min-w-0">
+                          <span className="text-[10px] sm:text-[13px] font-bold transition-colors truncate leading-tight" style={{ color: primaryTextColor }}>
                             {localizeAstroName(panchanga.tithi.name, language)}
                           </span>
                           {panchanga.tithi.isKshaya && (
-                            <span className="text-[9px] bg-rose-500/25 text-rose-300 border border-rose-500/40 px-1 rounded font-bold shrink-0" title={ui.panchanga.kshaya}>
+                            <span className="hidden sm:inline text-[9px] bg-rose-500/25 text-rose-300 border border-rose-500/40 px-1 rounded font-bold shrink-0" title={ui.panchanga.kshaya}>
                               K
                             </span>
                           )}
                           {panchanga.tithi.isVriddhi && (
-                            <span className="text-[9px] bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 px-1 rounded font-bold shrink-0" title={ui.panchanga.vriddhi}>
+                            <span className="hidden sm:inline text-[9px] bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 px-1 rounded font-bold shrink-0" title={ui.panchanga.vriddhi}>
                               V
                             </span>
                           )}
                         </div>
-                        <div className="text-[10px] text-slate-400 truncate">
+                        <div className="hidden sm:block text-[10px] text-slate-400 truncate">
                           {localizeAstroName(panchanga.nakshatra.name, language)}
                         </div>
                       </>
                     )}
                   </div>
 
-                  {/* Event Badges / Dots */}
+                  {/* Event Badges / Dots: Dots only on mobile, first event label + dots on desktop */}
                   <div className="space-y-0.5 mt-auto overflow-hidden">
                     {dayFestivals.length > 0 && (
-                      <div className="text-[9px] text-amber-200/90 truncate font-medium" title={dayFestivals.map((f) => f.name).join(' • ')}>
+                      <div className="hidden sm:block text-[9px] text-amber-200/90 truncate font-medium" title={dayFestivals.map((f) => f.name).join(' • ')}>
                         {dayFestivals[0].name}
                       </div>
                     )}
-                    <div className="flex items-center gap-1 overflow-hidden">
+                    <div className="flex items-center gap-0.5 sm:gap-1 overflow-hidden">
                       {dayFestivals.slice(0, 4).map((f, i) => (
                         <span
                           key={i}
-                          className="w-2 h-2 rounded-full inline-block flex-shrink-0"
+                          className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full inline-block flex-shrink-0"
                           style={{ backgroundColor: f.color }}
                           title={`${f.name} (${gregDateFull})`}
                         />
                       ))}
                       {dayFestivals.length > 4 && (
-                        <span className="text-[8px] text-slate-400 font-bold">
+                        <span className="hidden sm:inline text-[8px] text-slate-400 font-bold">
                           +{dayFestivals.length - 4}
                         </span>
                       )}

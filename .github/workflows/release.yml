@@ -122,7 +122,7 @@ jobs:
           if [ -n "$SDKMANAGER" ]; then
             yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
           fi
-      - name: Build Web UI & Capacitor Android + Android TV project
+      - name: Build Web UI & Capacitor Android project
         run: |
           cd web
           npm install --legacy-peer-deps
@@ -130,16 +130,22 @@ jobs:
           npm run build
           npx cap add android
           npx cap sync android
-          python3 ../packaging/android/patch_android_tv.py android
-      - name: Build Android / Android TV APK & Play Store AAB
+      - name: Build Android (Phone) APK & Play Store AAB
         run: |
           cd web/android
           chmod +x gradlew
           ./gradlew assembleDebug assembleRelease bundleRelease || (sleep 10 && ./gradlew assembleDebug assembleRelease bundleRelease)
           mkdir -p ../../dist-packages
+          cp app/build/outputs/apk/debug/*.apk ../../dist-packages/Kalayantra-Android-installable.apk
+          cp app/build/outputs/apk/release/*.apk ../../dist-packages/Kalayantra-Android-release-unsigned.apk
+          cp app/build/outputs/bundle/release/*.aab ../../dist-packages/Kalayantra-PlayStore.aab
+      - name: Patch & Build Android TV (Leanback) APK
+        run: |
+          python3 packaging/android/patch_android_tv.py web/android
+          cd web/android
+          ./gradlew assembleDebug assembleRelease || (sleep 10 && ./gradlew assembleDebug assembleRelease)
           cp app/build/outputs/apk/debug/*.apk ../../dist-packages/Kalayantra-Android-TV-installable.apk
           cp app/build/outputs/apk/release/*.apk ../../dist-packages/Kalayantra-Android-TV-release-unsigned.apk
-          cp app/build/outputs/bundle/release/*.aab ../../dist-packages/Kalayantra-PlayStore.aab
       - name: Build Wear OS Watch Face APK & Play Store AAB
         run: |
           cp web/android/gradlew wear-watchface/
