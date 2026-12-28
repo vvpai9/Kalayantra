@@ -13,16 +13,17 @@
 - **Default Settings**: **B.V. Raman Ayanamsa**, **Shalivahana Shaka (Amavasyanta)**, and **Ujjain** (`23.1765°N, 75.7885°E`, IST `+05:30`).
 - **Four Calendar Systems**: Shalivahana Shaka, Vikram Samvat (Chaitradi), Vikram Kartak (Kartikadi), and **Saura (Solar)** calendar.
 - **Eight Ayanamshas**: B.V. Raman (default), Lahiri (Chitra Paksha), KP Old (Krishnamurti), KP New (VP291), True Chitra, True Revati, Fagan-Bradley, and Tropical (Sayana) — synced between backend Swiss Ephemeris and UI.
-- **Multilingual UI (Partial)**: Supports **English**, **English (IAST)**, **Sanskrit (Devanagari)**, and **Kannada (ಕನ್ನಡ)** across core Panchanga, Kaladarshana, Festivals & Vratas, and Samvatsara PDF/Excel exports. *(Note: Full Sanskrit Devanagari and Kannada translation across all secondary tabs is currently in progress.)*
+- **Full 4-Language Localisation**: Complete support for **English (`en`)**, **IAST (`iast`)**, **Sanskrit Devanagari (`sa`)**, and **Kannada (`kn`)** across Panchanga, Kaladarshana, Kundali, Ashtakoota, Muhurta Selector, Festivals, KalaVidya, Settings, Plasma widget, and PDF/Excel exports, with strict lookup and automated completeness validation.
 - **Single Settings Source**: All settings (location, Ayanamsa, calendar system, language, and visible festival lists) are managed centrally in the Kalayantra app and automatically synced to the KDE Plasma widget.
 
 ### 2. Kaladarshana (Interactive Calendar) & Separate Festival Lists
 - **42+ Festivals Included** with Shukla Paksha (warm gold) and Krishna Paksha (cool slate-blue) visual styling, and Kshaya/Vriddhi indicators on Tithi.
 - **Modular Lists**:
   - **Festivals** (`common_festivals`) and **Events** (`common_events`) — separated into distinct lists, both enabled by default — alongside **Vratas** (`common_vratas`), **Sankrantis** (`common_sankrantis`), and **Yogas & Anadhyayana** (`common_yogas` — Amritasiddhi Yoga & Anadhyayana).
-  - User lists stored locally in the OS config directory (never committed to Git): **My Custom Tithis** (`custom`), **Family Functions** (`family`), and **Math / Tradition** lists (with dynamic local sub-list metadata via `_meta.json`).
+  - User lists stored locally in the OS config directory (never committed to Git): **My Custom Tithis** (`custom`), **Family Functions** (`family`), and user-created lists (with dynamic local sub-list metadata via `_meta.json`).
   - Automatic cross-list deduplication in Calendar View (common list takes precedence), while per-list views and PDF/Excel exports include every event in the selected list.
   - **18-Ghadi Shraddha Rule**, Adhika Masa guard, Vriddhi/Kshaya single-row conflict resolution, and custom observance rules (Monday-to-Tuesday shifts, Saura-Lunar, and Masa-Nakshatra matching).
+- **Android-Optimized Month Grid, Monthly Summary & `.ics` Export**: Clean, uncluttered mobile calendar grid, chronological **Monthly Festivals & Vrats Summary**, and one-click **`.ics` Calendar Export** per observance.
 - **Chronological Directory & Samvatsara Export**: Browse upcoming Festivals, Events, Vratas & Sankrantis starting **From Today** or **Samvatsara (Ugadi)** (selectable by Samvatsara name such as *Parabhava*, *Plavanga*, etc.) with multi-select list filtering and one-click **Samvatsara PDF** & **Excel / CSV** export (with conditional conflict `*` markers & legend).
 - **Desktop & Phone Push Notifications**: Native desktop alerts (`notify-send` / D-Bus on Linux, `osascript` on macOS, PowerShell Toast on Windows) plus KDE Connect / `ntfy` phone push.
 
@@ -38,7 +39,7 @@
 - **BPHS Ch. 27 Shadbala & Bhavabala**: Full 6-fold planetary strength (with horizontal bar chart, minimum threshold markers, Ratio, Ishta & Kashta Phala) and 12-house Bhavabala (with vertical column chart & rankings).
 - **Ashtakavarga**: Complete **Bhinnashtakavarga (BAV)** 7×12 matrix and **Sarvashtakavarga (SAV)** house totals (337 bindus).
 - **Embedded Vimshottari Dasha & Gochara**: Complete Mahadasha/Antardasha/Pratyantardasha tree, planetary transits, **Sade Sati period timeline**, and **Today's Tarabala & Chandrabala**.
-- **Ashtakoota (Guna Milan)**, **KalaBodha & Medha** (Reasoning Graph), and **KalaVidya** (Beginner-friendly Brief & Detailed Vedic astronomy guide).
+- **Avakahada Chakra & Ashtakoota (Guna Milan)**: Full **Avakahada Chakra** (Varna, Vashya, Yoni, Gana, Nadi, Tatva, Paya, Name Akshara) in Kundali, **Saved Kundali Matching** in Ashtakoota (36-point Guna Milan), and **KalaVidya** (Vedic astronomy & Jyotisha knowledge base).
 
 ---
 
@@ -73,7 +74,8 @@ python3 standalone/kalayantra_launcher.py
 Or download `Kalayantra-macOS.dmg` from [GitHub Releases](https://github.com/vvpai9/Kalayantra/releases).
 
 ### Android, Android TV & Wear OS Watch Face
-- **Android & Android TV**: Unified Capacitor app (`web/capacitor.config.json` + `packaging/android/patch_android_tv.py`) with Android TV Leanback launcher, TV banner, and D-pad remote focus rings.
+- **Android (Phone)**: Dedicated phone APK (`Kalayantra-Android-installable.apk`) & Play Store bundle (`Kalayantra-PlayStore.aab`) with mobile-optimized Kaladarshana layout.
+- **Android TV**: Dedicated Leanback TV APK (`Kalayantra-Android-TV-installable.apk`) patched via `packaging/android/patch_android_tv.py` with TV banner and D-pad remote focus rings.
 - **Wear OS Watch Face**: Declarative Google Watch Face Format module (`wear-watchface/`) displaying **Samvatsara & Shaka year**, **Masa**, **Paksha** (with Shukla gold / Krishna slate-blue ring & text), **Tithi**, **Vaara**, Gregorian date, digital time, live Vedic **Ghadi : Vipal** clock, battery %, and a customizable Sunrise/Sunset complication slot.
 - Download ready-to-install `.apk` and Google Play `.aab` bundles from [GitHub Releases](https://github.com/vvpai9/Kalayantra/releases), or see [docs/INSTALLATION.md](docs/INSTALLATION.md) for local build instructions.
 

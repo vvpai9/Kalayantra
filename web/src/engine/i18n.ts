@@ -944,6 +944,7 @@ const CITY_DICT: Record<string, { devanagari: string; kannada: string }> = {
   'panaji': { devanagari: 'पणजी', kannada: 'ಪಣಜಿ' },
   'panjim': { devanagari: 'पणजी', kannada: 'ಪಣಜಿ' },
   'margao': { devanagari: 'मडगाँव', kannada: 'ಮಡಗಾಂವ್' },
+  'partagali': { devanagari: 'पर्तगाळी', kannada: 'ಪರ್ತಗಾಳಿ' },
   'varanasi': { devanagari: 'वाराणसी', kannada: 'ವಾರಣಾಸಿ' },
   'jaipur': { devanagari: 'जयपुर', kannada: 'ಜೈಪುರ' },
   'ahmedabad': { devanagari: 'अहमदाबाद', kannada: 'ಅಹಮದಾಬಾದ್' },

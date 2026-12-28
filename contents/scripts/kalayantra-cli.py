@@ -1029,83 +1029,6 @@ def cmd_system_info(args):
     return 0
 
 
-def cmd_bodha(args):
-    _norm_date(args, "pos_date", "date")
-    if not args.date:
-        print("Error: date is required.", file=sys.stderr)
-        return 1
-    date_obj = datetime.datetime.strptime(args.date, DATE_FORMAT).date()
-    if not args.direct:
-        try:
-            params = {"date": date_obj.strftime(DATE_FORMAT), "hour": str(args.hour), "minute": str(args.minute),
-                      "ayanamsa": args.ayanamsa, "lang": args.lang}
-            for k in ("lat", "lon", "alt", "tz"):
-                params[k] = str(getattr(args, k))
-            if getattr(args, "sensitivity", False):
-                params["sensitivity"] = "true"
-            emit(json.loads(query_server(args.port, "/bodha", params)), args)
-            return 0
-        except urllib.error.HTTPError as e:
-            print("Server error {}: {}".format(e.code, e.read().decode("utf-8", "replace")), file=sys.stderr)
-            return 1
-        except (urllib.error.URLError, ConnectionError, OSError):
-            pass
-    kd = KalaChakra.calculate_kundali(
-        date_obj.year, date_obj.month, date_obj.day, args.hour, args.minute,
-        args.tz, args.lat, args.lon, args.alt, ayanamsa=args.ayanamsa, lang=args.lang,
-    )
-    import KalaBodha
-    bodha = KalaBodha.analyze_chart(kd, lang=args.lang)
-    response = {"kundali": kd, "bodha": bodha}
-    if getattr(args, "sensitivity", False):
-        response["sensitivity"] = KalaBodha.birth_time_sensitivity(
-            date_obj.year, date_obj.month, date_obj.day, args.hour, args.minute,
-            args.tz, args.lat, args.lon, args.alt,
-            ayanamsa=args.ayanamsa, lang=args.lang)
-    emit(response, args)
-    return 0
-
-
-def cmd_medha(args):
-    _norm_date(args, "pos_date", "date")
-    if not args.date:
-        print("Error: date is required.", file=sys.stderr)
-        return 1
-    date_obj = datetime.datetime.strptime(args.date, DATE_FORMAT).date()
-    if not args.direct:
-        try:
-            params = {"date": date_obj.strftime(DATE_FORMAT), "hour": str(args.hour),
-                      "minute": str(args.minute), "ayanamsa": args.ayanamsa, "lang": args.lang}
-            for k in ("lat", "lon", "alt", "tz"):
-                params[k] = str(getattr(args, k))
-            if getattr(args, "question", None):
-                params["question"] = args.question
-            if getattr(args, "llm", False):
-                params["llm"] = "true"
-            emit(json.loads(query_server(args.port, "/medha", params)), args)
-            return 0
-        except urllib.error.HTTPError as e:
-            print("Server error {}: {}".format(e.code, e.read().decode("utf-8", "replace")),
-                  file=sys.stderr)
-            return 1
-        except (urllib.error.URLError, ConnectionError, OSError):
-            pass
-    kd = KalaChakra.calculate_kundali(
-        date_obj.year, date_obj.month, date_obj.day, args.hour, args.minute,
-        args.tz, args.lat, args.lon, args.alt, ayanamsa=args.ayanamsa, lang=args.lang,
-    )
-    import KalaMedha
-    response = {"kundali": kd}
-    if getattr(args, "llm", False):
-        response["medha"] = KalaMedha.medha_with_llm(kd, lang=args.lang)
-    else:
-        response["medha"] = KalaMedha.medha_analysis(kd, lang=args.lang)
-    if getattr(args, "question", None):
-        response["answer"] = KalaMedha.answer_question(args.question, kd, lang=args.lang)
-    emit(response, args)
-    return 0
-
-
 def cmd_vidya(args):
     import KalaVidya
     if not args.direct:
@@ -1409,29 +1332,6 @@ def build_parser():
     an.add_argument("--minute", type=float, default=0.0)
     an.add_argument("--ayanamsa", default="raman")
     an.set_defaults(func=cmd_analysis)
-
-    bo = sub.add_parser("bodha", parents=[common],
-                        help="Structured Jyotisa reasoning (KalaBodha)")
-    bo.add_argument("pos_date", nargs="?", metavar="DATE", help="Birth date DD-MM-YYYY (positional)")
-    bo.add_argument("--date", help="Birth date DD-MM-YYYY")
-    bo.add_argument("--hour", type=float, default=12.0)
-    bo.add_argument("--minute", type=float, default=0.0)
-    bo.add_argument("--ayanamsa", default="raman")
-    bo.add_argument("--sensitivity", action="store_true",
-                    help="Include the birth-time sensitivity report")
-    bo.set_defaults(func=cmd_bodha)
-
-    me = sub.add_parser("medha", parents=[common],
-                        help="Offline AI reading (KalaMedha) over the evidence graph")
-    me.add_argument("pos_date", nargs="?", metavar="DATE", help="Birth date DD-MM-YYYY (positional)")
-    me.add_argument("--date", help="Birth date DD-MM-YYYY")
-    me.add_argument("--hour", type=float, default=12.0)
-    me.add_argument("--minute", type=float, default=0.0)
-    me.add_argument("--ayanamsa", default="raman")
-    me.add_argument("--question", help="Optional natural-language question about the chart")
-    me.add_argument("--llm", action="store_true",
-                    help="Try the optional local LLM hook (falls back to rules)")
-    me.set_defaults(func=cmd_medha)
 
     vd = sub.add_parser("vidya", parents=[common],
                         help="KalaVidya informational layer -- concepts, formulas and examples")

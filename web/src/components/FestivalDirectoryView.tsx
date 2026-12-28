@@ -126,6 +126,7 @@ export const FestivalDirectoryView: React.FC<FestivalDirectoryViewProps> = ({
     { id: 'common_festivals', label: 'Festivals', color: '#2ecc71' },
     { id: 'common_vratas', label: 'Vratas', color: '#f1c40f' },
     { id: 'common_sankrantis', label: 'Sankrantis', color: '#f97316' },
+    { id: 'partagali_math', label: 'Partagali Math', color: '#e67e22' },
     { id: 'custom', label: 'My Custom Tithis', color: '#e91e63' },
   ]);
 

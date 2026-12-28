@@ -10,8 +10,18 @@ import {
 } from 'lucide-react';
 import { NAKSHATRAS } from '../engine/kosha';
 import { calculateAshtakoota } from '../engine/ashtakoota';
+import { calculateKundali } from '../engine/kundali';
 import { Language } from '../types/kalayantra';
 import { getUiStrings, pickLang, tr } from '../engine/i18n';
+
+interface SavedKundaliEntry {
+  id: string;
+  name: string;
+  birthDate: string;
+  birthTime: string;
+  city: { name: string; stateCountry: string; lat: number; lon: number; tz: number; alt: number };
+  ayanamsha?: string;
+}
 
 interface AshtakootaViewProps {
   language?: Language;
@@ -24,6 +34,33 @@ export const AshtakootaView: React.FC<AshtakootaViewProps> = ({ language = 'en' 
   const [groomPada, setGroomPada] = useState<number>(1);
   const [brideNakIdx, setBrideNakIdx] = useState<number>(3); // Rohini
   const [bridePada, setBridePada] = useState<number>(2);
+
+  const savedProfiles = useMemo<SavedKundaliEntry[]>(() => {
+    try {
+      const raw = localStorage.getItem('kalayantra_saved_kundalis');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }, []);
+
+  const applySavedProfile = (profileId: string, target: 'groom' | 'bride') => {
+    const p = savedProfiles.find((x) => x.id === profileId);
+    if (!p) return;
+    const [y, m, d] = p.birthDate.split('-').map(Number);
+    const [hh, mm] = p.birthTime.split(':').map(Number);
+    const dt = new Date(y, (m || 1) - 1, d || 1, hh || 0, mm || 0, 0);
+    const chart = calculateKundali(dt, p.city, 'D1', (p.ayanamsha as any) || 'raman');
+    const moon = chart.grahas.find((pl) => pl.id === 1);
+    if (!moon) return;
+    if (target === 'groom') {
+      setGroomNakIdx(moon.nakshatraIdx);
+      setGroomPada(moon.pada);
+    } else {
+      setBrideNakIdx(moon.nakshatraIdx);
+      setBridePada(moon.pada);
+    }
+  };
 
   const result = useMemo(() => {
     return calculateAshtakoota(groomNakIdx, groomPada, brideNakIdx, bridePada);
@@ -51,6 +88,21 @@ export const AshtakootaView: React.FC<AshtakootaViewProps> = ({ language = 'en' 
                 {t('Rashi')}: {t(result.groomRashi)}
               </span>
             </div>
+
+            {savedProfiles.length > 0 && (
+              <div>
+                <select
+                  defaultValue=""
+                  onChange={(e) => { if (e.target.value) applySavedProfile(e.target.value, 'groom'); }}
+                  className="w-full bg-slate-900 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-[11px] text-amber-200 focus:outline-none focus:border-amber-500"
+                >
+                  <option value="">{pickLang({ en: 'Load saved Kundali…', iast: 'Rakṣitā Kuṇḍalī…', sa: 'रक्षिता कुण्डली…', kn: 'ಉಳಿಸಿದ ಕುಂಡಲಿ ಆಯ್ಕೆಮಾಡಿ…' }, language)}</option>
+                  {savedProfiles.map((sp) => (
+                    <option key={sp.id} value={sp.id}>{sp.name} ({sp.birthDate})</option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="grid grid-cols-3 gap-2 text-xs">
               <div className="col-span-2">
@@ -93,6 +145,21 @@ export const AshtakootaView: React.FC<AshtakootaViewProps> = ({ language = 'en' 
                 {t('Rashi')}: {t(result.brideRashi)}
               </span>
             </div>
+
+            {savedProfiles.length > 0 && (
+              <div>
+                <select
+                  defaultValue=""
+                  onChange={(e) => { if (e.target.value) applySavedProfile(e.target.value, 'bride'); }}
+                  className="w-full bg-slate-900 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-[11px] text-pink-200 focus:outline-none focus:border-amber-500"
+                >
+                  <option value="">{pickLang({ en: 'Load saved Kundali…', iast: 'Rakṣitā Kuṇḍalī…', sa: 'रक्षिता कुण्डली…', kn: 'ಉಳಿಸಿದ ಕುಂಡಲಿ ಆಯ್ಕೆಮಾಡಿ…' }, language)}</option>
+                  {savedProfiles.map((sp) => (
+                    <option key={sp.id} value={sp.id}>{sp.name} ({sp.birthDate})</option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="grid grid-cols-3 gap-2 text-xs">
               <div className="col-span-2">

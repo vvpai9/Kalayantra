@@ -1052,15 +1052,10 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             '/ashtakoota': self.handle_ashtakoota,
             '/analysis': self.handle_analysis,
             '/gochara': self.handle_gochara,
-            '/bodha': self.handle_bodha,
-            '/api/v1/bodha': self.handle_bodha,
-            '/medha': self.handle_medha,
-            '/api/v1/medha': self.handle_medha,
             '/vidya': self.handle_vidya,
             '/api/v1/vidya': self.handle_vidya,
             '/launch_app': self.handle_launch_app,
             '/system_info': self.handle_system_info,
-            '/llm': self.handle_llm_status,
             '/openapi.json': self.handle_openapi,
             '/docs': self.handle_docs,
             '/save_kundali': self.handle_save_kundali,
@@ -1150,22 +1145,6 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             "processor": platform.processor(),
         }
         self.send_json_response(200, info)
-
-    def handle_llm_status(self, query=None):
-        """Report whether an external LLM (e.g. Ollama) is connected so the UI
-        can enable/disable the "Ask a question" field accordingly."""
-        try:
-            import KalaMedha
-            available = KalaMedha.llm_available(timeout=0.5)
-            info = {
-                "available": available,
-                "provider": "ollama",
-                "model": KalaMedha.OllamaProvider.DEFAULT_MODEL,
-                "base_url": "http://127.0.0.1:11434",
-            }
-            self.send_json_response(200, info)
-        except Exception as e:
-            self.send_json_response(500, {"error": str(e)})
 
     def handle_config(self, query=None):
         try:
@@ -2082,94 +2061,6 @@ class KalaSetuRequestHandler(BaseHTTPRequestHandler):
             )
             analysis = KalaChakra.generate_analysis(kd, lang=lang)
             self.send_json_response(200, {"kundali": kd, "analysis": analysis})
-        except KalaDateError:
-            raise
-        except Exception as e:
-            self.send_json_response(500, {"error": str(e)})
-
-    def handle_bodha(self, query):
-        """Structured Jyotisa reasoning layer (KalaBodha): semantic chart
-        representation, drishti, conjunctions, graha yuddhas, statuses,
-        yogas, an evidence graph, programmatic answers and birth-time
-        sensitivity."""
-        try:
-            import KalaBodha
-            lat = float(query.get('lat', [23.1765])[0])
-            lon = float(query.get('lon', [75.7885])[0])
-            alt = float(query.get('alt', [0.0])[0])
-            tz = float(query.get('tz', [5.5])[0])
-            date_str = query.get('date', [None])[0]
-            if date_str:
-                dt = parse_request_datetime(date_str, "date")
-            else:
-                dt = datetime.datetime.now()
-            hour = float(query.get('hour', [12.0])[0])
-            minute = float(query.get('minute', [0])[0])
-            ayanamsa = query.get('ayanamsa', ['raman'])[0]
-            lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
-            dasha_depth = int(query.get('dasha_depth', ['3'])[0])
-            sensitivity = query.get('sensitivity', ['false'])[0].lower() in ('true', '1')
-
-            kd = KalaChakra.calculate_kundali(
-                dt.year, dt.month, dt.day, hour, minute, tz, lat, lon, alt,
-                ayanamsa=ayanamsa, lang=lang, dasha_depth=dasha_depth,
-            )
-            bodha = KalaBodha.analyze_chart(kd, lang=lang)
-            response = {"kundali": kd, "bodha": bodha}
-            if sensitivity:
-                response["sensitivity"] = KalaBodha.birth_time_sensitivity(
-                    dt.year, dt.month, dt.day, hour, minute, tz, lat, lon, alt,
-                    ayanamsa=ayanamsa, lang=lang)
-            self.send_json_response(200, response)
-        except KalaDateError:
-            raise
-        except Exception as e:
-            self.send_json_response(500, {"error": str(e)})
-
-    def handle_medha(self, query):
-        """KalaMedha — offline AI reading layer over the KalaBodha evidence
-        graph.  Returns a deterministic narrative + graha strength rankings +
-        programmatic answers.  When *question* is supplied, answers that one
-        question.  When *llm=true* and a local Ollama provider is reachable,
-        an optional LLM-flavoured reading is appended (it degrades gracefully
-        to the rule engine)."""
-        try:
-            import KalaMedha
-            lat = float(query.get('lat', [23.1765])[0])
-            lon = float(query.get('lon', [75.7885])[0])
-            alt = float(query.get('alt', [0.0])[0])
-            tz = float(query.get('tz', [5.5])[0])
-            date_str = query.get('date', [None])[0]
-            if date_str:
-                dt = parse_request_datetime(date_str, "date")
-            else:
-                dt = datetime.datetime.now()
-            hour = float(query.get('hour', [12.0])[0])
-            minute = float(query.get('minute', [0])[0])
-            ayanamsa = query.get('ayanamsa', ['raman'])[0]
-            lang = KalaI18n.normalize_lang(query.get('lang', ['en'])[0])
-            dasha_depth = int(query.get('dasha_depth', ['3'])[0])
-            question = query.get('question', [None])[0]
-            use_llm = query.get('llm', ['false'])[0].lower() in ('true', '1')
-
-            kd = KalaChakra.calculate_kundali(
-                dt.year, dt.month, dt.day, hour, minute, tz, lat, lon, alt,
-                ayanamsa=ayanamsa, lang=lang, dasha_depth=dasha_depth,
-            )
-            response = {"kundali": kd}
-            if use_llm:
-                response["medha"] = KalaMedha.medha_with_llm(kd, lang=lang)
-            else:
-                response["medha"] = KalaMedha.medha_analysis(kd, lang=lang)
-            if question:
-                # When a local LLM (e.g. Ollama) is reachable, answer the
-                # question with it; otherwise fall back to the deterministic
-                # evidence engine automatically.
-                if use_llm or KalaMedha.llm_available():
-                    response["answer"] = KalaMedha.answer_with_llm(question, kd, lang=lang)
-                else:
-                    response["answer"] = KalaMedha.answer_question(question, kd, lang=lang)
-            self.send_json_response(200, response)
         except KalaDateError:
             raise
         except Exception as e:

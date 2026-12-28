@@ -407,9 +407,6 @@ def main():
     # 4g. Special lagnas + Shadbala + Maandi
     print("\n4g. Special Lagnas, Shadbala and Maandi")
 
-    import KalaMedha
-    medha = KalaMedha.medha_analysis(kd, "en")
-
     # --- Maandi (structural; must not crash for a pre-dawn birth) ---
     import math
     try:
@@ -477,28 +474,6 @@ def main():
         for n in nodes:
             check(f"shadbala: {n['name']} node zeroed",
                   almost(n["total"], 0.0, 1e-6) and almost(n["rupas"], 0.0, 1e-6))
-
-    # --- Per-house reading (KalaMedha) ---
-    hs = medha.get("houses") or []
-    check("medha: 12 house readings", len(hs) == 12, f"{len(hs)}")
-    for h in hs:
-        check(f"medha: house {h['num']} fields",
-              isinstance(h["num"], int) and h["sign"] and h["lord"]
-              and h["meaning"] and isinstance(h["empty"], bool)
-              and isinstance(h["occupants"], list)
-              and isinstance(h["aspected_by"], list))
-        occ = h["occupants"]
-        check(f"medha: house {h['num']} occupants have effect text",
-              all(o.get("effect") for o in occ))
-        if h["empty"]:
-            check(f"medha: empty house {h['num']} has lord reading "
-                  f"or aspection", bool(h.get("lord_reading"))
-                  or bool(h.get("aspection")))
-    s11 = next((h for h in hs if h["num"] == 11), None)
-    check("medha: 11th house has Sun–Guru conjunction",
-          s11 is not None and any("Surya" in c or "&" in c
-                                  for c in s11["conjunctions"]),
-          f"{s11['conjunctions'] if s11 else None}")
 
     if GET_APP_BASELINE:
         print("\n5. Cross-check vs reference app baseline")

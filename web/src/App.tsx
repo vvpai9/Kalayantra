@@ -19,7 +19,6 @@ import { HoraMuhurtaView } from './components/HoraMuhurtaView';
 import { AgnikaryaView } from './components/AgnikaryaView';
 import { KundaliView } from './components/KundaliView';
 import { AshtakootaView } from './components/AshtakootaView';
-import { KalaBodhaView } from './components/KalaBodhaView';
 import { KalaVidyaView } from './components/KalaVidyaView';
 import { FestivalDirectoryView } from './components/FestivalDirectoryView';
 import { MyTithisView } from './components/MyTithisView';
@@ -383,15 +382,6 @@ export default function App() {
 
         {activeTab === 'ashtakoota' && (
           <AshtakootaView language={language} />
-        )}
-
-        {activeTab === 'bodha' && (
-          <KalaBodhaView
-            currentDate={currentDate}
-            selectedCity={selectedCity}
-            ayanamsha={ayanamsha}
-            language={language}
-          />
         )}
 
         {activeTab === 'vidya' && (

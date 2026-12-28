@@ -139,6 +139,14 @@ const DEFAULT_AVAILABLE_LISTS: FestivalListMeta[] = [
     count: 2,
   },
   {
+    id: 'partagali_math',
+    name: 'Partagali Math',
+    color: '#f59e0b',
+    description: 'Shree Samsthan Gokarn Partagali Jeevottam Math events, Peethadhipati Punyatithis & Math celebrations.',
+    editable: true,
+    count: 0,
+  },
+  {
     id: 'custom',
     name: 'My Custom Tithis',
     color: '#e91e63',
@@ -321,6 +329,7 @@ function mapBackendFestival(raw: Record<string, unknown>, idx: number): BackendF
 
   const listId = String(raw.list_id || 'common').toLowerCase();
   const defaultColor =
+    listId === 'partagali_math' ? '#e67e22' :
     listId === 'custom' ? '#f1c40f' :
     listId === 'family' ? '#3498db' :
     listId === 'private' ? '#a855f7' :

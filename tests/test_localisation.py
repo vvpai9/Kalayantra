@@ -12,7 +12,6 @@ sys.path.insert(0, os.path.join(ROOT, "contents", "scripts"))
 import KalaI18n
 import KalaKosha
 import KalaChakra
-import KalaMedha
 import KalaVidya
 import KalaUtsavachakra
 
@@ -93,8 +92,7 @@ def test_backend_engines() -> None:
             check(f"Panchanga ({lang}) has no Devanagari/Kannada", not has_devanagari(t1) and not has_kannada(t1), t1)
 
         k = KalaChakra.calculate_kundali(2026, 4, 14, 9, 30, 5.5, 13.0, 74.8, 0.0, lang=lang)
-        hr = KalaMedha.house_reading(k, lang)
-        check(f"KalaMedha.house_reading ({lang}) returns 12 houses", len(hr) == 12 and bool(hr[0]["meaning"]))
+        check(f"Kundali ({lang}) returns planets", len(k.get("planets", {})) >= 9)
 
         ag = KalaChakra.calculate_agnikarya_muhurta(2026, 4, 14, 5.5, 13.0, 74.8, 0.0, 0, 0, days=3, lang=lang)
         check(f"Agnikarya ({lang}) returns days", len(ag.get("days", [])) >= 1)

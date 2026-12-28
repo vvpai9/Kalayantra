@@ -19,7 +19,6 @@ import { calculateHoras, calculateChoghadiyas, calculateMuhurtas } from './muhur
 import { calculateKundali, calculateCharaKarakas } from './kundali';
 import { calculateVimshottariTree } from './dasha';
 import { calculateAshtakoota } from './ashtakoota';
-import { analyzeChart } from './bodha';
 import { searchVidya } from './vidya';
 import { generatePanchangaPDF, sanitizeForPdf } from './pdfExport';
 import { calculateAshtakavarga } from './ashtakavarga';
@@ -122,14 +121,6 @@ test('ashtakoota: 36-point Gun Milan matching', () => {
   assert.equal(res.kootas.length, 8, '8 kootas evaluated');
   assert.ok(res.totalScore >= 0 && res.totalScore <= 36, 'Score out of 36');
   assert.ok(res.verdict.length > 0, 'Verdict generated');
-});
-
-test('bodha: Reasoning engine and Yogas', () => {
-  const testDate = new Date(2026, 9, 27, 14, 30, 0);
-  const chart = calculateKundali(testDate, DEFAULT_CITY, 'D1');
-  const bodha = analyzeChart(chart);
-  assert.ok(bodha.strengths.length >= 9, 'All 9 grahas ranked');
-  assert.ok(bodha.summaryNarrative.length > 0, 'Narrative generated');
 });
 
 test('vidya: Search encyclopedia concepts', () => {

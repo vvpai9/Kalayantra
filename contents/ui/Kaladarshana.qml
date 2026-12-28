@@ -196,17 +196,7 @@ Item {
     Connections {
         target: kundaliView
         function onRequestAnalysis() {
-            if (kaladarshana.showTools) {
-                var idx = kaladarshana.tabKeys.indexOf("nav.analyse");
-                if (idx < 0) {
-                    kaladarshana.tabKeys = kaladarshana.tabKeys.concat(["nav.analyse"]);
-                    idx = kaladarshana.tabKeys.length - 1;
-                }
-                detailTabBar.currentIndex = idx;
-                analysisView.runWithParams(kundaliView.currentParamsObject());
-            } else {
-                kundaliView.analyze();
-            }
+            kundaliView.analyze();
         }
     }
 
@@ -1347,12 +1337,6 @@ Item {
                         }
 
                         SettingsView {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                        }
-
-                        AnalysisView {
-                            id: analysisView
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                         }

@@ -31,7 +31,6 @@ export type AppTab =
   | 'agnikarya'
   | 'kundali' 
   | 'ashtakoota' 
-  | 'bodha' 
   | 'vidya' 
   | 'festivals' 
   | 'mytithis';
@@ -76,7 +75,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'agnikarya', label: ui.tabs.agnikarya, icon: <Flame className="w-4 h-4 text-orange-400" /> },
     { id: 'kundali', label: ui.tabs.kundali, icon: <Compass className="w-4 h-4" /> },
     { id: 'ashtakoota', label: ui.tabs.ashtakoota, icon: <HeartHandshake className="w-4 h-4" /> },
-    { id: 'bodha', label: ui.tabs.bodha, icon: <Sparkles className="w-4 h-4" /> },
     { id: 'vidya', label: ui.tabs.vidya, icon: <BookOpen className="w-4 h-4" /> },
     { id: 'festivals', label: ui.tabs.festivals, icon: <Flame className="w-4 h-4" /> },
     { id: 'mytithis', label: ui.tabs.mytithis, icon: <Bookmark className="w-4 h-4" /> },

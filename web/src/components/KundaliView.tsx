@@ -1564,6 +1564,61 @@ export const KundaliView: React.FC<KundaliViewProps> = ({
         </div>
       </div>
 
+      {/* Avakahada Chakra (Janam Kundli Birth Attributes) */}
+      {(() => {
+        const chandra = d1ChartData.grahas.find((p) => p.id === 1);
+        if (!chandra) return null;
+        const mRashi = chandra.rashiIdx;
+        const mNak = chandra.nakshatraIdx;
+        const mPada = chandra.pada;
+        const nakInfo = NAKSHATRAS[mNak];
+        const rashiInfo = RASHIS[mRashi];
+        const varnaMap = ['Kshatriya', 'Vaishya', 'Shudra', 'Brahmin', 'Kshatriya', 'Vaishya', 'Shudra', 'Brahmin', 'Kshatriya', 'Vaishya', 'Shudra', 'Brahmin'];
+        const vashyaMap = ['Chatushpad', 'Chatushpad', 'Manava', 'Jalachara', 'Vanachara', 'Manava', 'Manava', 'Keeta', 'Chatushpad / Manava', 'Jalachara / Chatushpad', 'Manava', 'Jalachara'];
+        const tatvaMap = ['Agni (Fire)', 'Prithvi (Earth)', 'Vayu (Air)', 'Jala (Water)', 'Agni (Fire)', 'Prithvi (Earth)', 'Vayu (Air)', 'Jala (Water)', 'Agni (Fire)', 'Prithvi (Earth)', 'Vayu (Air)', 'Jala (Water)'];
+        // Classical Paya by Moon's Nakshatra: 1,6,11,16,21,26 = Gold; 2,5,9,12,15,19,22,25 = Silver; 3,4,7,10,13,14,17,20,23,24,27 = Copper/Iron
+        const payaNak = mNak % 9;
+        const paya = [0, 5].includes(payaNak) ? 'Swarna (Gold)' : [1, 4, 8].includes(payaNak) ? 'Rajata (Silver)' : [2, 3, 6].includes(payaNak) ? 'Tamra (Copper)' : 'Loha (Iron)';
+        const AKSHARA_TABLE = [
+          ['Chu', 'Che', 'Cho', 'La'], ['Li', 'Lu', 'Le', 'Lo'], ['A', 'I', 'U', 'E'],
+          ['O', 'Va', 'Vi', 'Vu'], ['Ve', 'Vo', 'Ka', 'Ki'], ['Ku', 'Gha', 'Nga', 'Cha'],
+          ['Ke', 'Ko', 'Ha', 'Hi'], ['Hu', 'He', 'Ho', 'Da'], ['Di', 'Du', 'De', 'Do'],
+          ['Ma', 'Mi', 'Mu', 'Me'], ['Mo', 'Ta', 'Ti', 'Tu'], ['Te', 'To', 'Pa', 'Pi'],
+          ['Pu', 'Sha', 'Na', 'Tha'], ['Pe', 'Po', 'Ra', 'Ri'], ['Ru', 'Re', 'Ro', 'Ta'],
+          ['Ti', 'Tu', 'Te', 'To'], ['Na', 'Ni', 'Nu', 'Ne'], ['No', 'Ya', 'Yi', 'Yu'],
+          ['Ye', 'Yo', 'Bha', 'Bhi'], ['Bhu', 'Dha', 'Pha', 'Dha'], ['Bhe', 'Bho', 'Ja', 'Ji'],
+          ['Khi', 'Khu', 'Khe', 'Kho'], ['Ga', 'Gi', 'Gu', 'Ge'], ['Go', 'Sa', 'Si', 'Su'],
+          ['Se', 'So', 'Da', 'Di'], ['Du', 'Tha', 'Jha', 'Nya'], ['De', 'Do', 'Cha', 'Chi'],
+        ];
+        const akshara = AKSHARA_TABLE[mNak]?.[mPada - 1] || '—';
+        const rows = [
+          [pickLang({ en: 'Varna', iast: 'Varṇaḥ', sa: 'वर्णः', kn: 'ವರ್ಣ' }, language), varnaMap[mRashi]],
+          [pickLang({ en: 'Vashya', iast: 'Vaśyaḥ', sa: 'वश्यः', kn: 'ವಶ್ಯ' }, language), vashyaMap[mRashi]],
+          [pickLang({ en: 'Yoni', iast: 'Yoniḥ', sa: 'योनिः', kn: 'ಯೋನಿ' }, language), nakInfo.yoni],
+          [pickLang({ en: 'Gana', iast: 'Gaṇaḥ', sa: 'गणः', kn: 'ಗಣ' }, language), nakInfo.gana],
+          [pickLang({ en: 'Nadi', iast: 'Nāḍī', sa: 'नाडी', kn: 'ನಾಡಿ' }, language), nakInfo.nadi],
+          [pickLang({ en: 'Tatva', iast: 'Tattvam', sa: 'तत्त्वम्', kn: 'ತತ್ತ್ವ' }, language), tatvaMap[mRashi]],
+          [pickLang({ en: 'Paya', iast: 'Pāyaḥ', sa: 'पायः', kn: 'ಪಾಯ' }, language), paya],
+          [pickLang({ en: 'Name Akshara', iast: 'Nāmākṣaram', sa: 'नामाक्षरम्', kn: 'ನಾಮಾಕ್ಷರ' }, language), `${akshara} (${nakInfo.en} · Pāda ${mPada})`],
+          [pickLang({ en: 'Janma Rashi', iast: 'Janma-rāśiḥ', sa: 'जन्मराशिः', kn: 'ಜನ್ಮ ರಾಶಿ' }, language), `${pickLang(rashiInfo, language)} (${rashiInfo.lord})`],
+        ];
+        return (
+          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+            <h3 className="font-heading text-sm font-semibold text-amber-300 uppercase tracking-wider mb-3">
+              {pickLang({ en: 'Avakahada Chakra (Birth Attributes)', iast: 'Avakahadā-cakram', sa: 'अवकहडाचक्रम्', kn: 'ಅವಕಹಡಾ ಚಕ್ರ (ಜನ್ಮ ವಿವರ)' }, language)}
+            </h3>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+              {rows.map(([k, v]) => (
+                <div key={k} className="bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2 flex flex-col">
+                  <span className="text-[10px] uppercase tracking-wider text-slate-400">{k}</span>
+                  <span className="text-slate-100 font-semibold mt-0.5">{v}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Save Kundali Modal */}
       {showSaveModal && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
